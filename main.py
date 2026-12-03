@@ -1,4 +1,4 @@
-"""Phase 1.5 GUI runner: always-on-top side control panel, manual calibration, and arrow overlay."""
+"""Phase 2 GUI runner: live move watcher, smart turn-based arrows, side control panel, and calibration."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from board_detector import (
 )
 from control_panel import BoardCalibrationOverlay, ControlPanel
 from engine import DEFAULT_MULTIPV, DEFAULT_TIME_LIMIT, MoveSuggestion, StockfishEngine
+from move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher
 from overlay import ArrowOverlay, suggestions_to_arrows
 
 
@@ -62,9 +63,10 @@ def _match_screen(x: float, y: float, width: float, height: float, screens: Sequ
 
 
 class AppController(QObject):
-    """Coordinates Stockfish analysis, board detection/calibration, config.json, overlay, and side panel."""
+    """Coordinates live move watching, Stockfish analysis, calibration, config.json, overlay, and panel."""
 
     _auto_detect_finished = pyqtSignal(object, bool)  # Optional[BoardRegion], user_triggered
+    _watcher_move_detected = pyqtSignal(object)       # chess.Move
 
     def __init__(
         self,
@@ -75,6 +77,7 @@ class AppController(QObject):
         engine: StockfishEngine,
         qt_screens: Sequence[ScreenInfo],
         config_path: Path = DEFAULT_CONFIG_PATH,
+        start_watcher: bool = True,
     ) -> None:
         super().__init__()
         self.overlay = overlay
@@ -84,12 +87,15 @@ class AppController(QObject):
         self.engine = engine
         self.qt_screens: List[ScreenInfo] = list(qt_screens)
         self.config_path = config_path
+        self._auto_start_watcher = start_watcher
 
         self.board = chess.Board()
         self.perspective: str = "w"
         self.arrows_visible: bool = True
+        self.live_watching: bool = True
         self.region: Optional[BoardRegion] = None
         self.last_suggestions: List[MoveSuggestion] = []
+        self._last_suggestions_fen: Optional[str] = None
 
         self._state_lock = threading.Lock()
         self._analysis_seq: int = 0
@@ -100,13 +106,35 @@ class AppController(QObject):
         self._analysis_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stockfish-worker")
         self._detect_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="board-detect")
 
+        self.watcher = MoveWatcher(
+            detector=self.detector,
+            on_move_detected=self._emit_watcher_move,
+            poll_interval=DEFAULT_POLL_INTERVAL,
+            get_fallback_arrows=self._get_fallback_arrows,
+        )
+
         self._connect_signals()
+
+    def _get_fallback_arrows(self):
+        """Return visible arrows ONLY when OS capture exclusion (NSWindowSharingNone) is inactive."""
+        if self.overlay.is_excluded_from_capture:
+            return []
+        return self.overlay.get_visible_arrows()
+
+    def _emit_watcher_move(self, move: chess.Move) -> None:
+        if not self._stop_event.is_set():
+            self._watcher_move_detected.emit(move)
+
+    @staticmethod
+    def _color_for_perspective(perspective: str) -> chess.Color:
+        return chess.WHITE if perspective == "w" else chess.BLACK
 
     def _connect_signals(self) -> None:
         self.panel.auto_detect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
         self.panel.manual_select_requested.connect(self.start_manual_calibration)
         self.panel.perspective_changed.connect(self.on_perspective_changed)
         self.panel.arrows_visibility_toggled.connect(self.on_visibility_toggled)
+        self.panel.live_watching_toggled.connect(self.on_live_watching_toggled)
         self.panel.new_game_requested.connect(self.on_new_game)
         self.panel.undo_requested.connect(self.on_undo)
         self.panel.move_submitted.connect(self.on_move_submitted)
@@ -116,9 +144,10 @@ class AppController(QObject):
         self.calibration.cancelled.connect(self.on_calibration_cancelled)
 
         self._auto_detect_finished.connect(self._on_auto_detect_finished)
+        self._watcher_move_detected.connect(self._on_watcher_move_detected)
 
     def start(self) -> None:
-        """Initialize permission indicator, load saved config.json, and start initial analysis."""
+        """Initialize permission indicator, load saved config.json, start live watcher, and analyze."""
         perm_ok = has_screen_recording_permission()
         self.panel.set_screen_permission_ok(perm_ok)
 
@@ -132,19 +161,44 @@ class AppController(QObject):
 
         self.panel.set_perspective(saved_perspective)
         self.panel.set_arrows_visible(self.arrows_visible)
+        self.panel.set_live_watching(self.live_watching)
         self.overlay.set_arrows_visible(self.arrows_visible)
+
+        self.watcher.set_perspective(saved_perspective, reset_reference=True)
+        self.watcher.sync_board(self.board, reset_reference=True)
+        self.watcher.set_paused(not self.live_watching)
 
         if saved_region is not None:
             self.overlay.cover_board_monitor(saved_region)
             self.panel.set_board_status(True)
+            self.watcher.set_region(saved_region, reset_reference=True)
+            if self._auto_start_watcher:
+                self.watcher.start()
             self._update_game_info()
             self.schedule_analysis()
         else:
             self.panel.set_board_status(False)
+            if self._auto_start_watcher:
+                self.watcher.start()
             self._update_game_info()
             if perm_ok:
-                # Non-blocking initial auto-detect attempt on first launch
                 self.trigger_auto_detect(user_triggered=False)
+
+    # --- Live watcher move callback ---
+
+    @pyqtSlot(object)
+    def _on_watcher_move_detected(self, move: chess.Move) -> None:
+        if self._shutting_down:
+            return
+        with self._state_lock:
+            if move not in self.board.legal_moves:
+                return
+            self.board.push(move)
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+
+        self._update_game_info()
+        self.schedule_analysis()
 
     # --- Board detection & calibration ---
 
@@ -167,10 +221,9 @@ class AppController(QObject):
 
         self._detecting = True
         self.panel.set_detecting(True)
-        # Briefly hide arrows so existing arrows don't affect screen detection
+        self.watcher.set_paused(True)
         self.overlay.set_arrows_visible(False)
 
-        # Give Qt one tick to repaint hidden overlay before capturing
         QTimer.singleShot(60, lambda: self._detect_executor.submit(self._run_detect_worker, user_triggered))
 
     def _run_detect_worker(self, user_triggered: bool) -> None:
@@ -188,6 +241,7 @@ class AppController(QObject):
         self._detecting = False
         self.panel.set_detecting(False)
         self.overlay.set_arrows_visible(self.arrows_visible)
+        self.watcher.set_paused(not self.live_watching)
 
         if region is not None:
             self._apply_board_region(region, save=True)
@@ -210,6 +264,7 @@ class AppController(QObject):
     def start_manual_calibration(self) -> None:
         if self._shutting_down:
             return
+        self.watcher.set_paused(True)
         self.overlay.set_arrows_visible(False)
         self.panel.hide()
         self.calibration.start_calibration()
@@ -222,18 +277,25 @@ class AppController(QObject):
         self.panel.raise_()
         self.overlay.set_arrows_visible(self.arrows_visible)
         self._apply_board_region(region, save=True)
+        self.watcher.set_paused(not self.live_watching)
 
     @pyqtSlot()
     def on_calibration_cancelled(self) -> None:
         self.panel.show()
         self.panel.raise_()
         self.overlay.set_arrows_visible(self.arrows_visible)
+        self.watcher.set_paused(not self.live_watching)
 
     def _apply_board_region(self, region: BoardRegion, save: bool = True) -> None:
         with self._state_lock:
             self.region = region
             perspective = self.perspective
-            has_suggestions = bool(self.last_suggestions)
+            board_snap = self.board.copy(stack=False)
+            same_pos_cached = (
+                bool(self.last_suggestions)
+                and self._last_suggestions_fen == board_snap.board_fen()
+            )
+            users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
         if save:
             try:
@@ -242,21 +304,34 @@ class AppController(QObject):
                 pass
 
         self.overlay.cover_board_monitor(region)
+        self.watcher.set_region(region, reset_reference=True)
+        self.watcher.sync_board(board_snap, reset_reference=True)
+        if self._auto_start_watcher:
+            self.watcher.start()
+
         self.panel.set_board_status(True)
         self._update_game_info()
 
-        if has_suggestions:
+        if not users_turn:
+            self.overlay.clear_arrows()
+        elif same_pos_cached:
             self._refresh_overlay_from_cache()
         else:
             self.schedule_analysis()
 
-    # --- Perspective, visibility & game actions ---
+    # --- Perspective, visibility, live-watching & game actions ---
 
     @pyqtSlot(str)
     def on_perspective_changed(self, perspective: str) -> None:
         with self._state_lock:
             self.perspective = perspective
             region = self.region
+            board_snap = self.board.copy(stack=False)
+            same_pos_cached = (
+                bool(self.last_suggestions)
+                and self._last_suggestions_fen == board_snap.board_fen()
+            )
+            users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
         if region is not None:
             try:
@@ -264,18 +339,39 @@ class AppController(QObject):
             except OSError:
                 pass
 
-        self._refresh_overlay_from_cache()
+        self.watcher.set_perspective(perspective, reset_reference=True)
+        self._update_game_info()
+
+        if not users_turn:
+            # Invalidate any in-flight engine job and hide arrows while waiting for opponent
+            with self._state_lock:
+                self._analysis_seq += 1
+            self.overlay.clear_arrows()
+        elif same_pos_cached:
+            self._refresh_overlay_from_cache()
+        else:
+            self.schedule_analysis()
 
     @pyqtSlot(bool)
     def on_visibility_toggled(self, visible: bool) -> None:
         self.arrows_visible = bool(visible)
         self.overlay.set_arrows_visible(self.arrows_visible)
 
+    @pyqtSlot(bool)
+    def on_live_watching_toggled(self, active: bool) -> None:
+        self.live_watching = bool(active)
+        self.watcher.set_paused(not self.live_watching)
+
     @pyqtSlot()
     def on_new_game(self) -> None:
         with self._state_lock:
             self.board.reset()
             self.last_suggestions = []
+            self._last_suggestions_fen = None
+            board_snap = self.board.copy(stack=False)
+
+        # Immediately take a fresh screen reference frame for the new game
+        self.watcher.sync_board(board_snap, reset_reference=True)
         self._update_game_info()
         self.schedule_analysis()
 
@@ -289,6 +385,10 @@ class AppController(QObject):
                 return
             self.board.pop()
             self.last_suggestions = []
+            self._last_suggestions_fen = None
+            board_snap = self.board.copy(stack=False)
+
+        self.watcher.sync_board(board_snap, reset_reference=True)
         self._update_game_info()
         self.schedule_analysis()
 
@@ -298,6 +398,9 @@ class AppController(QObject):
             try:
                 move = parse_user_move(self.board, raw_move)
                 self.board.push(move)
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+                board_snap = self.board.copy(stack=False)
             except ValueError as exc:
                 self.panel.set_game_info(
                     self.board.turn == chess.WHITE,
@@ -307,10 +410,11 @@ class AppController(QObject):
                 )
                 return
 
+        self.watcher.sync_board(board_snap, reset_reference=True)
         self._update_game_info()
         self.schedule_analysis()
 
-    # --- Background Stockfish analysis ---
+    # --- Background Stockfish analysis (Smart Turn-Based Blitz Flow) ---
 
     def schedule_analysis(self) -> None:
         if self._shutting_down:
@@ -321,10 +425,12 @@ class AppController(QObject):
             seq = self._analysis_seq
             board_snapshot = self.board.copy(stack=False)
             has_region = self.region is not None
+            user_color = self._color_for_perspective(self.perspective)
 
         if board_snapshot.is_game_over():
             with self._state_lock:
                 self.last_suggestions = []
+                self._last_suggestions_fen = None
             self.overlay.clear_arrows()
             self.panel.set_game_info(
                 board_snapshot.turn == chess.WHITE,
@@ -335,6 +441,11 @@ class AppController(QObject):
             return
 
         if not has_region:
+            self.overlay.clear_arrows()
+            return
+
+        # Blitz rule: show arrows ONLY on the user's turn; hide immediately on opponent's turn
+        if board_snapshot.turn != user_color:
             self.overlay.clear_arrows()
             return
 
@@ -362,7 +473,12 @@ class AppController(QObject):
         with self._state_lock:
             if seq != self._analysis_seq or self._stop_event.is_set():
                 return
+            user_color = self._color_for_perspective(self.perspective)
+            if self.board.turn != user_color:
+                self.overlay.clear_arrows()
+                return
             self.last_suggestions = suggestions
+            self._last_suggestions_fen = board_snapshot.board_fen()
             region = self.region
             perspective = self.perspective
 
@@ -377,18 +493,29 @@ class AppController(QObject):
             region = self.region
             perspective = self.perspective
             suggestions = list(self.last_suggestions)
+            users_turn = self.board.turn == self._color_for_perspective(perspective)
 
-        if region is not None and suggestions:
+        if region is not None and users_turn and suggestions:
             arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
             self.overlay.set_arrows(arrows)
-        elif region is None:
+        else:
             self.overlay.clear_arrows()
 
     def _update_game_info(self) -> None:
         with self._state_lock:
             turn_white = self.board.turn == chess.WHITE
             ply = self.board.ply()
-        self.panel.set_game_info(turn_white, ply)
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+            has_region = self.region is not None
+
+        turn_tr = "Beyaz" if turn_white else "Siyah"
+        if not has_region:
+            msg = f"Sıra: {turn_tr} · Hamle: {ply}"
+        elif users_turn:
+            msg = f"Sıra sizde ({turn_tr}) · Hamle: {ply}"
+        else:
+            msg = f"Rakip bekleniyor ({turn_tr}) · Hamle: {ply}"
+        self.panel.set_game_info(turn_white, ply, message=msg, is_error=False)
 
     # --- Clean shutdown ---
 
@@ -399,6 +526,7 @@ class AppController(QObject):
         self._shutting_down = True
         self._stop_event.set()
 
+        self.watcher.stop()
         self.calibration.hide()
         self.overlay.clear_arrows()
         self._analysis_executor.shutdown(wait=False, cancel_futures=True)
@@ -456,7 +584,6 @@ def main() -> int:
     panel.raise_()
     controller.start()
 
-    # Handle Ctrl+C gracefully if launched from terminal
     def _handle_sigint(_signum, _frame) -> None:
         controller.shutdown()
 

@@ -432,16 +432,19 @@ class BoardDetector:
 
         return best_region
 
-    def capture_board(self, region: BoardRegion) -> np.ndarray:
-        """Capture only the detected board region as a BGR numpy array (foundation for Phase 2)."""
+    def capture_board(self, region: BoardRegion, sct: Optional[Any] = None) -> np.ndarray:
+        """Capture only the detected board region as a BGR numpy array."""
         capture_rect = {
             "left": int(round(region.x)),
             "top": int(round(region.y)),
             "width": max(1, int(round(region.width))),
             "height": max(1, int(round(region.height))),
         }
-        with _open_mss() as sct:
+        if sct is not None:
             shot = sct.grab(capture_rect)
+            return np.asarray(shot, dtype=np.uint8)[:, :, :3].copy()
+        with _open_mss() as session:
+            shot = session.grab(capture_rect)
             return np.asarray(shot, dtype=np.uint8)[:, :, :3].copy()
 
     def detect_in_image(

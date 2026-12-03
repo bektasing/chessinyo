@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import ctypes
 import math
+import sys
+import threading
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -12,6 +15,46 @@ from PyQt6.QtWidgets import QApplication, QWidget
 
 from board_detector import BoardRegion, PerspectiveType, square_to_screen
 from engine import MoveSuggestion
+
+
+NS_WINDOW_SHARING_NONE = 0
+
+
+def exclude_window_from_screen_capture(widget: QWidget) -> bool:
+    """Hide a macOS Cocoa QWidget from screen capture (mss / CGWindowList) via NSWindowSharingNone.
+
+    The window remains fully visible to the user on screen, while screen capture APIs skip it.
+    Returns True if exclusion was confirmed active, False otherwise (triggers safe fallback).
+    """
+    if sys.platform != "darwin":
+        return False
+
+    app = QApplication.instance()
+    if app is None or app.platformName().lower() != "cocoa":
+        return False
+
+    try:
+        ns_view_ptr = int(widget.winId())
+        if ns_view_ptr == 0:
+            return False
+
+        objc = ctypes.cdll.LoadLibrary("/usr/lib/libobjc.A.dylib")
+        objc.sel_registerName.argtypes = [ctypes.c_char_p]
+        objc.sel_registerName.restype = ctypes.c_void_p
+
+        msg_ptr = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+        msg_set_ulong = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong)(("objc_msgSend", objc))
+        msg_get_ulong = ctypes.CFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+
+        ns_window = msg_ptr(ns_view_ptr, objc.sel_registerName(b"window"))
+        if not ns_window:
+            return False
+
+        msg_set_ulong(ns_window, objc.sel_registerName(b"setSharingType:"), NS_WINDOW_SHARING_NONE)
+        sharing_type = msg_get_ulong(ns_window, objc.sel_registerName(b"sharingType"))
+        return int(sharing_type) == NS_WINDOW_SHARING_NONE
+    except Exception:
+        return False
 
 
 @dataclass(frozen=True)
@@ -90,6 +133,8 @@ class ArrowOverlay(QWidget):
         super().__init__(None)
         self._arrows: List[ArrowSpec] = []
         self._arrows_visible: bool = True
+        self._arrows_lock = threading.Lock()
+        self._excluded_from_capture: bool = False
 
         self._configure_window()
         if initial_geometry is not None:
@@ -103,6 +148,25 @@ class ArrowOverlay(QWidget):
         self.visibility_updated.connect(self._on_visibility_updated)
         self.screen_rect_updated.connect(self._on_screen_rect_updated)
         self.quit_requested.connect(self._on_quit_requested)
+
+    @property
+    def is_excluded_from_capture(self) -> bool:
+        """True when macOS NSWindowSharingNone is active so mss does not see overlay arrows."""
+        return self._excluded_from_capture
+
+    def ensure_capture_exclusion(self) -> bool:
+        """Apply NSWindowSharingNone on macOS Cocoa window; safe to call repeatedly."""
+        self._excluded_from_capture = exclude_window_from_screen_capture(self)
+        return self._excluded_from_capture
+
+    def get_visible_arrows(self) -> List[ArrowSpec]:
+        """Thread-safe snapshot of currently visible arrows (used by fallback masking if needed)."""
+        with self._arrows_lock:
+            return list(self._arrows) if self._arrows_visible else []
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().showEvent(event)
+        self.ensure_capture_exclusion()
 
     def _configure_window(self) -> None:
         """Apply macOS-friendly click-through, frameless, always-on-top transparent flags."""
@@ -155,20 +219,26 @@ class ArrowOverlay(QWidget):
 
     @pyqtSlot(object)
     def _on_arrows_updated(self, arrows: List[ArrowSpec]) -> None:
-        self._arrows = list(arrows)
-        if self._arrows_visible:
+        with self._arrows_lock:
+            self._arrows = list(arrows)
+            visible = self._arrows_visible
+        if visible:
             self.update()
 
     @pyqtSlot()
     def _on_clear_requested(self) -> None:
-        if self._arrows:
+        with self._arrows_lock:
+            had_arrows = bool(self._arrows)
             self._arrows = []
+        if had_arrows:
             self.update()
 
     @pyqtSlot(bool)
     def _on_visibility_updated(self, visible: bool) -> None:
-        if self._arrows_visible != visible:
+        with self._arrows_lock:
+            changed = self._arrows_visible != visible
             self._arrows_visible = visible
+        if changed:
             self.update()
 
     @pyqtSlot(int, int, int, int)
@@ -178,6 +248,7 @@ class ArrowOverlay(QWidget):
             self.setGeometry(target)
         if not self.isVisible():
             self.show()
+        self.ensure_capture_exclusion()
         self.raise_()
         self.update()
 

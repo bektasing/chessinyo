@@ -90,6 +90,21 @@ QPushButton#primaryBtn:hover {
 QPushButton#primaryBtn:pressed {
     background-color: #1e40af;
 }
+QPushButton#liveOnBtn {
+    background-color: rgba(22, 163, 74, 52);
+    border-color: #22c55e;
+    color: #dcfce7;
+    font-weight: 600;
+}
+QPushButton#liveOnBtn:hover {
+    background-color: rgba(22, 163, 74, 80);
+}
+QPushButton#liveOffBtn {
+    background-color: #252a35;
+    border-color: #4b5563;
+    color: #d1d5db;
+    font-weight: 500;
+}
 QPushButton#closeBtn {
     background-color: transparent;
     border: none;
@@ -349,6 +364,7 @@ class ControlPanel(QWidget):
     manual_select_requested = pyqtSignal()
     perspective_changed = pyqtSignal(str)       # 'w' or 'b'
     arrows_visibility_toggled = pyqtSignal(bool)
+    live_watching_toggled = pyqtSignal(bool)    # True = Active, False = Paused
     new_game_requested = pyqtSignal()
     undo_requested = pyqtSignal()
     move_submitted = pyqtSignal(str)
@@ -366,6 +382,7 @@ class ControlPanel(QWidget):
         super().__init__(None)
         self._perspective: str = "w"
         self._arrows_visible: bool = True
+        self._live_watching: bool = True
         self._drag_offset: Optional[QPoint] = None
         self._closed_emitted: bool = False
 
@@ -475,6 +492,11 @@ class ControlPanel(QWidget):
         self._vis_btn.clicked.connect(self._on_toggle_visibility)
         layout.addWidget(self._vis_btn)
 
+        self._live_btn = QPushButton("Canlı İzleme: Açık")
+        self._live_btn.setObjectName("liveOnBtn")
+        self._live_btn.clicked.connect(self._on_toggle_live_watching)
+        layout.addWidget(self._live_btn)
+
         layout.addWidget(self._make_divider())
 
         # Game controls (Undo / New Game)
@@ -543,6 +565,10 @@ class ControlPanel(QWidget):
         self.set_arrows_visible(not self._arrows_visible)
         self.arrows_visibility_toggled.emit(self._arrows_visible)
 
+    def _on_toggle_live_watching(self) -> None:
+        self.set_live_watching(not self._live_watching)
+        self.live_watching_toggled.emit(self._live_watching)
+
     def _on_move_return(self) -> None:
         text = self._move_input.text().strip()
         self._move_input.clear()
@@ -571,6 +597,18 @@ class ControlPanel(QWidget):
     def set_arrows_visible(self, visible: bool) -> None:
         self._arrows_visible = bool(visible)
         self._vis_btn.setText("Okları Gizle" if self._arrows_visible else "Okları Göster")
+
+    def set_live_watching(self, active: bool) -> None:
+        self._live_watching = bool(active)
+        if self._live_watching:
+            self._live_btn.setText("Canlı İzleme: Açık")
+            self._live_btn.setObjectName("liveOnBtn")
+        else:
+            self._live_btn.setText("Canlı İzleme: Duraklat")
+            self._live_btn.setObjectName("liveOffBtn")
+        # Force Qt style re-evaluation after objectName change
+        self._live_btn.style().unpolish(self._live_btn)
+        self._live_btn.style().polish(self._live_btn)
 
     # --- UI slots ---
 
