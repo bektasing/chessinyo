@@ -1,9 +1,10 @@
-"""Live background move watcher with 1-ply / 2-ply matching, badge masking, and stability debounce."""
+"""Live background move watcher with 1-ply/2-ply frame diff, visual FEN self-healing, and auto new-game."""
 
 from __future__ import annotations
 
 import threading
 import time
+from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import chess
@@ -12,29 +13,34 @@ import numpy as np
 
 from board_detector import BoardDetector, BoardRegion, _open_mss
 from overlay import ArrowSpec
+from piece_recognizer import BoardReadResult, PieceRecognizer
 
 
-DEFAULT_POLL_INTERVAL: float = 0.14  # ~7.1 FPS (within 120-150 ms blitz target)
-DEFAULT_INSET_RATIO: float = 0.14    # Crop 14% outer margin per square
+DEFAULT_POLL_INTERVAL: float = 0.14   # ~7.1 FPS (within 120-150 ms blitz target)
+DEFAULT_INSET_RATIO: float = 0.14     # Crop 14% outer margin per square
 DEFAULT_PATCH_SIZE: int = 24
-DEFAULT_DEBOUNCE_FRAMES: int = 2     # Require 2 consecutive stable frames (~150-280 ms)
+DEFAULT_DEBOUNCE_FRAMES: int = 2      # Require 2 consecutive stable frames (~150-280 ms)
+DEFAULT_SELF_HEAL_DELAY: float = 0.65 # Trigger visual FEN self-healing after ~0.65s unmatched
+
+
+@dataclass(frozen=True)
+class WatcherEvent:
+    """Structured event emitted by MoveWatcher to AppController."""
+
+    kind: str  # "moves" | "new_game" | "resync_fen"
+    moves: Tuple[chess.Move, ...] = ()
+    board: Optional[chess.Board] = None
+    perspective: Optional[str] = None
 
 
 def _build_patch_weights(patch_size: int = DEFAULT_PATCH_SIZE) -> np.ndarray:
-    """Spatial weight map (patch_size, patch_size) suppressing Chess.com top-right eval badges.
-
-    Chess.com renders move-quality badges (checkmark, ?, !, blunder) in the top-right corner
-    of squares, and coordinate labels in the top-left / bottom-right corners. Down-weighting
-    those corner pixels keeps center piece silhouettes dominant while preventing badge noise.
-    """
+    """Spatial weight map suppressing Chess.com top-right eval badges and corner coords."""
     w = np.ones((patch_size, patch_size), dtype=np.float32)
 
-    # Strongly down-weight top-right corner (~35% width x 35% height) for Chess.com badges
     tr_y = max(1, int(round(patch_size * 0.36)))
     tr_x = max(0, int(round(patch_size * 0.64)))
     w[:tr_y, tr_x:] = 0.08
 
-    # Soften remaining outer corners slightly for coordinate characters ('a'-'h', '1'-'8')
     c_sz = max(1, int(round(patch_size * 0.22)))
     w[:c_sz, :c_sz] = 0.45
     w[-c_sz:, -c_sz:] = 0.45
@@ -45,14 +51,9 @@ _DEFAULT_PATCH_WEIGHTS = _build_patch_weights(DEFAULT_PATCH_SIZE)
 
 
 def _grid_to_square(row: int, col: int, perspective: str) -> int:
-    """Convert visual 8x8 grid (row 0..7 top->bottom, col 0..7 left->right) to chess.Square."""
     if perspective == "w":
-        file_idx = col
-        rank_idx = 7 - row
-    else:
-        file_idx = 7 - col
-        rank_idx = row
-    return chess.square(file_idx, rank_idx)
+        return chess.square(col, 7 - row)
+    return chess.square(7 - col, row)
 
 
 def extract_square_patches(
@@ -61,10 +62,7 @@ def extract_square_patches(
     inset: float = DEFAULT_INSET_RATIO,
     patch_size: int = DEFAULT_PATCH_SIZE,
 ) -> np.ndarray:
-    """Slice an 8x8 board image into margin-cropped (64, patch_size, patch_size, 3) float32 patches.
-
-    Indexed by python-chess square index (0=a1 .. 63=h8).
-    """
+    """Slice an 8x8 board image into margin-cropped (64, patch_size, patch_size, 3) float32 patches."""
     h, w = bgr.shape[:2]
     cell_h = h / 8.0
     cell_w = w / 8.0
@@ -111,8 +109,6 @@ def extract_border_lab_colors(bgr: np.ndarray, perspective: str = "w") -> np.nda
             xb0 = max(0, int(round(cx0 + 0.78 * cell_w)))
             xb1 = min(w, max(xb0 + 1, int(round(cx0 + 0.92 * cell_w))))
 
-            # Sample 3 non-badge corners (TL, BL, BR) plus TR as backup; choosing the
-            # 2 closest corners naturally rejects any badge or coordinate character.
             corners = (
                 lab[ya0:ya1, xa0:xa1],
                 lab[yb0:yb1, xa0:xa1],
@@ -141,23 +137,24 @@ def extract_border_lab_colors(bgr: np.ndarray, perspective: str = "w") -> np.nda
     return colors
 
 
+def compute_border_anomalies(borders: np.ndarray) -> np.ndarray:
+    """Return LAB distance of each square's border color from its checkerboard parity median."""
+    parity = np.array([(chess.square_file(sq) + chess.square_rank(sq)) % 2 for sq in range(64)])
+    anom = np.zeros(64, dtype=np.float32)
+    for p_val in (0, 1):
+        mask = parity == p_val
+        med = np.median(borders[mask], axis=0)
+        anom[mask] = np.linalg.norm(borders[mask] - med, axis=1)
+    return anom
+
+
 def compute_highlight_gain(
     curr_borders: np.ndarray,
     ref_borders: np.ndarray,
 ) -> np.ndarray:
     """Detect squares that gained a theme-independent last-move highlight in `curr_borders`."""
-    parity = np.array([(chess.square_file(sq) + chess.square_rank(sq)) % 2 for sq in range(64)])
-
-    def _anomaly(borders: np.ndarray) -> np.ndarray:
-        anom = np.zeros(64, dtype=np.float32)
-        for p_val in (0, 1):
-            mask = parity == p_val
-            med = np.median(borders[mask], axis=0)
-            anom[mask] = np.linalg.norm(borders[mask] - med, axis=1)
-        return anom
-
-    curr_anom = _anomaly(curr_borders)
-    ref_anom = _anomaly(ref_borders)
+    curr_anom = compute_border_anomalies(curr_borders)
+    ref_anom = compute_border_anomalies(ref_borders)
     gain = np.maximum(0.0, curr_anom - np.maximum(12.0, ref_anom))
     return np.minimum(gain, 40.0)
 
@@ -170,10 +167,7 @@ def build_arrow_valid_mask(
     inset: float = DEFAULT_INSET_RATIO,
     patch_size: int = DEFAULT_PATCH_SIZE,
 ) -> Optional[np.ndarray]:
-    """Build a per-square boolean mask (64, patch_size, patch_size) excluding overlay arrow pixels.
-
-    Used ONLY as a safe fallback when OS capture exclusion (NSWindowSharingNone) is unavailable.
-    """
+    """Build a per-square boolean mask (64, patch_size, patch_size) excluding overlay arrow pixels."""
     if not arrows or region.width <= 0 or region.height <= 0:
         return None
 
@@ -222,10 +216,10 @@ def compute_square_textures(
 ) -> np.ndarray:
     """Return weighted per-square spatial std (piece texture energy) across all 64 squares."""
     ps = patches.shape[1]
-    base_w = _weights_for_patches(ps)  # (ps, ps)
+    base_w = _weights_for_patches(ps)
 
     if valid_mask is None:
-        w = base_w[None, :, :, None]  # (1, ps, ps, 1)
+        w = base_w[None, :, :, None]
         w_sum = float(np.sum(base_w))
         mean = np.sum(patches * w, axis=(1, 2), keepdims=True) / w_sum
         var = np.sum(((patches - mean) ** 2) * w, axis=(1, 2)) / w_sum
@@ -250,11 +244,7 @@ def compute_square_diffs(
     ref_patches: np.ndarray,
     valid_mask: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Compute weighted per-square (raw_diff, struct_diff) across all 64 squares.
-
-    Applies badge-suppressing spatial weights and subtracts each patch's weighted mean BGR
-    before computing `struct_diff`, suppressing flat highlight changes and top-right badges.
-    """
+    """Compute weighted per-square (raw_diff, struct_diff) across all 64 squares."""
     ps = curr_patches.shape[1]
     base_w = _weights_for_patches(ps)
 
@@ -301,16 +291,10 @@ def move_square_roles(
         else:
             rook_from = chess.square(0, rank)
             rook_to = chess.square(3, rank)
-        affected = (move.from_square, move.to_square, rook_from, rook_to)
-        vacated = (move.from_square, rook_from)
-        arrived = (move.to_square, rook_to)
-        return affected, vacated, arrived
+        return (move.from_square, move.to_square, rook_from, rook_to), (move.from_square, rook_from), (move.to_square, rook_to)
 
     if board.is_en_passant(move):
-        captured_sq = chess.square(
-            chess.square_file(move.to_square),
-            chess.square_rank(move.from_square),
-        )
+        captured_sq = chess.square(chess.square_file(move.to_square), chess.square_rank(move.from_square))
         return (move.from_square, move.to_square, captured_sq), (move.from_square, captured_sq), (move.to_square,)
 
     if board.is_capture(move):
@@ -320,13 +304,11 @@ def move_square_roles(
 
 
 def move_affected_squares(board: chess.Board, move: chess.Move) -> Tuple[int, ...]:
-    """Return the exact chess squares whose piece occupancy changes for a legal move."""
     affected, _, _ = move_square_roles(board, move)
     return affected
 
 
 def _dedup_legal_moves(board: chess.Board) -> List[chess.Move]:
-    """Return legal moves deduplicating pawn promotions to Queen by default."""
     unique: Dict[Tuple[int, int], chess.Move] = {}
     for move in board.legal_moves:
         key = (move.from_square, move.to_square)
@@ -341,7 +323,6 @@ def _board_pair_roles(
     before: chess.Board,
     after: chess.Board,
 ) -> Tuple[Tuple[int, ...], Tuple[int, ...], Tuple[int, ...]]:
-    """Compute exact net (affected, vacated, newly_occupied) squares between any two board states."""
     affected: List[int] = []
     vacated: List[int] = []
     arrived: List[int] = []
@@ -362,14 +343,9 @@ def _compute_outside_piece_energy(
     curr_textures: Optional[np.ndarray],
     ref_textures: Optional[np.ndarray],
 ) -> np.ndarray:
-    """Suppress stationary-piece background highlight removals from outside-square penalties."""
     if curr_textures is not None and ref_textures is not None:
         tex_delta = np.abs(curr_textures - ref_textures)
-        return np.where(
-            tex_delta >= 7.0,
-            struct_diff,
-            np.maximum(0.0, struct_diff - 26.0),
-        )
+        return np.where(tex_delta >= 7.0, struct_diff, np.maximum(0.0, struct_diff - 26.0))
     return struct_diff
 
 
@@ -386,7 +362,6 @@ def _score_candidate_transition(
     min_square_change: float,
     struct_noise_floor: float,
 ) -> Optional[float]:
-    """Validate and score a candidate square-change transition (shared by 1-ply and 2-ply)."""
     if not affected:
         return None
 
@@ -415,7 +390,6 @@ def _score_candidate_transition(
             if not ((c_t - r_t) >= 8.0 and c_t >= 10.0):
                 return None
 
-        # Any affected square that is NOT vacated (e.g. capture target) MUST still hold a piece
         for osq in affected:
             if osq not in vacated_set and float(curr_textures[osq]) < 10.0:
                 return None
@@ -501,12 +475,7 @@ def match_two_ply_from_diffs(
     min_square_change: float = 6.0,
     struct_noise_floor: float = 5.0,
 ) -> Optional[Tuple[chess.Move, chess.Move]]:
-    """Pruned 2-ply matcher for rapid bot replies or premoves completed within a single debounce window.
-
-    Only explores candidate first moves and second moves intersecting high-diff squares, keeping
-    runtime under a few milliseconds while accurately handling normal pairs (4 squares),
-    recaptures / overlaps (3 squares), same-piece recaptures (2 vacated squares), and castling pairs.
-    """
+    """Pruned 2-ply matcher for rapid bot replies or premoves completed within one debounce window."""
     if board.is_game_over():
         return None
 
@@ -514,19 +483,16 @@ def match_two_ply_from_diffs(
     combined = 0.72 * struct_diff + 0.28 * raw_diff + 0.10 * hl
     outside_piece_energy = _compute_outside_piece_energy(struct_diff, curr_textures, ref_textures)
 
-    # Identify active squares with significant visual change; reject full-board resets (>8 changed squares)
     hot_indices = np.where((combined >= max(5.0, min_square_change - 0.5)) & (raw_diff >= 4.5))[0]
     if len(hot_indices) < 2 or len(hot_indices) > 8:
         return None
 
-    # Also verify we have a plausible 2-ply change count (typically 3-4 squares, up to 6 with castling)
     strong_piece_indices = np.where(outside_piece_energy >= 6.0)[0]
     if len(strong_piece_indices) > 8:
         return None
 
     hot_set = set(int(i) for i in hot_indices)
 
-    # Prune first-ply moves: from_square must be hot; quiet moves also need to_square hot
     m1_candidates: List[chess.Move] = []
     for m1 in _dedup_legal_moves(board):
         if m1.from_square not in hot_set:
@@ -554,7 +520,6 @@ def match_two_ply_from_diffs(
                 affected, vacated, arrived = _board_pair_roles(board, scratch)
                 scratch.pop()
 
-                # Reject degenerate cases; real 2-ply changes at least 2 squares (typically 3 or 4)
                 if len(affected) < 2:
                     continue
 
@@ -572,7 +537,6 @@ def match_two_ply_from_diffs(
                     struct_noise_floor=struct_noise_floor,
                 )
                 if fitness is not None:
-                    # Slight tie-breaker favoring m2 matching Chess.com's active last-move highlight
                     m2_hl_bonus = 0.08 * float(hl[m2.from_square] + hl[m2.to_square])
                     scored_pairs.append((fitness + m2_hl_bonus, m1, m2))
         scratch.pop()
@@ -585,7 +549,6 @@ def match_two_ply_from_diffs(
     if best_fitness < min_square_change:
         return None
 
-    # Disambiguation check against runner-up pair
     if len(scored_pairs) >= 2:
         second_fitness = scored_pairs[1][0]
         if best_fitness - second_fitness < 1.5 and best_fitness < second_fitness * 1.06:
@@ -634,8 +597,133 @@ def match_moves_from_diffs(
     return []
 
 
+# --- Visual FEN Self-Healing Helpers ---
+
+
+def find_moves_matching_board_fen(
+    board: chess.Board,
+    target_board_fen: str,
+    target_squares: Optional[Dict[int, str]] = None,
+) -> Optional[List[chess.Move]]:
+    """Find a 1-ply or 2-ply legal move sequence from `board` producing `target_board_fen`.
+
+    Returns:
+        [] if `board` already matches `target_board_fen`,
+        [m1] or [m1, m2] if a matching 1-ply/2-ply sequence is found,
+        None if no 1-ply or 2-ply legal sequence reaches `target_board_fen`.
+    """
+    if board.board_fen() == target_board_fen:
+        return []
+    if board.is_game_over():
+        return None
+
+    scratch = board.copy(stack=False)
+
+    # 1-ply exact match (includes underpromotions automatically)
+    for m1 in list(board.legal_moves):
+        scratch.push(m1)
+        if scratch.board_fen() == target_board_fen:
+            return [m1]
+        scratch.pop()
+
+    # Build differing-square set for fast 2-ply pruning
+    if target_squares is None:
+        tmp = chess.Board()
+        tmp.set_board_fen(target_board_fen)
+        target_map = {sq: p.symbol() for sq, p in tmp.piece_map().items()}
+    else:
+        target_map = target_squares
+
+    diff_squares = {
+        sq for sq in range(64)
+        if (board.piece_at(sq).symbol() if board.piece_at(sq) else None) != target_map.get(sq)
+    }
+    if not diff_squares or len(diff_squares) > 8:
+        return None
+
+    for m1 in list(board.legal_moves):
+        if m1.from_square not in diff_squares and m1.to_square not in diff_squares:
+            continue
+        scratch.push(m1)
+        if not scratch.is_game_over():
+            for m2 in list(scratch.legal_moves):
+                if (
+                    m2.from_square not in diff_squares
+                    and m2.to_square not in diff_squares
+                    and m2.to_square != m1.to_square
+                ):
+                    continue
+                scratch.push(m2)
+                if scratch.board_fen() == target_board_fen:
+                    return [m1, m2]
+                scratch.pop()
+        scratch.pop()
+
+    return None
+
+
+def build_board_from_visual_fen(
+    read_result: BoardReadResult,
+    borders_lab: np.ndarray,
+    perspective: str = "w",
+) -> Optional[chess.Board]:
+    """Construct a valid chess.Board directly from a visually read piece layout (mid-game / >2-ply resync)."""
+    squares = read_result.squares
+
+    # Sanity check: exactly 1 White King and 1 Black King, no pawns on rank 1 or 8
+    white_kings = sum(1 for sym in squares.values() if sym == "K")
+    black_kings = sum(1 for sym in squares.values() if sym == "k")
+    if white_kings != 1 or black_kings != 1:
+        return None
+
+    for sq, sym in squares.items():
+        if sym in ("P", "p") and chess.square_rank(sq) in (0, 7):
+            return None
+
+    # Infer side to move from Chess.com last-move highlight (if visible), else default to user's side
+    anomalies = compute_border_anomalies(borders_lab)
+    hl_squares = [int(sq) for sq in np.where(anomalies >= 15.0)[0]]
+    hl_occupied_colors = {
+        (chess.WHITE if squares[sq].isupper() else chess.BLACK)
+        for sq in hl_squares
+        if sq in squares
+    }
+
+    if len(hl_occupied_colors) == 1:
+        moved_color = next(iter(hl_occupied_colors))
+        primary_turn = not moved_color
+    else:
+        primary_turn = chess.WHITE if perspective == "w" else chess.BLACK
+
+    # Infer castling rights from home-square pieces
+    castling_parts: List[str] = []
+    if squares.get(chess.E1) == "K":
+        if squares.get(chess.H1) == "R":
+            castling_parts.append("K")
+        if squares.get(chess.A1) == "R":
+            castling_parts.append("Q")
+    if squares.get(chess.E8) == "k":
+        if squares.get(chess.H8) == "r":
+            castling_parts.append("k")
+        if squares.get(chess.A8) == "r":
+            castling_parts.append("q")
+    castling_str = "".join(castling_parts) or "-"
+
+    # Try primary_turn first; if invalid (e.g. opponent king in check), try flipped turn
+    for turn in (primary_turn, not primary_turn):
+        turn_char = "w" if turn == chess.WHITE else "b"
+        fen = f"{read_result.board_fen} {turn_char} {castling_str} - 0 1"
+        try:
+            candidate = chess.Board(fen)
+        except ValueError:
+            continue
+        if candidate.is_valid():
+            return candidate
+
+    return None
+
+
 def _format_top_changed_squares(raw_diff: np.ndarray, struct_diff: np.ndarray, top_k: int = 4) -> str:
-    """Format top-K changed squares for concise single-line terminal diagnostics."""
     score = 0.72 * struct_diff + 0.28 * raw_diff
     order = np.argsort(score)[::-1][:top_k]
     parts = [
@@ -646,29 +734,35 @@ def _format_top_changed_squares(raw_diff: np.ndarray, struct_diff: np.ndarray, t
 
 
 class MoveDetectorState:
-    """Stateful frame-by-frame move detector (1-ply & 2-ply) with stability debounce."""
+    """Stateful frame-by-frame move detector with 1-ply/2-ply diff, auto new-game, and visual self-healing."""
 
     def __init__(
         self,
+        recognizer: Optional[PieceRecognizer] = None,
         debounce_frames: int = DEFAULT_DEBOUNCE_FRAMES,
         change_threshold: float = 6.5,
         stability_eps: float = 3.0,
         inset: float = DEFAULT_INSET_RATIO,
         patch_size: int = DEFAULT_PATCH_SIZE,
+        self_heal_delay: float = DEFAULT_SELF_HEAL_DELAY,
         verbose: bool = True,
     ) -> None:
+        self.recognizer = recognizer
         self.debounce_frames = max(1, debounce_frames)
         self.change_threshold = change_threshold
         self.stability_eps = stability_eps
         self.inset = inset
         self.patch_size = patch_size
+        self.self_heal_delay = max(0.0, self_heal_delay)
         self.verbose = verbose
 
         self._ref_patches: Optional[np.ndarray] = None
         self._ref_borders: Optional[np.ndarray] = None
         self._pending_patches: Optional[np.ndarray] = None
         self._stable_streak: int = 0
-        self._last_unmatched_patches: Optional[np.ndarray] = None
+        self._desync_since: Optional[float] = None
+        self._logged_unmatched: bool = False
+        self._last_failed_heal_patches: Optional[np.ndarray] = None
 
     @property
     def has_reference(self) -> bool:
@@ -679,10 +773,12 @@ class MoveDetectorState:
         bgr: Optional[np.ndarray] = None,
         perspective: str = "w",
     ) -> None:
-        """Clear pending animation state and optionally seed a fresh reference frame immediately."""
+        """Clear pending/desync state and optionally seed a fresh reference frame immediately."""
         self._pending_patches = None
         self._stable_streak = 0
-        self._last_unmatched_patches = None
+        self._desync_since = None
+        self._logged_unmatched = False
+        self._last_failed_heal_patches = None
         if bgr is not None and bgr.size > 0:
             self._ref_patches = extract_square_patches(bgr, perspective, self.inset, self.patch_size)
             self._ref_borders = extract_border_lab_colors(bgr, perspective)
@@ -696,95 +792,234 @@ class MoveDetectorState:
         board: chess.Board,
         perspective: str = "w",
         valid_mask: Optional[np.ndarray] = None,
+        now: Optional[float] = None,
     ) -> List[chess.Move]:
-        """Process a captured board frame and return confirmed legal move(s) (0, 1, or 2 plies)."""
-        if bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
-            return []
+        """Backwards-compatible wrapper returning confirmed legal moves (0, 1, or 2 plies)."""
+        event = self.process_frame_event(bgr, board, perspective=perspective, valid_mask=valid_mask, now=now)
+        if event is not None and event.kind == "moves":
+            return list(event.moves)
+        return []
 
+    def process_frame_event(
+        self,
+        bgr: np.ndarray,
+        board: chess.Board,
+        perspective: str = "w",
+        valid_mask: Optional[np.ndarray] = None,
+        now: Optional[float] = None,
+    ) -> Optional[WatcherEvent]:
+        """Process a board frame and return a WatcherEvent ('moves', 'new_game', or 'resync_fen')."""
+        if bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
+            return None
+
+        ts = now if now is not None else time.monotonic()
         curr_patches = extract_square_patches(bgr, perspective, self.inset, self.patch_size)
         curr_borders = extract_border_lab_colors(bgr, perspective)
 
+        # --- Initial reference frame: auto-calibrate / auto-detect new game or mid-game entry ---
         if self._ref_patches is None or self._ref_borders is None:
             self._ref_patches = curr_patches
             self._ref_borders = curr_borders
-            return []
+            if self.recognizer is not None:
+                start_event = self._check_starting_position(bgr, board, perspective)
+                if start_event is not None:
+                    return start_event
+                # If already calibrated and launched mid-game, sync visual FEN on first frame
+                if self.recognizer.is_calibrated and board.ply() == 0:
+                    heal_event = self._try_visual_self_heal(bgr, curr_patches, curr_borders, board, perspective)
+                    if heal_event is not None:
+                        return heal_event
+            return None
 
         raw_diff, struct_diff = compute_square_diffs(curr_patches, self._ref_patches, valid_mask=valid_mask)
         if float(np.max(raw_diff)) < self.change_threshold and float(np.max(struct_diff)) < self.change_threshold * 0.75:
             self._pending_patches = None
             self._stable_streak = 0
-            self._last_unmatched_patches = None
-            return []
+            self._desync_since = None
+            self._logged_unmatched = False
+            self._last_failed_heal_patches = None
+            return None
 
+        # --- Stability debounce (wait for piece drag/animation to settle) ---
         if self._pending_patches is None:
             self._pending_patches = curr_patches
             self._stable_streak = 1
-            return []
+            return None
 
         step_raw, _ = compute_square_diffs(curr_patches, self._pending_patches, valid_mask=valid_mask)
         if float(np.max(step_raw)) > self.stability_eps:
             self._pending_patches = curr_patches
             self._stable_streak = 1
-            self._last_unmatched_patches = None
-            return []
+            self._desync_since = None
+            self._logged_unmatched = False
+            self._last_failed_heal_patches = None
+            return None
 
         self._stable_streak += 1
         if self._stable_streak < self.debounce_frames:
-            return []
+            return None
 
-        if self._last_unmatched_patches is not None:
-            unmatched_step, _ = compute_square_diffs(curr_patches, self._last_unmatched_patches, valid_mask=valid_mask)
-            if float(np.max(unmatched_step)) <= self.stability_eps:
-                return []
+        # --- 1. Check for Auto New Game / Perspective Switch ---
+        if self.recognizer is not None:
+            start_event = self._check_starting_position(bgr, board, perspective)
+            if start_event is not None:
+                new_persp = start_event.perspective or perspective
+                self._commit_reference(
+                    extract_square_patches(bgr, new_persp, self.inset, self.patch_size),
+                    extract_border_lab_colors(bgr, new_persp),
+                )
+                return start_event
 
-        highlight_gain = compute_highlight_gain(curr_borders, self._ref_borders)
-        curr_textures = compute_square_textures(curr_patches, valid_mask=valid_mask)
-        ref_textures = compute_square_textures(self._ref_patches, valid_mask=valid_mask)
+        # --- 2. Fast Frame Diff Path (1-ply & 2-ply) ---
+        if not self._logged_unmatched:
+            highlight_gain = compute_highlight_gain(curr_borders, self._ref_borders)
+            curr_textures = compute_square_textures(curr_patches, valid_mask=valid_mask)
+            ref_textures = compute_square_textures(self._ref_patches, valid_mask=valid_mask)
 
-        moves = match_moves_from_diffs(
-            board=board,
-            raw_diff=raw_diff,
-            struct_diff=struct_diff,
-            highlight_gain=highlight_gain,
-            curr_textures=curr_textures,
-            ref_textures=ref_textures,
-        )
+            moves = match_moves_from_diffs(
+                board=board,
+                raw_diff=raw_diff,
+                struct_diff=struct_diff,
+                highlight_gain=highlight_gain,
+                curr_textures=curr_textures,
+                ref_textures=ref_textures,
+            )
+            if moves:
+                self._commit_reference(curr_patches, curr_borders)
+                if self.verbose:
+                    if len(moves) == 1:
+                        print(f"[Watcher] 1-ply: {moves[0].uci()}", flush=True)
+                    else:
+                        print(f"[Watcher] 2-ply: {moves[0].uci()} -> {moves[1].uci()}", flush=True)
+                return WatcherEvent(kind="moves", moves=tuple(moves))
 
-        if moves:
-            self._ref_patches = curr_patches
-            self._ref_borders = curr_borders
-            self._pending_patches = None
-            self._stable_streak = 0
-            self._last_unmatched_patches = None
+            # Frame diff unmatched — start self-healing timer and log top4 once
+            self._desync_since = ts
+            self._logged_unmatched = True
             if self.verbose:
-                if len(moves) == 1:
-                    print(f"[Watcher] 1-ply: {moves[0].uci()}", flush=True)
-                else:
-                    print(f"[Watcher] 2-ply: {moves[0].uci()} -> {moves[1].uci()}", flush=True)
-            return moves
+                top4 = _format_top_changed_squares(raw_diff, struct_diff, top_k=4)
+                print(f"[Watcher] Eşleşme yok | top4: {top4}", flush=True)
 
-        # No legal move matched — preserve reference and log concise top-4 changed squares once
-        self._last_unmatched_patches = curr_patches
-        if self.verbose:
-            top4 = _format_top_changed_squares(raw_diff, struct_diff, top_k=4)
-            print(f"[Watcher] Eşleşme yok | top4: {top4}", flush=True)
-        return []
+        # --- 3. Self-Healing Visual Piece Recognition Path (after ~0.65s desync) ---
+        if self.recognizer is None or not self.recognizer.is_calibrated:
+            return None
+
+        if self._desync_since is None:
+            self._desync_since = ts
+
+        if (ts - self._desync_since) < self.self_heal_delay:
+            return None
+
+        # Avoid retrying the exact same unreadable frame (e.g., game-over popup) every tick
+        if self._last_failed_heal_patches is not None:
+            fail_step, _ = compute_square_diffs(curr_patches, self._last_failed_heal_patches, valid_mask=valid_mask)
+            if float(np.max(fail_step)) <= self.stability_eps:
+                return None
+
+        heal_event = self._try_visual_self_heal(bgr, curr_patches, curr_borders, board, perspective)
+        if heal_event is not None:
+            return heal_event
+
+        # Visual board matches logical board already -> silently re-anchor
+        if self._desync_since is None:
+            return None
+
+        self._last_failed_heal_patches = curr_patches
+        return None
+
+    def _commit_reference(self, patches: np.ndarray, borders: np.ndarray) -> None:
+        self._ref_patches = patches
+        self._ref_borders = borders
+        self._pending_patches = None
+        self._stable_streak = 0
+        self._desync_since = None
+        self._logged_unmatched = False
+        self._last_failed_heal_patches = None
+
+    def _check_starting_position(
+        self,
+        bgr: np.ndarray,
+        board: chess.Board,
+        perspective: str,
+    ) -> Optional[WatcherEvent]:
+        assert self.recognizer is not None
+        detected_persp = self.recognizer.detect_starting_position(bgr)
+        if detected_persp is None:
+            return None
+
+        # Auto-calibrate (or refresh) templates whenever a clean starting board is seen
+        if not self.recognizer.is_calibrated or board.ply() > 0 or detected_persp != perspective:
+            self.recognizer.calibrate_from_starting_board(bgr, perspective=detected_persp, save=True)
+            if self.verbose:
+                side_tr = "Beyaz" if detected_persp == "w" else "Siyah"
+                print(f"[Recognizer] Şablonlar kalibre edildi (Taraf: {side_tr})", flush=True)
+
+        if board.ply() > 0 or detected_persp != perspective:
+            if self.verbose:
+                side_tr = "Beyaz" if detected_persp == "w" else "Siyah"
+                print(f"[Watcher] Otomatik Yeni Oyun algılandı | Taraf: {side_tr}", flush=True)
+            return WatcherEvent(kind="new_game", board=chess.Board(), perspective=detected_persp)
+
+        return None
+
+    def _try_visual_self_heal(
+        self,
+        bgr: np.ndarray,
+        curr_patches: np.ndarray,
+        curr_borders: np.ndarray,
+        board: chess.Board,
+        perspective: str,
+    ) -> Optional[WatcherEvent]:
+        assert self.recognizer is not None
+        read_res = self.recognizer.read_board_state(bgr, perspective=perspective)
+        if read_res is None:
+            return None
+
+        # Case 0: Visual board already matches logical board (e.g. popup disappeared)
+        if read_res.board_fen == board.board_fen():
+            self._commit_reference(curr_patches, curr_borders)
+            return None
+
+        # Case 1 & 2: Visual board matches a 1-ply or 2-ply legal continuation from current board
+        healed_moves = find_moves_matching_board_fen(board, read_res.board_fen, target_squares=read_res.squares)
+        if healed_moves:
+            self._commit_reference(curr_patches, curr_borders)
+            if self.verbose:
+                chain = " -> ".join(m.uci() for m in healed_moves)
+                print(f"[Watcher] Self-heal ({len(healed_moves)}-ply): {chain}", flush=True)
+            return WatcherEvent(kind="moves", moves=tuple(healed_moves))
+
+        # Case 3: Mid-game entry or >2 plies desync -> reconstruct a valid chess.Board directly
+        if read_res.min_confidence >= 0.48:
+            rebuilt = build_board_from_visual_fen(read_res, curr_borders, perspective=perspective)
+            if rebuilt is not None and rebuilt.board_fen() != board.board_fen():
+                self._commit_reference(curr_patches, curr_borders)
+                if self.verbose:
+                    print(f"[Watcher] Self-heal (Visual FEN): {rebuilt.fen()}", flush=True)
+                return WatcherEvent(kind="resync_fen", board=rebuilt, perspective=perspective)
+
+        return None
 
 
 class MoveWatcher:
-    """Background thread polling `BoardDetector.capture_board()` to auto-detect 1-ply & 2-ply moves."""
+    """Background thread polling `BoardDetector.capture_board()` with diff + visual FEN self-healing."""
 
     def __init__(
         self,
         detector: BoardDetector,
-        on_moves_detected: Callable[[List[chess.Move]], None],
+        on_event: Optional[Callable[[WatcherEvent], None]] = None,
+        on_moves_detected: Optional[Callable[[List[chess.Move]], None]] = None,
+        recognizer: Optional[PieceRecognizer] = None,
         poll_interval: float = DEFAULT_POLL_INTERVAL,
         debounce_frames: int = DEFAULT_DEBOUNCE_FRAMES,
+        self_heal_delay: float = DEFAULT_SELF_HEAL_DELAY,
         get_fallback_arrows: Optional[Callable[[], Sequence[ArrowSpec]]] = None,
         verbose: bool = True,
     ) -> None:
         self.detector = detector
+        self.on_event = on_event
         self.on_moves_detected = on_moves_detected
+        self.recognizer = recognizer if recognizer is not None else PieceRecognizer()
         self.poll_interval = max(0.05, poll_interval)
         self._get_fallback_arrows = get_fallback_arrows
 
@@ -798,7 +1033,12 @@ class MoveWatcher:
         self._paused: bool = False
         self._pending_reset: bool = True
 
-        self._state = MoveDetectorState(debounce_frames=debounce_frames, verbose=verbose)
+        self._state = MoveDetectorState(
+            recognizer=self.recognizer,
+            debounce_frames=debounce_frames,
+            self_heal_delay=self_heal_delay,
+            verbose=verbose,
+        )
 
     def start(self) -> None:
         with self._lock:
@@ -861,7 +1101,8 @@ class MoveWatcher:
                 if need_reset:
                     self._state.reset_reference()
 
-                if not paused and region is not None and not board_snap.is_game_over():
+                # Keep polling even when board_snap.is_game_over() so Auto New Game triggers!
+                if not paused and region is not None:
                     try:
                         frame = self.detector.capture_board(region, sct=sct)
                         valid_mask = None
@@ -877,27 +1118,49 @@ class MoveWatcher:
                                     patch_size=self._state.patch_size,
                                 )
 
-                        moves = self._state.process_frame(
+                        event = self._state.process_frame_event(
                             bgr=frame,
                             board=board_snap,
                             perspective=perspective,
                             valid_mask=valid_mask,
                         )
-                        if moves:
-                            applied: List[chess.Move] = []
-                            with self._lock:
-                                if not self._pending_reset:
-                                    for mv in moves:
-                                        if mv in self._board.legal_moves:
-                                            self._board.push(mv)
-                                            applied.append(mv)
-                                        else:
-                                            break
-                            if applied:
-                                self.on_moves_detected(applied)
+                        if event is not None:
+                            self._dispatch_event(event)
                     except Exception:
                         pass
 
                 elapsed = time.perf_counter() - t0
                 sleep_time = max(0.01, self.poll_interval - elapsed)
                 self._stop_event.wait(sleep_time)
+
+    def _dispatch_event(self, event: WatcherEvent) -> None:
+        emitted: Optional[WatcherEvent] = None
+        with self._lock:
+            if self._pending_reset:
+                return
+            if event.kind == "moves":
+                applied: List[chess.Move] = []
+                for mv in event.moves:
+                    if mv in self._board.legal_moves:
+                        self._board.push(mv)
+                        applied.append(mv)
+                    else:
+                        break
+                if applied:
+                    emitted = WatcherEvent(kind="moves", moves=tuple(applied))
+            elif event.kind == "new_game":
+                self._board = chess.Board()
+                if event.perspective in ("w", "b"):
+                    self._perspective = event.perspective
+                emitted = event
+            elif event.kind == "resync_fen" and event.board is not None:
+                self._board = event.board.copy(stack=False)
+                emitted = event
+
+        if emitted is None:
+            return
+
+        if self.on_event is not None:
+            self.on_event(emitted)
+        elif emitted.kind == "moves" and self.on_moves_detected is not None:
+            self.on_moves_detected(list(emitted.moves))

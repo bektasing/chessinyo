@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -375,6 +376,7 @@ class ControlPanel(QWidget):
     _sig_game_info = pyqtSignal(bool, int, str, bool)
     _sig_detecting = pyqtSignal(bool)
     _sig_permission = pyqtSignal(bool)
+    _sig_perspective = pyqtSignal(str)
 
     PANEL_WIDTH = 224
 
@@ -440,17 +442,24 @@ class ControlPanel(QWidget):
         status_box = QFrame()
         status_box.setObjectName("statusBox")
         status_layout = QVBoxLayout(status_box)
-        status_layout.setContentsMargins(9, 7, 9, 7)
-        status_layout.setSpacing(3)
+        status_layout.setContentsMargins(9, 8, 9, 8)
+        status_layout.setSpacing(4)
 
         self._status_label = QLabel("● Tahta Seçilmedi")
         self._status_label.setObjectName("statusLabel")
         self._status_label.setStyleSheet("color: #f59e0b;")
+        self._status_label.setMinimumHeight(18)
         status_layout.addWidget(self._status_label)
 
         self._sub_status_label = QLabel("Sıra: Beyaz · Hamle: 0")
         self._sub_status_label.setObjectName("subStatusLabel")
         self._sub_status_label.setWordWrap(True)
+        self._sub_status_label.setMinimumHeight(32)
+        self._sub_status_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        self._sub_status_label.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.MinimumExpanding,
+        )
         status_layout.addWidget(self._sub_status_label)
         layout.addWidget(status_box)
 
@@ -540,6 +549,7 @@ class ControlPanel(QWidget):
         self._sig_game_info.connect(self._apply_game_info)
         self._sig_detecting.connect(self._apply_detecting)
         self._sig_permission.connect(self._apply_permission)
+        self._sig_perspective.connect(self._apply_perspective)
 
     def _dock_right_edge(self) -> None:
         app = QApplication.instance()
@@ -590,6 +600,10 @@ class ControlPanel(QWidget):
         self._sig_permission.emit(ok)
 
     def set_perspective(self, perspective: str) -> None:
+        self._sig_perspective.emit(perspective)
+
+    @pyqtSlot(str)
+    def _apply_perspective(self, perspective: str) -> None:
         self._perspective = "b" if perspective.lower().startswith("b") else "w"
         label = "Taraf: Beyaz" if self._perspective == "w" else "Taraf: Siyah"
         self._side_btn.setText(label)
@@ -625,6 +639,7 @@ class ControlPanel(QWidget):
         if detail:
             self._sub_status_label.setText(detail)
             self._sub_status_label.setStyleSheet("color: #9ca3af; font-size: 11px;")
+            self.adjustSize()
 
     @pyqtSlot(bool, int, str, bool)
     def _apply_game_info(self, turn_white: bool, ply: int, message: str, is_error: bool) -> None:
@@ -636,6 +651,7 @@ class ControlPanel(QWidget):
             turn_tr = "Beyaz" if turn_white else "Siyah"
             self._sub_status_label.setText(f"Sıra: {turn_tr} · Hamle: {ply}")
             self._sub_status_label.setStyleSheet("color: #9ca3af; font-size: 11px;")
+        self.adjustSize()
 
     @pyqtSlot(bool)
     def _apply_detecting(self, busy: bool) -> None:

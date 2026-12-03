@@ -24,8 +24,9 @@ from board_detector import (
 )
 from control_panel import BoardCalibrationOverlay, ControlPanel
 from engine import DEFAULT_MULTIPV, DEFAULT_TIME_LIMIT, MoveSuggestion, StockfishEngine
-from move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher
+from move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher, WatcherEvent
 from overlay import ArrowOverlay, suggestions_to_arrows
+from piece_recognizer import DEFAULT_TEMPLATES_PATH, PieceRecognizer
 
 
 def parse_user_move(board: chess.Board, raw_text: str) -> chess.Move:
@@ -66,7 +67,7 @@ class AppController(QObject):
     """Coordinates live move watching, Stockfish analysis, calibration, config.json, overlay, and panel."""
 
     _auto_detect_finished = pyqtSignal(object, bool)  # Optional[BoardRegion], user_triggered
-    _watcher_moves_detected = pyqtSignal(object)      # list[chess.Move] (1-ply or 2-ply)
+    _watcher_event_received = pyqtSignal(object)      # WatcherEvent
 
     def __init__(
         self,
@@ -77,6 +78,7 @@ class AppController(QObject):
         engine: StockfishEngine,
         qt_screens: Sequence[ScreenInfo],
         config_path: Path = DEFAULT_CONFIG_PATH,
+        templates_path: Path = DEFAULT_TEMPLATES_PATH,
         start_watcher: bool = True,
     ) -> None:
         super().__init__()
@@ -106,9 +108,11 @@ class AppController(QObject):
         self._analysis_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stockfish-worker")
         self._detect_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="board-detect")
 
+        self.recognizer = PieceRecognizer(templates_path=templates_path)
         self.watcher = MoveWatcher(
             detector=self.detector,
-            on_moves_detected=self._emit_watcher_moves,
+            on_event=self._emit_watcher_event,
+            recognizer=self.recognizer,
             poll_interval=DEFAULT_POLL_INTERVAL,
             get_fallback_arrows=self._get_fallback_arrows,
         )
@@ -121,9 +125,14 @@ class AppController(QObject):
             return []
         return self.overlay.get_visible_arrows()
 
+    def _emit_watcher_event(self, event: WatcherEvent) -> None:
+        if not self._stop_event.is_set():
+            self._watcher_event_received.emit(event)
+
     def _emit_watcher_moves(self, moves: Sequence[chess.Move]) -> None:
+        """Convenience helper for tests and direct move injection."""
         if not self._stop_event.is_set() and moves:
-            self._watcher_moves_detected.emit(list(moves))
+            self._watcher_event_received.emit(WatcherEvent(kind="moves", moves=tuple(moves)))
 
     @staticmethod
     def _color_for_perspective(perspective: str) -> chess.Color:
@@ -144,7 +153,7 @@ class AppController(QObject):
         self.calibration.cancelled.connect(self.on_calibration_cancelled)
 
         self._auto_detect_finished.connect(self._on_auto_detect_finished)
-        self._watcher_moves_detected.connect(self._on_watcher_moves_detected)
+        self._watcher_event_received.connect(self._on_watcher_event)
 
     def start(self) -> None:
         """Initialize permission indicator, load saved config.json, start live watcher, and analyze."""
@@ -187,23 +196,54 @@ class AppController(QObject):
     # --- Live watcher move callback ---
 
     @pyqtSlot(object)
-    def _on_watcher_moves_detected(self, moves: Sequence[chess.Move]) -> None:
-        if self._shutting_down or not moves:
+    def _on_watcher_event(self, event: WatcherEvent) -> None:
+        if self._shutting_down or event is None:
             return
-        applied = 0
-        with self._state_lock:
-            for move in moves:
-                if move not in self.board.legal_moves:
-                    break
-                self.board.push(move)
-                applied += 1
-            if applied == 0:
-                return
-            self.last_suggestions = []
-            self._last_suggestions_fen = None
 
-        self._update_game_info()
-        self.schedule_analysis()
+        if event.kind == "moves":
+            if not event.moves:
+                return
+            applied = 0
+            with self._state_lock:
+                for move in event.moves:
+                    if move not in self.board.legal_moves:
+                        break
+                    self.board.push(move)
+                    applied += 1
+                if applied == 0:
+                    return
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+            self._update_game_info()
+            self.schedule_analysis()
+            return
+
+        if event.kind == "new_game":
+            new_persp = event.perspective if event.perspective in ("w", "b") else self.perspective
+            with self._state_lock:
+                self.board = chess.Board()
+                self.perspective = new_persp
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+                region = self.region
+
+            self.panel.set_perspective(new_persp)
+            if region is not None:
+                try:
+                    save_board_config(region, perspective=new_persp, config_path=self.config_path)
+                except OSError:
+                    pass
+            self._update_game_info()
+            self.schedule_analysis()
+            return
+
+        if event.kind == "resync_fen" and event.board is not None:
+            with self._state_lock:
+                self.board = event.board.copy(stack=False)
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+            self._update_game_info()
+            self.schedule_analysis()
 
     # --- Board detection & calibration ---
 

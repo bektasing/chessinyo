@@ -52,3 +52,4 @@ env/
 *.log
 debug_captures/
 config.json
+templates.npz
