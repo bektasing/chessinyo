@@ -265,6 +265,9 @@ class AppController(QObject):
         if event.kind == "new_game":
             new_persp = event.perspective if event.perspective in ("w", "b") else self.perspective
             with self._state_lock:
+                # Idempotency guard: never re-trigger new_game / cancel Stockfish if already at ply 0 & same side
+                if self.board.ply() == 0 and self.perspective == new_persp:
+                    return
                 self.board = chess.Board()
                 self.perspective = new_persp
                 self.last_suggestions = []
@@ -280,6 +283,11 @@ class AppController(QObject):
 
         if event.kind == "resync_fen" and event.board is not None:
             with self._state_lock:
+                if (
+                    event.board.board_fen() == self.board.board_fen()
+                    and event.board.turn == self.board.turn
+                ):
+                    return
                 self.board = event.board.copy(stack=False)
                 self.last_suggestions = []
                 self._last_suggestions_fen = None

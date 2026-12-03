@@ -19,6 +19,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from overlay import NS_CONTROL_PANEL_LEVEL, configure_macos_floating_window
+
 
 PANEL_STYLE = """
 QFrame#panelCard {
@@ -792,6 +794,16 @@ class ControlPanel(QWidget):
         if event.button() == Qt.MouseButton.LeftButton:
             self._drag_offset = None
         super().mouseReleaseEvent(event)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        configure_macos_floating_window(
+            self,
+            level=NS_CONTROL_PANEL_LEVEL,
+            exclude_capture=False,
+            click_through=False,
+            order_front=True,
+        )
 
     def closeEvent(self, event) -> None:  # noqa: N802
         if not self._closed_emitted:

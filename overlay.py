@@ -18,43 +18,93 @@ from engine import MoveSuggestion
 
 
 NS_WINDOW_SHARING_NONE = 0
+NS_STATUS_WINDOW_LEVEL = 25          # Floats reliably above Chrome & full-screen browser windows
+NS_CONTROL_PANEL_LEVEL = 26          # Always above ArrowOverlay
+# CanJoinAllSpaces (1<<0) | Stationary (1<<4) | FullScreenAuxiliary (1<<8)
+NS_COLLECTION_BEHAVIOR_OVERLAY = (1 << 0) | (1 << 4) | (1 << 8)
 
 
-def exclude_window_from_screen_capture(widget: QWidget) -> bool:
-    """Hide a macOS Cocoa QWidget from screen capture (mss / CGWindowList) via NSWindowSharingNone.
-
-    The window remains fully visible to the user on screen, while screen capture APIs skip it.
-    Returns True if exclusion was confirmed active, False otherwise (triggers safe fallback).
-    """
+def _get_macos_ns_window(widget: QWidget) -> Optional[Tuple[ctypes.CDLL, int]]:
+    """Return (libobjc, NSWindow*) for a macOS Cocoa QWidget, or None on other platforms/offscreen."""
     if sys.platform != "darwin":
-        return False
-
+        return None
     app = QApplication.instance()
     if app is None or app.platformName().lower() != "cocoa":
-        return False
-
+        return None
     try:
         ns_view_ptr = int(widget.winId())
         if ns_view_ptr == 0:
-            return False
-
+            return None
         objc = ctypes.cdll.LoadLibrary("/usr/lib/libobjc.A.dylib")
         objc.sel_registerName.argtypes = [ctypes.c_char_p]
         objc.sel_registerName.restype = ctypes.c_void_p
-
         msg_ptr = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
-        msg_set_ulong = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong)(("objc_msgSend", objc))
-        msg_get_ulong = ctypes.CFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
-
         ns_window = msg_ptr(ns_view_ptr, objc.sel_registerName(b"window"))
         if not ns_window:
-            return False
+            return None
+        return (objc, int(ns_window))
+    except Exception:
+        return None
 
-        msg_set_ulong(ns_window, objc.sel_registerName(b"setSharingType:"), NS_WINDOW_SHARING_NONE)
-        sharing_type = msg_get_ulong(ns_window, objc.sel_registerName(b"sharingType"))
-        return int(sharing_type) == NS_WINDOW_SHARING_NONE
+
+def configure_macos_floating_window(
+    widget: QWidget,
+    level: int = NS_STATUS_WINDOW_LEVEL,
+    exclude_capture: bool = False,
+    click_through: bool = False,
+    order_front: bool = True,
+) -> bool:
+    """Configure a macOS Cocoa NSWindow to float reliably over Chrome (including full-screen Spaces).
+
+    Returns True if capture exclusion (NSWindowSharingNone) is active when requested, else False.
+    """
+    handle = _get_macos_ns_window(widget)
+    if handle is None:
+        return False
+    objc, ns_window = handle
+
+    try:
+        msg_set_long = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long)(("objc_msgSend", objc))
+        msg_set_ulong = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong)(("objc_msgSend", objc))
+        msg_get_ulong = ctypes.CFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+        msg_set_bool = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool)(("objc_msgSend", objc))
+        msg_void = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+
+        msg_set_long(ns_window, objc.sel_registerName(b"setLevel:"), int(level))
+        msg_set_ulong(
+            ns_window,
+            objc.sel_registerName(b"setCollectionBehavior:"),
+            NS_COLLECTION_BEHAVIOR_OVERLAY,
+        )
+        msg_set_bool(ns_window, objc.sel_registerName(b"setHidesOnDeactivate:"), False)
+
+        if click_through:
+            msg_set_bool(ns_window, objc.sel_registerName(b"setIgnoresMouseEvents:"), True)
+            msg_set_bool(ns_window, objc.sel_registerName(b"setOpaque:"), False)
+
+        excluded = False
+        if exclude_capture:
+            msg_set_ulong(ns_window, objc.sel_registerName(b"setSharingType:"), NS_WINDOW_SHARING_NONE)
+            sharing_type = msg_get_ulong(ns_window, objc.sel_registerName(b"sharingType"))
+            excluded = int(sharing_type) == NS_WINDOW_SHARING_NONE
+
+        if order_front:
+            msg_void(ns_window, objc.sel_registerName(b"orderFrontRegardless"))
+
+        return excluded
     except Exception:
         return False
+
+
+def exclude_window_from_screen_capture(widget: QWidget) -> bool:
+    """Hide a macOS Cocoa QWidget from screen capture (mss / CGWindowList) via NSWindowSharingNone."""
+    return configure_macos_floating_window(
+        widget,
+        level=NS_STATUS_WINDOW_LEVEL,
+        exclude_capture=True,
+        click_through=True,
+        order_front=True,
+    )
 
 
 @dataclass(frozen=True)
@@ -67,6 +117,7 @@ class ArrowSpec:
     end_x: float
     end_y: float
     square_size: float
+    uci: str = ""
 
 
 # Semi-transparent fill and subtle dark outline colors per move rank (NO text / eval elements).
@@ -114,6 +165,7 @@ def suggestions_to_arrows(
                 end_x=ex,
                 end_y=ey,
                 square_size=sq_size,
+                uci=suggestion.uci,
             )
         )
     return arrows
@@ -122,7 +174,7 @@ def suggestions_to_arrows(
 class ArrowOverlay(QWidget):
     """Frameless, always-on-top, click-through transparent window that draws only chess arrows."""
 
-    # Thread-safe signals for updates from background CLI / engine threads
+    # Thread-safe signals for updates from background engine / controller threads
     arrows_updated = pyqtSignal(object)    # list[ArrowSpec]
     clear_requested = pyqtSignal()
     visibility_updated = pyqtSignal(bool)
@@ -135,6 +187,7 @@ class ArrowOverlay(QWidget):
         self._arrows_visible: bool = True
         self._arrows_lock = threading.Lock()
         self._excluded_from_capture: bool = False
+        self._last_logged_signature: Tuple[str, ...] = ()
 
         self._configure_window()
         if initial_geometry is not None:
@@ -142,7 +195,6 @@ class ArrowOverlay(QWidget):
         else:
             self._cover_primary_screen()
 
-        # Connect signals with QueuedConnection-safe slots
         self.arrows_updated.connect(self._on_arrows_updated)
         self.clear_requested.connect(self._on_clear_requested)
         self.visibility_updated.connect(self._on_visibility_updated)
@@ -155,7 +207,7 @@ class ArrowOverlay(QWidget):
         return self._excluded_from_capture
 
     def ensure_capture_exclusion(self) -> bool:
-        """Apply NSWindowSharingNone on macOS Cocoa window; safe to call repeatedly."""
+        """Apply macOS floating level, all-spaces behavior, click-through, and NSWindowSharingNone."""
         self._excluded_from_capture = exclude_window_from_screen_capture(self)
         return self._excluded_from_capture
 
@@ -181,7 +233,6 @@ class ArrowOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
     def _cover_primary_screen(self) -> None:
@@ -217,12 +268,34 @@ class ArrowOverlay(QWidget):
         """Thread-safe method to terminate the Qt event loop cleanly."""
         self.quit_requested.emit()
 
+    def _order_front_macos(self) -> None:
+        """Keep the transparent overlay ordered above Chrome without stealing focus."""
+        handle = _get_macos_ns_window(self)
+        if handle is None:
+            return
+        objc, ns_window = handle
+        try:
+            msg_void = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p)(("objc_msgSend", objc))
+            msg_void(ns_window, objc.sel_registerName(b"orderFrontRegardless"))
+        except Exception:
+            pass
+
     @pyqtSlot(object)
     def _on_arrows_updated(self, arrows: List[ArrowSpec]) -> None:
         with self._arrows_lock:
             self._arrows = list(arrows)
             visible = self._arrows_visible
-        if visible:
+
+        sig = tuple(a.uci or f"r{a.rank}" for a in self._arrows)
+        if visible and self._arrows:
+            if not self.isVisible():
+                self.show()
+            self._order_front_macos()
+            self.repaint()
+            if sig != self._last_logged_signature:
+                self._last_logged_signature = sig
+                print(f"[Overlay] {len(self._arrows)} ok çizildi: {', '.join(sig)}", flush=True)
+        else:
             self.update()
 
     @pyqtSlot()
@@ -231,15 +304,19 @@ class ArrowOverlay(QWidget):
             had_arrows = bool(self._arrows)
             self._arrows = []
         if had_arrows:
-            self.update()
+            self._last_logged_signature = ()
+            self.repaint()
 
     @pyqtSlot(bool)
     def _on_visibility_updated(self, visible: bool) -> None:
         with self._arrows_lock:
             changed = self._arrows_visible != visible
             self._arrows_visible = visible
+            has_arrows = bool(self._arrows)
         if changed:
-            self.update()
+            if visible and has_arrows:
+                self._order_front_macos()
+            self.repaint()
 
     @pyqtSlot(int, int, int, int)
     def _on_screen_rect_updated(self, x: int, y: int, width: int, height: int) -> None:
@@ -249,8 +326,7 @@ class ArrowOverlay(QWidget):
         if not self.isVisible():
             self.show()
         self.ensure_capture_exclusion()
-        self.raise_()
-        self.update()
+        self.repaint()
 
     @pyqtSlot()
     def _on_quit_requested(self) -> None:
@@ -260,10 +336,20 @@ class ArrowOverlay(QWidget):
             app.quit()
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        if not self._arrows_visible or not self._arrows:
+        painter = QPainter(self)
+        # Always clear backing buffer cleanly so stale arrows never linger on macOS Metal/Cocoa
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        painter.fillRect(self.rect(), Qt.GlobalColor.transparent)
+
+        with self._arrows_lock:
+            visible = self._arrows_visible
+            arrows = list(self._arrows)
+
+        if not visible or not arrows:
+            painter.end()
             return
 
-        painter = QPainter(self)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
 
@@ -271,7 +357,7 @@ class ArrowOverlay(QWidget):
         origin_y = float(self.geometry().y())
 
         # Draw lower-ranked arrows first so the #1 best move (Green) sits cleanly on top
-        ordered = sorted(self._arrows, key=lambda a: a.rank, reverse=True)
+        ordered = sorted(arrows, key=lambda a: a.rank, reverse=True)
         for arrow in ordered:
             self._draw_arrow(painter, arrow, origin_x, origin_y)
 
@@ -303,7 +389,6 @@ class ArrowOverlay(QWidget):
         head_len = min(sq * 0.42, length * 0.48)
         neck_x = max(0.0, length - head_len)
 
-        # Build a single closed path so semi-transparent fill has uniform opacity (no double-blend)
         path = QPainterPath()
         path.moveTo(QPointF(0.0, -half_s))
         path.lineTo(QPointF(neck_x, -half_s))
@@ -312,7 +397,6 @@ class ArrowOverlay(QWidget):
         path.lineTo(QPointF(neck_x, half_h))
         path.lineTo(QPointF(neck_x, half_s))
         path.lineTo(QPointF(0.0, half_s))
-        # Rounded semicircle tail centered at (0, 0) from bottom (+half_s, 270°) via left (180°) to top (-half_s, 90°)
         path.arcTo(-half_s, -half_s, shaft_w, shaft_w, 270.0, -180.0)
         path.closeSubpath()
 
