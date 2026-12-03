@@ -58,6 +58,14 @@ QLabel#permWarningLabel {
     font-size: 10px;
     padding: 6px 7px;
 }
+QLabel#axInfoLabel {
+    background-color: rgba(59, 130, 246, 26);
+    border: 1px solid rgba(59, 130, 246, 105);
+    border-radius: 7px;
+    color: #93c5fd;
+    font-size: 10px;
+    padding: 5px 7px;
+}
 QPushButton {
     background-color: #252a35;
     color: #e5e7eb;
@@ -105,6 +113,28 @@ QPushButton#liveOffBtn {
     border-color: #4b5563;
     color: #d1d5db;
     font-weight: 500;
+}
+QPushButton#speedBtn {
+    background-color: #1f242e;
+    border: 1px solid #303746;
+    color: #9ca3af;
+    border-radius: 6px;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+QPushButton#speedBtn:hover {
+    background-color: #2a303d;
+    color: #e5e7eb;
+}
+QPushButton#speedActiveBtn {
+    background-color: rgba(37, 99, 235, 70);
+    border: 1px solid #3b82f6;
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: 600;
 }
 QPushButton#closeBtn {
     background-color: transparent;
@@ -366,6 +396,7 @@ class ControlPanel(QWidget):
     perspective_changed = pyqtSignal(str)       # 'w' or 'b'
     arrows_visibility_toggled = pyqtSignal(bool)
     live_watching_toggled = pyqtSignal(bool)    # True = Active, False = Paused
+    speed_profile_changed = pyqtSignal(str)     # 'fast' | 'balanced' | 'deep'
     new_game_requested = pyqtSignal()
     undo_requested = pyqtSignal()
     move_submitted = pyqtSignal(str)
@@ -376,7 +407,11 @@ class ControlPanel(QWidget):
     _sig_game_info = pyqtSignal(bool, int, str, bool)
     _sig_detecting = pyqtSignal(bool)
     _sig_permission = pyqtSignal(bool)
+    _sig_accessibility = pyqtSignal(bool)
     _sig_perspective = pyqtSignal(str)
+    _sig_arrows_visible = pyqtSignal(bool)
+    _sig_live_watching = pyqtSignal(bool)
+    _sig_speed_profile = pyqtSignal(str)
 
     PANEL_WIDTH = 224
 
@@ -385,6 +420,8 @@ class ControlPanel(QWidget):
         self._perspective: str = "w"
         self._arrows_visible: bool = True
         self._live_watching: bool = True
+        self._speed_profile: str = "balanced"
+        self._speed_buttons: dict[str, QPushButton] = {}
         self._drag_offset: Optional[QPoint] = None
         self._closed_emitted: bool = False
 
@@ -472,13 +509,23 @@ class ControlPanel(QWidget):
         self._perm_warning.setVisible(False)
         layout.addWidget(self._perm_warning)
 
+        # macOS Accessibility info notice for global hotkeys (shown only if missing)
+        self._ax_info = QLabel(
+            "Global kısayollar kapalı — Sistem Ayarları › Erişilebilirlik izni gerekli."
+        )
+        self._ax_info.setObjectName("axInfoLabel")
+        self._ax_info.setWordWrap(True)
+        self._ax_info.setVisible(False)
+        layout.addWidget(self._ax_info)
+
         # Board detection / manual calibration buttons
         sec_board = QLabel("TAHTA")
         sec_board.setObjectName("sectionLabel")
         layout.addWidget(sec_board)
 
-        self._auto_btn = QPushButton("Tahtayı Otomatik Bul")
+        self._auto_btn = QPushButton("Otomatik Bul (⌘⇧R)")
         self._auto_btn.setObjectName("primaryBtn")
+        self._auto_btn.setToolTip("Tahtayı Otomatik Bul (⌘⇧R / Ctrl+Shift+R)")
         self._auto_btn.clicked.connect(self.auto_detect_requested.emit)
         layout.addWidget(self._auto_btn)
 
@@ -488,8 +535,8 @@ class ControlPanel(QWidget):
 
         layout.addWidget(self._make_divider())
 
-        # Orientation & overlay visibility
-        sec_view = QLabel("GÖRÜNÜM")
+        # Orientation, overlay visibility & live watching
+        sec_view = QLabel("GÖRÜNÜM & İZLEME")
         sec_view.setObjectName("sectionLabel")
         layout.addWidget(sec_view)
 
@@ -497,14 +544,37 @@ class ControlPanel(QWidget):
         self._side_btn.clicked.connect(self._on_toggle_perspective)
         layout.addWidget(self._side_btn)
 
-        self._vis_btn = QPushButton("Okları Gizle")
+        self._vis_btn = QPushButton("Okları Gizle (⌘⇧H)")
+        self._vis_btn.setToolTip("Okları Gizle / Göster (⌘⇧H / Ctrl+Shift+H)")
         self._vis_btn.clicked.connect(self._on_toggle_visibility)
         layout.addWidget(self._vis_btn)
 
-        self._live_btn = QPushButton("Canlı İzleme: Açık")
+        self._live_btn = QPushButton("Canlı: Açık (⌘⇧P)")
         self._live_btn.setObjectName("liveOnBtn")
+        self._live_btn.setToolTip("Canlı İzleme Aç / Duraklat (⌘⇧P / Ctrl+Shift+P)")
         self._live_btn.clicked.connect(self._on_toggle_live_watching)
         layout.addWidget(self._live_btn)
+
+        # Blitz Analysis Speed selector (3-mode single row)
+        sec_speed = QLabel("ANALİZ HIZI")
+        sec_speed.setObjectName("sectionLabel")
+        layout.addWidget(sec_speed)
+
+        speed_row = QHBoxLayout()
+        speed_row.setSpacing(4)
+        speed_specs = (
+            ("fast", "Hızlı", "Hızlı (3 dk Blitz) — 0.15s"),
+            ("balanced", "Dengeli", "Dengeli (5 dk Blitz) — 0.25s"),
+            ("deep", "Derin", "Derin Analiz — 0.50s"),
+        )
+        for key, label_text, tip in speed_specs:
+            btn = QPushButton(label_text)
+            btn.setObjectName("speedActiveBtn" if key == self._speed_profile else "speedBtn")
+            btn.setToolTip(tip)
+            btn.clicked.connect(lambda _checked=False, k=key: self._on_speed_clicked(k))
+            speed_row.addWidget(btn)
+            self._speed_buttons[key] = btn
+        layout.addLayout(speed_row)
 
         layout.addWidget(self._make_divider())
 
@@ -521,6 +591,7 @@ class ControlPanel(QWidget):
         game_row.addWidget(self._undo_btn)
 
         self._new_btn = QPushButton("Yeni Oyun")
+        self._new_btn.setToolTip("Yeni Oyun / Anında Yeniden Senkronize Et (⌘⇧N / Ctrl+Shift+N)")
         self._new_btn.clicked.connect(self.new_game_requested.emit)
         game_row.addWidget(self._new_btn)
         layout.addLayout(game_row)
@@ -549,7 +620,11 @@ class ControlPanel(QWidget):
         self._sig_game_info.connect(self._apply_game_info)
         self._sig_detecting.connect(self._apply_detecting)
         self._sig_permission.connect(self._apply_permission)
+        self._sig_accessibility.connect(self._apply_accessibility)
         self._sig_perspective.connect(self._apply_perspective)
+        self._sig_arrows_visible.connect(self._apply_arrows_visible)
+        self._sig_live_watching.connect(self._apply_live_watching)
+        self._sig_speed_profile.connect(self._apply_speed_profile)
 
     def _dock_right_edge(self) -> None:
         app = QApplication.instance()
@@ -572,12 +647,18 @@ class ControlPanel(QWidget):
         self.perspective_changed.emit(next_side)
 
     def _on_toggle_visibility(self) -> None:
-        self.set_arrows_visible(not self._arrows_visible)
-        self.arrows_visibility_toggled.emit(self._arrows_visible)
+        next_vis = not self._arrows_visible
+        self.set_arrows_visible(next_vis)
+        self.arrows_visibility_toggled.emit(next_vis)
 
     def _on_toggle_live_watching(self) -> None:
-        self.set_live_watching(not self._live_watching)
-        self.live_watching_toggled.emit(self._live_watching)
+        next_live = not self._live_watching
+        self.set_live_watching(next_live)
+        self.live_watching_toggled.emit(next_live)
+
+    def _on_speed_clicked(self, profile_key: str) -> None:
+        self.set_speed_profile(profile_key)
+        self.speed_profile_changed.emit(profile_key)
 
     def _on_move_return(self) -> None:
         text = self._move_input.text().strip()
@@ -599,8 +680,22 @@ class ControlPanel(QWidget):
     def set_screen_permission_ok(self, ok: bool) -> None:
         self._sig_permission.emit(ok)
 
+    def set_accessibility_permission_ok(self, ok: bool) -> None:
+        self._sig_accessibility.emit(ok)
+
     def set_perspective(self, perspective: str) -> None:
         self._sig_perspective.emit(perspective)
+
+    def set_arrows_visible(self, visible: bool) -> None:
+        self._sig_arrows_visible.emit(bool(visible))
+
+    def set_live_watching(self, active: bool) -> None:
+        self._sig_live_watching.emit(bool(active))
+
+    def set_speed_profile(self, profile: str) -> None:
+        self._sig_speed_profile.emit(profile)
+
+    # --- UI slots ---
 
     @pyqtSlot(str)
     def _apply_perspective(self, perspective: str) -> None:
@@ -608,23 +703,31 @@ class ControlPanel(QWidget):
         label = "Taraf: Beyaz" if self._perspective == "w" else "Taraf: Siyah"
         self._side_btn.setText(label)
 
-    def set_arrows_visible(self, visible: bool) -> None:
+    @pyqtSlot(bool)
+    def _apply_arrows_visible(self, visible: bool) -> None:
         self._arrows_visible = bool(visible)
-        self._vis_btn.setText("Okları Gizle" if self._arrows_visible else "Okları Göster")
+        self._vis_btn.setText("Okları Gizle (⌘⇧H)" if self._arrows_visible else "Okları Göster (⌘⇧H)")
 
-    def set_live_watching(self, active: bool) -> None:
+    @pyqtSlot(bool)
+    def _apply_live_watching(self, active: bool) -> None:
         self._live_watching = bool(active)
         if self._live_watching:
-            self._live_btn.setText("Canlı İzleme: Açık")
+            self._live_btn.setText("Canlı: Açık (⌘⇧P)")
             self._live_btn.setObjectName("liveOnBtn")
         else:
-            self._live_btn.setText("Canlı İzleme: Duraklat")
+            self._live_btn.setText("Canlı: Duraklat (⌘⇧P)")
             self._live_btn.setObjectName("liveOffBtn")
-        # Force Qt style re-evaluation after objectName change
         self._live_btn.style().unpolish(self._live_btn)
         self._live_btn.style().polish(self._live_btn)
 
-    # --- UI slots ---
+    @pyqtSlot(str)
+    def _apply_speed_profile(self, profile: str) -> None:
+        key = profile if profile in self._speed_buttons else "balanced"
+        self._speed_profile = key
+        for btn_key, btn in self._speed_buttons.items():
+            btn.setObjectName("speedActiveBtn" if btn_key == key else "speedBtn")
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
 
     @pyqtSlot(bool, str)
     def _apply_board_status(self, ready: bool, detail: str) -> None:
@@ -657,11 +760,16 @@ class ControlPanel(QWidget):
     def _apply_detecting(self, busy: bool) -> None:
         self._auto_btn.setEnabled(not busy)
         self._manual_btn.setEnabled(not busy)
-        self._auto_btn.setText("Aranıyor..." if busy else "Tahtayı Otomatik Bul")
+        self._auto_btn.setText("Aranıyor..." if busy else "Otomatik Bul (⌘⇧R)")
 
     @pyqtSlot(bool)
     def _apply_permission(self, ok: bool) -> None:
         self._perm_warning.setVisible(not ok)
+        self.adjustSize()
+
+    @pyqtSlot(bool)
+    def _apply_accessibility(self, ok: bool) -> None:
+        self._ax_info.setVisible(not ok)
         self.adjustSize()
 
     # --- Frameless window dragging & clean close ---

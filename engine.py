@@ -15,6 +15,28 @@ import chess.engine
 
 DEFAULT_TIME_LIMIT: float = 0.25
 DEFAULT_MULTIPV: int = 3
+DEFAULT_SPEED_PROFILE: str = "balanced"
+
+# Blitz analysis speed profiles: key -> (UI label, Stockfish time limit in seconds)
+SPEED_PROFILES: dict[str, tuple[str, float]] = {
+    "fast": ("Hızlı", 0.15),
+    "balanced": ("Dengeli", 0.25),
+    "deep": ("Derin", 0.50),
+}
+
+
+def normalize_speed_profile(profile: Optional[str]) -> str:
+    """Return a valid speed profile key ('fast', 'balanced', or 'deep')."""
+    if isinstance(profile, str):
+        key = profile.strip().lower()
+        if key in SPEED_PROFILES:
+            return key
+    return DEFAULT_SPEED_PROFILE
+
+
+def speed_profile_time(profile: Optional[str]) -> float:
+    """Return the Stockfish time limit in seconds for a speed profile key."""
+    return SPEED_PROFILES[normalize_speed_profile(profile)][1]
 
 COMMON_STOCKFISH_PATHS = (
     "/opt/homebrew/bin/stockfish",
@@ -102,6 +124,17 @@ class StockfishEngine:
     @property
     def is_running(self) -> bool:
         return self._engine is not None
+
+    def set_time_limit(self, time_limit: float) -> float:
+        """Thread-safely update the default Stockfish analysis time limit."""
+        clamped = max(0.05, float(time_limit))
+        with self._lock:
+            self.time_limit = clamped
+        return clamped
+
+    def set_speed_profile(self, profile: str) -> float:
+        """Apply a named Blitz speed profile ('fast', 'balanced', 'deep') and return its time limit."""
+        return self.set_time_limit(speed_profile_time(profile))
 
     def start(self) -> None:
         """Start the underlying Stockfish UCI process if not already running."""

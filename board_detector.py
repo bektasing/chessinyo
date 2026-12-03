@@ -216,36 +216,58 @@ class BoardRegion:
         )
 
 
-def save_board_config(
-    region: BoardRegion,
+def save_app_config(
+    region: Optional[BoardRegion],
     perspective: str = "w",
+    speed_profile: str = "balanced",
     config_path: Path = DEFAULT_CONFIG_PATH,
 ) -> None:
-    """Persist board coordinates and perspective to config.json."""
-    payload = {
-        "board": region.to_dict(),
+    """Persist board coordinates, perspective, and analysis speed profile to config.json."""
+    valid_speed = speed_profile if speed_profile in ("fast", "balanced", "deep") else "balanced"
+    payload: Dict[str, Any] = {
         "perspective": _normalize_perspective(perspective),
+        "speed_profile": valid_speed,
     }
+    if region is not None:
+        payload["board"] = region.to_dict()
     config_path.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
 
 
-def load_board_config(
+def save_board_config(
+    region: BoardRegion,
+    perspective: str = "w",
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    speed_profile: Optional[str] = None,
+) -> None:
+    """Persist board coordinates and perspective to config.json (preserving speed_profile if omitted)."""
+    if speed_profile is None:
+        _, _, existing_speed = load_app_config(config_path=config_path)
+        speed_profile = existing_speed
+    save_app_config(
+        region=region,
+        perspective=perspective,
+        speed_profile=speed_profile,
+        config_path=config_path,
+    )
+
+
+def load_app_config(
     config_path: Path = DEFAULT_CONFIG_PATH,
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
-) -> Tuple[Optional[BoardRegion], str]:
-    """Load persisted board region and perspective from config.json if present and valid."""
+) -> Tuple[Optional[BoardRegion], str, str]:
+    """Load persisted (board_region, perspective, speed_profile) from config.json."""
     if not config_path.is_file():
-        return (None, "w")
+        return (None, "w", "balanced")
     try:
         raw = json.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return (None, "w")
+        return (None, "w", "balanced")
 
     if not isinstance(raw, dict):
-        return (None, "w")
+        return (None, "w", "balanced")
 
     board_data = raw.get("board")
     region = BoardRegion.from_dict(board_data, qt_screens=qt_screens) if isinstance(board_data, dict) else None
@@ -254,6 +276,18 @@ def load_board_config(
         perspective = _normalize_perspective(raw_persp)
     except ValueError:
         perspective = "w"
+
+    raw_speed = str(raw.get("speed_profile", "balanced")).strip().lower()
+    speed_profile = raw_speed if raw_speed in ("fast", "balanced", "deep") else "balanced"
+    return (region, perspective, speed_profile)
+
+
+def load_board_config(
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    qt_screens: Optional[Sequence[ScreenInfo]] = None,
+) -> Tuple[Optional[BoardRegion], str]:
+    """Load persisted board region and perspective from config.json if present and valid."""
+    region, perspective, _ = load_app_config(config_path=config_path, qt_screens=qt_screens)
     return (region, perspective)
 
 

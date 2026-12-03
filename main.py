@@ -1,4 +1,4 @@
-"""Phase 2 GUI runner: live move watcher, smart turn-based arrows, side control panel, and calibration."""
+"""Phase 3 GUI runner: live move watcher, visual FEN self-healing, global hotkeys, and blitz speed profiles."""
 
 from __future__ import annotations
 
@@ -19,11 +19,19 @@ from board_detector import (
     BoardRegion,
     ScreenInfo,
     has_screen_recording_permission,
-    load_board_config,
-    save_board_config,
+    load_app_config,
+    save_app_config,
 )
 from control_panel import BoardCalibrationOverlay, ControlPanel
-from engine import DEFAULT_MULTIPV, DEFAULT_TIME_LIMIT, MoveSuggestion, StockfishEngine
+from engine import (
+    DEFAULT_MULTIPV,
+    DEFAULT_SPEED_PROFILE,
+    DEFAULT_TIME_LIMIT,
+    MoveSuggestion,
+    StockfishEngine,
+    normalize_speed_profile,
+)
+from hotkeys import GlobalHotkeyManager, has_accessibility_permission
 from move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher, WatcherEvent
 from overlay import ArrowOverlay, suggestions_to_arrows
 from piece_recognizer import DEFAULT_TEMPLATES_PATH, PieceRecognizer
@@ -80,6 +88,7 @@ class AppController(QObject):
         config_path: Path = DEFAULT_CONFIG_PATH,
         templates_path: Path = DEFAULT_TEMPLATES_PATH,
         start_watcher: bool = True,
+        start_hotkeys: bool = True,
     ) -> None:
         super().__init__()
         self.overlay = overlay
@@ -90,9 +99,11 @@ class AppController(QObject):
         self.qt_screens: List[ScreenInfo] = list(qt_screens)
         self.config_path = config_path
         self._auto_start_watcher = start_watcher
+        self._auto_start_hotkeys = start_hotkeys
 
         self.board = chess.Board()
         self.perspective: str = "w"
+        self.speed_profile: str = DEFAULT_SPEED_PROFILE
         self.arrows_visible: bool = True
         self.live_watching: bool = True
         self.region: Optional[BoardRegion] = None
@@ -116,6 +127,7 @@ class AppController(QObject):
             poll_interval=DEFAULT_POLL_INTERVAL,
             get_fallback_arrows=self._get_fallback_arrows,
         )
+        self.hotkeys = GlobalHotkeyManager()
 
         self._connect_signals()
 
@@ -144,6 +156,7 @@ class AppController(QObject):
         self.panel.perspective_changed.connect(self.on_perspective_changed)
         self.panel.arrows_visibility_toggled.connect(self.on_visibility_toggled)
         self.panel.live_watching_toggled.connect(self.on_live_watching_toggled)
+        self.panel.speed_profile_changed.connect(self.on_speed_profile_changed)
         self.panel.new_game_requested.connect(self.on_new_game)
         self.panel.undo_requested.connect(self.on_undo)
         self.panel.move_submitted.connect(self.on_move_submitted)
@@ -152,23 +165,54 @@ class AppController(QObject):
         self.calibration.region_selected.connect(self.on_calibration_selected)
         self.calibration.cancelled.connect(self.on_calibration_cancelled)
 
+        self.hotkeys.toggle_arrows_requested.connect(self._on_hotkey_toggle_arrows)
+        self.hotkeys.redetect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
+        self.hotkeys.new_game_requested.connect(self.on_new_game)
+        self.hotkeys.toggle_live_requested.connect(self._on_hotkey_toggle_live)
+
         self._auto_detect_finished.connect(self._on_auto_detect_finished)
         self._watcher_event_received.connect(self._on_watcher_event)
 
+    def _persist_config(self) -> None:
+        with self._state_lock:
+            region = self.region
+            perspective = self.perspective
+            speed_profile = self.speed_profile
+        try:
+            save_app_config(
+                region=region,
+                perspective=perspective,
+                speed_profile=speed_profile,
+                config_path=self.config_path,
+            )
+        except OSError:
+            pass
+
     def start(self) -> None:
-        """Initialize permission indicator, load saved config.json, start live watcher, and analyze."""
+        """Initialize permissions, load config.json, start global hotkeys & watcher, and analyze."""
         perm_ok = has_screen_recording_permission()
         self.panel.set_screen_permission_ok(perm_ok)
 
-        saved_region, saved_perspective = load_board_config(
+        if self._auto_start_hotkeys:
+            hotkeys_ok = self.hotkeys.start()
+            self.panel.set_accessibility_permission_ok(hotkeys_ok or has_accessibility_permission())
+        else:
+            self.panel.set_accessibility_permission_ok(has_accessibility_permission())
+
+        saved_region, saved_perspective, saved_speed = load_app_config(
             config_path=self.config_path,
             qt_screens=self.qt_screens,
         )
+        saved_speed = normalize_speed_profile(saved_speed)
+        self.engine.set_speed_profile(saved_speed)
+
         with self._state_lock:
             self.perspective = saved_perspective
+            self.speed_profile = saved_speed
             self.region = saved_region
 
         self.panel.set_perspective(saved_perspective)
+        self.panel.set_speed_profile(saved_speed)
         self.panel.set_arrows_visible(self.arrows_visible)
         self.panel.set_live_watching(self.live_watching)
         self.overlay.set_arrows_visible(self.arrows_visible)
@@ -229,10 +273,7 @@ class AppController(QObject):
 
             self.panel.set_perspective(new_persp)
             if region is not None:
-                try:
-                    save_board_config(region, perspective=new_persp, config_path=self.config_path)
-                except OSError:
-                    pass
+                self._persist_config()
             self._update_game_info()
             self.schedule_analysis()
             return
@@ -343,10 +384,7 @@ class AppController(QObject):
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
         if save:
-            try:
-                save_board_config(region, perspective=perspective, config_path=self.config_path)
-            except OSError:
-                pass
+            self._persist_config()
 
         self.overlay.cover_board_monitor(region)
         self.watcher.set_region(region, reset_reference=True)
@@ -379,10 +417,7 @@ class AppController(QObject):
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
         if region is not None:
-            try:
-                save_board_config(region, perspective=perspective, config_path=self.config_path)
-            except OSError:
-                pass
+            self._persist_config()
 
         self.watcher.set_perspective(perspective, reset_reference=True)
         self._update_game_info()
@@ -406,6 +441,30 @@ class AppController(QObject):
     def on_live_watching_toggled(self, active: bool) -> None:
         self.live_watching = bool(active)
         self.watcher.set_paused(not self.live_watching)
+
+    @pyqtSlot(str)
+    def on_speed_profile_changed(self, profile: str) -> None:
+        norm = normalize_speed_profile(profile)
+        with self._state_lock:
+            self.speed_profile = norm
+            has_region = self.region is not None
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+        self.engine.set_speed_profile(norm)
+        self._persist_config()
+        if has_region and users_turn:
+            self.schedule_analysis()
+
+    @pyqtSlot()
+    def _on_hotkey_toggle_arrows(self) -> None:
+        next_vis = not self.arrows_visible
+        self.panel.set_arrows_visible(next_vis)
+        self.on_visibility_toggled(next_vis)
+
+    @pyqtSlot()
+    def _on_hotkey_toggle_live(self) -> None:
+        next_live = not self.live_watching
+        self.panel.set_live_watching(next_live)
+        self.on_live_watching_toggled(next_live)
 
     @pyqtSlot()
     def on_new_game(self) -> None:
@@ -502,7 +561,6 @@ class AppController(QObject):
         try:
             suggestions = self.engine.analyze(
                 board_snapshot,
-                time_limit=DEFAULT_TIME_LIMIT,
                 multipv=DEFAULT_MULTIPV,
             )
         except Exception as exc:
@@ -571,6 +629,7 @@ class AppController(QObject):
         self._shutting_down = True
         self._stop_event.set()
 
+        self.hotkeys.stop()
         self.watcher.stop()
         self.calibration.hide()
         self.overlay.clear_arrows()
