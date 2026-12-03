@@ -1,0 +1,247 @@
+"""Transparent, click-through PyQt6 arrow overlay for Chess Analysis Overlay Assistant."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from PyQt6.QtCore import QPointF, QRect, Qt, pyqtSignal, pyqtSlot
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QApplication, QWidget
+
+from board_detector import BoardRegion, PerspectiveType, square_to_screen
+from engine import MoveSuggestion
+
+
+@dataclass(frozen=True)
+class ArrowSpec:
+    """Single arrow to render in global logical screen coordinates."""
+
+    rank: int  # 1 = Green (best), 2 = Yellow (2nd), 3 = Red (3rd)
+    start_x: float
+    start_y: float
+    end_x: float
+    end_y: float
+    square_size: float
+
+
+# Semi-transparent fill and subtle dark outline colors per move rank (NO text / eval elements).
+RANK_FILL_COLORS: Dict[int, QColor] = {
+    1: QColor(34, 197, 94, 195),   # 1st best: Green
+    2: QColor(250, 204, 21, 182),  # 2nd best: Yellow
+    3: QColor(239, 68, 68, 172),   # 3rd best: Red
+}
+
+RANK_OUTLINE_COLORS: Dict[int, QColor] = {
+    1: QColor(15, 90, 42, 170),
+    2: QColor(130, 96, 8, 170),
+    3: QColor(127, 29, 29, 165),
+}
+
+RANK_SHAFT_FACTORS: Dict[int, float] = {
+    1: 0.185,
+    2: 0.155,
+    3: 0.130,
+}
+
+RANK_HEAD_WIDTH_FACTORS: Dict[int, float] = {
+    1: 0.44,
+    2: 0.40,
+    3: 0.36,
+}
+
+
+def suggestions_to_arrows(
+    suggestions: Sequence[MoveSuggestion],
+    board_region: BoardRegion,
+    perspective: PerspectiveType = "w",
+) -> List[ArrowSpec]:
+    """Project ranked Stockfish move suggestions onto global logical screen coordinates."""
+    arrows: List[ArrowSpec] = []
+    sq_size = board_region.square_size
+    for suggestion in suggestions[:3]:
+        sx, sy = square_to_screen(suggestion.from_square, board_region, perspective=perspective)
+        ex, ey = square_to_screen(suggestion.to_square, board_region, perspective=perspective)
+        arrows.append(
+            ArrowSpec(
+                rank=suggestion.rank,
+                start_x=sx,
+                start_y=sy,
+                end_x=ex,
+                end_y=ey,
+                square_size=sq_size,
+            )
+        )
+    return arrows
+
+
+class ArrowOverlay(QWidget):
+    """Frameless, always-on-top, click-through transparent window that draws only chess arrows."""
+
+    # Thread-safe signals for updates from background CLI / engine threads
+    arrows_updated = pyqtSignal(object)    # list[ArrowSpec]
+    clear_requested = pyqtSignal()
+    screen_rect_updated = pyqtSignal(int, int, int, int)
+    quit_requested = pyqtSignal()
+
+    def __init__(self, initial_geometry: Optional[Tuple[int, int, int, int]] = None) -> None:
+        super().__init__(None)
+        self._arrows: List[ArrowSpec] = []
+
+        self._configure_window()
+        if initial_geometry is not None:
+            self.setGeometry(*initial_geometry)
+        else:
+            self._cover_primary_screen()
+
+        # Connect signals with QueuedConnection-safe slots
+        self.arrows_updated.connect(self._on_arrows_updated)
+        self.clear_requested.connect(self._on_clear_requested)
+        self.screen_rect_updated.connect(self._on_screen_rect_updated)
+        self.quit_requested.connect(self._on_quit_requested)
+
+    def _configure_window(self) -> None:
+        """Apply macOS-friendly click-through, frameless, always-on-top transparent flags."""
+        flags = (
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+            | Qt.WindowType.NoDropShadowWindowHint
+        )
+        self.setWindowFlags(flags)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+    def _cover_primary_screen(self) -> None:
+        app = QApplication.instance()
+        if app is None:
+            return
+        screen = app.primaryScreen()
+        if screen is not None:
+            self.setGeometry(screen.geometry())
+
+    def cover_board_monitor(self, region: BoardRegion) -> None:
+        """Thread-safely resize and position the overlay to cover the monitor hosting `region`."""
+        self.screen_rect_updated.emit(
+            region.monitor_left,
+            region.monitor_top,
+            region.monitor_width,
+            region.monitor_height,
+        )
+
+    def set_arrows(self, arrows: Sequence[ArrowSpec]) -> None:
+        """Thread-safe method to update the displayed arrows."""
+        self.arrows_updated.emit(list(arrows))
+
+    def clear_arrows(self) -> None:
+        """Thread-safe method to remove all arrows from the overlay."""
+        self.clear_requested.emit()
+
+    def request_quit(self) -> None:
+        """Thread-safe method to terminate the Qt event loop cleanly."""
+        self.quit_requested.emit()
+
+    @pyqtSlot(object)
+    def _on_arrows_updated(self, arrows: List[ArrowSpec]) -> None:
+        self._arrows = list(arrows)
+        self.update()
+
+    @pyqtSlot()
+    def _on_clear_requested(self) -> None:
+        if self._arrows:
+            self._arrows = []
+            self.update()
+
+    @pyqtSlot(int, int, int, int)
+    def _on_screen_rect_updated(self, x: int, y: int, width: int, height: int) -> None:
+        target = QRect(x, y, width, height)
+        if self.geometry() != target:
+            self.setGeometry(target)
+        if not self.isVisible():
+            self.show()
+        self.raise_()
+        self.update()
+
+    @pyqtSlot()
+    def _on_quit_requested(self) -> None:
+        self.hide()
+        app = QApplication.instance()
+        if app is not None:
+            app.quit()
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        if not self._arrows:
+            return
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+
+        origin_x = float(self.geometry().x())
+        origin_y = float(self.geometry().y())
+
+        # Draw lower-ranked arrows first so the #1 best move (Green) sits cleanly on top
+        ordered = sorted(self._arrows, key=lambda a: a.rank, reverse=True)
+        for arrow in ordered:
+            self._draw_arrow(painter, arrow, origin_x, origin_y)
+
+        painter.end()
+
+    @staticmethod
+    def _draw_arrow(
+        painter: QPainter,
+        arrow: ArrowSpec,
+        origin_x: float,
+        origin_y: float,
+    ) -> None:
+        sx = arrow.start_x - origin_x
+        sy = arrow.start_y - origin_y
+        ex = arrow.end_x - origin_x
+        ey = arrow.end_y - origin_y
+
+        dx = ex - sx
+        dy = ey - sy
+        length = math.hypot(dx, dy)
+        if length < 4.0:
+            return
+
+        sq = max(20.0, arrow.square_size)
+        shaft_w = max(5.0, sq * RANK_SHAFT_FACTORS.get(arrow.rank, 0.14))
+        half_s = shaft_w * 0.5
+        head_w = max(shaft_w * 2.1, sq * RANK_HEAD_WIDTH_FACTORS.get(arrow.rank, 0.38))
+        half_h = head_w * 0.5
+        head_len = min(sq * 0.42, length * 0.48)
+        neck_x = max(0.0, length - head_len)
+
+        # Build a single closed path so semi-transparent fill has uniform opacity (no double-blend)
+        path = QPainterPath()
+        path.moveTo(QPointF(0.0, -half_s))
+        path.lineTo(QPointF(neck_x, -half_s))
+        path.lineTo(QPointF(neck_x, -half_h))
+        path.lineTo(QPointF(length, 0.0))
+        path.lineTo(QPointF(neck_x, half_h))
+        path.lineTo(QPointF(neck_x, half_s))
+        path.lineTo(QPointF(0.0, half_s))
+        # Rounded semicircle tail centered at (0, 0) from bottom (+half_s, 270°) via left (180°) to top (-half_s, 90°)
+        path.arcTo(-half_s, -half_s, shaft_w, shaft_w, 270.0, -180.0)
+        path.closeSubpath()
+
+        fill_color = RANK_FILL_COLORS.get(arrow.rank, RANK_FILL_COLORS[3])
+        outline_color = RANK_OUTLINE_COLORS.get(arrow.rank, RANK_OUTLINE_COLORS[3])
+
+        painter.save()
+        painter.translate(sx, sy)
+        painter.rotate(math.degrees(math.atan2(dy, dx)))
+
+        pen = QPen(outline_color, max(1.2, sq * 0.02))
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.setPen(pen)
+        painter.setBrush(fill_color)
+        painter.drawPath(path)
+
+        painter.restore()
