@@ -2,12 +2,34 @@
 
 from __future__ import annotations
 
+import ctypes
+import json
+import sys
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import cv2
 import mss
 import numpy as np
+
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
+
+
+def has_screen_recording_permission() -> bool:
+    """Return True if the current process has macOS Screen Recording permission (always True on other OSes)."""
+    if sys.platform != "darwin":
+        return True
+    try:
+        cg = ctypes.cdll.LoadLibrary(
+            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
+        )
+        cg.CGPreflightScreenCaptureAccess.restype = ctypes.c_bool
+        return bool(cg.CGPreflightScreenCaptureAccess())
+    except Exception:
+        # Fail-open if CoreGraphics symbol is unavailable on a future macOS build
+        return True
 
 
 @dataclass(frozen=True)
@@ -71,6 +93,168 @@ class BoardRegion:
     def monitor_bbox(self) -> Tuple[int, int, int, int]:
         """Return (left, top, width, height) of the host monitor in logical coordinates."""
         return (self.monitor_left, self.monitor_top, self.monitor_width, self.monitor_height)
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize board region into a JSON-compatible dictionary."""
+        return {
+            "x": round(self.x, 2),
+            "y": round(self.y, 2),
+            "width": round(self.width, 2),
+            "height": round(self.height, 2),
+            "monitor_index": self.monitor_index,
+            "monitor_left": self.monitor_left,
+            "monitor_top": self.monitor_top,
+            "monitor_width": self.monitor_width,
+            "monitor_height": self.monitor_height,
+            "scale_x": self.scale_x,
+            "scale_y": self.scale_y,
+            "physical_x": self.physical_x,
+            "physical_y": self.physical_y,
+            "physical_width": self.physical_width,
+            "physical_height": self.physical_height,
+            "device_pixel_ratio": self.device_pixel_ratio,
+            "confidence": round(self.confidence, 4),
+        }
+
+    @classmethod
+    def from_logical_rect(
+        cls,
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        screen: Optional[ScreenInfo] = None,
+        monitor_index: int = 1,
+        confidence: float = 1.0,
+    ) -> "BoardRegion":
+        """Construct a BoardRegion from manual calibration logical screen coordinates."""
+        if width <= 0 or height <= 0:
+            raise ValueError("Tahta genişliği ve yüksekliği pozitif olmalıdır.")
+
+        mon_left = screen.left if screen is not None else 0
+        mon_top = screen.top if screen is not None else 0
+        mon_w = screen.width if screen is not None else max(1, int(round(x + width)))
+        mon_h = screen.height if screen is not None else max(1, int(round(y + height)))
+        dpr = float(screen.device_pixel_ratio) if screen is not None else 1.0
+
+        return cls(
+            x=float(x),
+            y=float(y),
+            width=float(width),
+            height=float(height),
+            monitor_index=monitor_index,
+            monitor_left=mon_left,
+            monitor_top=mon_top,
+            monitor_width=mon_w,
+            monitor_height=mon_h,
+            scale_x=1.0,
+            scale_y=1.0,
+            physical_x=int(round(x - mon_left)),
+            physical_y=int(round(y - mon_top)),
+            physical_width=int(round(width)),
+            physical_height=int(round(height)),
+            device_pixel_ratio=dpr,
+            confidence=confidence,
+        )
+
+    @classmethod
+    def from_dict(
+        cls,
+        data: Dict[str, Any],
+        qt_screens: Optional[Sequence[ScreenInfo]] = None,
+    ) -> Optional["BoardRegion"]:
+        """Deserialize BoardRegion from config.json payload, validating basic bounds."""
+        try:
+            x = float(data["x"])
+            y = float(data["y"])
+            width = float(data["width"])
+            height = float(data["height"])
+        except (KeyError, TypeError, ValueError):
+            return None
+
+        if width < 64.0 or height < 64.0:
+            return None
+
+        # Resolve host monitor from current Qt screens when available
+        matched_screen: Optional[ScreenInfo] = None
+        if qt_screens:
+            cx = x + width * 0.5
+            cy = y + height * 0.5
+            for scr in qt_screens:
+                if scr.left <= cx <= scr.left + scr.width and scr.top <= cy <= scr.top + scr.height:
+                    matched_screen = scr
+                    break
+            if matched_screen is None:
+                matched_screen = qt_screens[0]
+
+        mon_left = int(data.get("monitor_left", matched_screen.left if matched_screen else 0))
+        mon_top = int(data.get("monitor_top", matched_screen.top if matched_screen else 0))
+        mon_w = int(data.get("monitor_width", matched_screen.width if matched_screen else int(round(x + width))))
+        mon_h = int(data.get("monitor_height", matched_screen.height if matched_screen else int(round(y + height))))
+        dpr = float(data.get("device_pixel_ratio", matched_screen.device_pixel_ratio if matched_screen else 1.0))
+        scale_x = float(data.get("scale_x", 1.0))
+        scale_y = float(data.get("scale_y", 1.0))
+
+        return cls(
+            x=x,
+            y=y,
+            width=width,
+            height=height,
+            monitor_index=int(data.get("monitor_index", 1)),
+            monitor_left=mon_left,
+            monitor_top=mon_top,
+            monitor_width=max(1, mon_w),
+            monitor_height=max(1, mon_h),
+            scale_x=scale_x,
+            scale_y=scale_y,
+            physical_x=int(data.get("physical_x", round((x - mon_left) * scale_x))),
+            physical_y=int(data.get("physical_y", round((y - mon_top) * scale_y))),
+            physical_width=int(data.get("physical_width", round(width * scale_x))),
+            physical_height=int(data.get("physical_height", round(height * scale_y))),
+            device_pixel_ratio=dpr,
+            confidence=float(data.get("confidence", 1.0)),
+        )
+
+
+def save_board_config(
+    region: BoardRegion,
+    perspective: str = "w",
+    config_path: Path = DEFAULT_CONFIG_PATH,
+) -> None:
+    """Persist board coordinates and perspective to config.json."""
+    payload = {
+        "board": region.to_dict(),
+        "perspective": _normalize_perspective(perspective),
+    }
+    config_path.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def load_board_config(
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    qt_screens: Optional[Sequence[ScreenInfo]] = None,
+) -> Tuple[Optional[BoardRegion], str]:
+    """Load persisted board region and perspective from config.json if present and valid."""
+    if not config_path.is_file():
+        return (None, "w")
+    try:
+        raw = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return (None, "w")
+
+    if not isinstance(raw, dict):
+        return (None, "w")
+
+    board_data = raw.get("board")
+    region = BoardRegion.from_dict(board_data, qt_screens=qt_screens) if isinstance(board_data, dict) else None
+    raw_persp = raw.get("perspective", "w")
+    try:
+        perspective = _normalize_perspective(raw_persp)
+    except ValueError:
+        perspective = "w"
+    return (region, perspective)
 
 
 PerspectiveType = Union[str, bool]

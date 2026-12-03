@@ -82,12 +82,14 @@ class ArrowOverlay(QWidget):
     # Thread-safe signals for updates from background CLI / engine threads
     arrows_updated = pyqtSignal(object)    # list[ArrowSpec]
     clear_requested = pyqtSignal()
+    visibility_updated = pyqtSignal(bool)
     screen_rect_updated = pyqtSignal(int, int, int, int)
     quit_requested = pyqtSignal()
 
     def __init__(self, initial_geometry: Optional[Tuple[int, int, int, int]] = None) -> None:
         super().__init__(None)
         self._arrows: List[ArrowSpec] = []
+        self._arrows_visible: bool = True
 
         self._configure_window()
         if initial_geometry is not None:
@@ -98,6 +100,7 @@ class ArrowOverlay(QWidget):
         # Connect signals with QueuedConnection-safe slots
         self.arrows_updated.connect(self._on_arrows_updated)
         self.clear_requested.connect(self._on_clear_requested)
+        self.visibility_updated.connect(self._on_visibility_updated)
         self.screen_rect_updated.connect(self._on_screen_rect_updated)
         self.quit_requested.connect(self._on_quit_requested)
 
@@ -142,6 +145,10 @@ class ArrowOverlay(QWidget):
         """Thread-safe method to remove all arrows from the overlay."""
         self.clear_requested.emit()
 
+    def set_arrows_visible(self, visible: bool) -> None:
+        """Thread-safe method to show or hide arrows without clearing cached analysis."""
+        self.visibility_updated.emit(bool(visible))
+
     def request_quit(self) -> None:
         """Thread-safe method to terminate the Qt event loop cleanly."""
         self.quit_requested.emit()
@@ -149,12 +156,19 @@ class ArrowOverlay(QWidget):
     @pyqtSlot(object)
     def _on_arrows_updated(self, arrows: List[ArrowSpec]) -> None:
         self._arrows = list(arrows)
-        self.update()
+        if self._arrows_visible:
+            self.update()
 
     @pyqtSlot()
     def _on_clear_requested(self) -> None:
         if self._arrows:
             self._arrows = []
+            self.update()
+
+    @pyqtSlot(bool)
+    def _on_visibility_updated(self, visible: bool) -> None:
+        if self._arrows_visible != visible:
+            self._arrows_visible = visible
             self.update()
 
     @pyqtSlot(int, int, int, int)
@@ -175,7 +189,7 @@ class ArrowOverlay(QWidget):
             app.quit()
 
     def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        if not self._arrows:
+        if not self._arrows_visible or not self._arrows:
             return
 
         painter = QPainter(self)

@@ -48,6 +48,7 @@ env/
 .project
 .pydevproject
 
-# Local Debug / Logs
+# Local Debug / Logs & Personal Calibration
 *.log
 debug_captures/
+config.json
