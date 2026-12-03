@@ -66,7 +66,7 @@ class AppController(QObject):
     """Coordinates live move watching, Stockfish analysis, calibration, config.json, overlay, and panel."""
 
     _auto_detect_finished = pyqtSignal(object, bool)  # Optional[BoardRegion], user_triggered
-    _watcher_move_detected = pyqtSignal(object)       # chess.Move
+    _watcher_moves_detected = pyqtSignal(object)      # list[chess.Move] (1-ply or 2-ply)
 
     def __init__(
         self,
@@ -108,7 +108,7 @@ class AppController(QObject):
 
         self.watcher = MoveWatcher(
             detector=self.detector,
-            on_move_detected=self._emit_watcher_move,
+            on_moves_detected=self._emit_watcher_moves,
             poll_interval=DEFAULT_POLL_INTERVAL,
             get_fallback_arrows=self._get_fallback_arrows,
         )
@@ -121,9 +121,9 @@ class AppController(QObject):
             return []
         return self.overlay.get_visible_arrows()
 
-    def _emit_watcher_move(self, move: chess.Move) -> None:
-        if not self._stop_event.is_set():
-            self._watcher_move_detected.emit(move)
+    def _emit_watcher_moves(self, moves: Sequence[chess.Move]) -> None:
+        if not self._stop_event.is_set() and moves:
+            self._watcher_moves_detected.emit(list(moves))
 
     @staticmethod
     def _color_for_perspective(perspective: str) -> chess.Color:
@@ -144,7 +144,7 @@ class AppController(QObject):
         self.calibration.cancelled.connect(self.on_calibration_cancelled)
 
         self._auto_detect_finished.connect(self._on_auto_detect_finished)
-        self._watcher_move_detected.connect(self._on_watcher_move_detected)
+        self._watcher_moves_detected.connect(self._on_watcher_moves_detected)
 
     def start(self) -> None:
         """Initialize permission indicator, load saved config.json, start live watcher, and analyze."""
@@ -187,13 +187,18 @@ class AppController(QObject):
     # --- Live watcher move callback ---
 
     @pyqtSlot(object)
-    def _on_watcher_move_detected(self, move: chess.Move) -> None:
-        if self._shutting_down:
+    def _on_watcher_moves_detected(self, moves: Sequence[chess.Move]) -> None:
+        if self._shutting_down or not moves:
             return
+        applied = 0
         with self._state_lock:
-            if move not in self.board.legal_moves:
+            for move in moves:
+                if move not in self.board.legal_moves:
+                    break
+                self.board.push(move)
+                applied += 1
+            if applied == 0:
                 return
-            self.board.push(move)
             self.last_suggestions = []
             self._last_suggestions_fen = None
 
