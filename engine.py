@@ -1,4 +1,4 @@
-"""Stockfish UCI engine manager for Chess Analysis Overlay Assistant."""
+"""Stockfish UCI engine manager with Blitz speed profiles, forced-mate, brilliant, and gambit logic."""
 
 from __future__ import annotations
 
@@ -7,15 +7,19 @@ import shutil
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import chess
 import chess.engine
 
+from gambit_book import lookup_gambit
+
 
 DEFAULT_TIME_LIMIT: float = 0.25
 DEFAULT_MULTIPV: int = 3
+AGGRESSIVE_MULTIPV: int = 5
 DEFAULT_SPEED_PROFILE: str = "balanced"
+DEFAULT_PLAY_STYLE: str = "normal"
 
 # Blitz analysis speed profiles: key -> (UI label, Stockfish time limit in seconds)
 SPEED_PROFILES: dict[str, tuple[str, float]] = {
@@ -23,6 +27,25 @@ SPEED_PROFILES: dict[str, tuple[str, float]] = {
     "balanced": ("Dengeli", 0.25),
     "deep": ("Derin", 0.50),
 }
+
+PLAY_STYLES: Tuple[str, ...] = ("normal", "aggressive")
+
+PIECE_VALUES: Dict[int, int] = {
+    chess.PAWN: 1,
+    chess.KNIGHT: 3,
+    chess.BISHOP: 3,
+    chess.ROOK: 5,
+    chess.QUEEN: 9,
+    chess.KING: 100,
+}
+
+COMMON_STOCKFISH_PATHS = (
+    "/opt/homebrew/bin/stockfish",
+    "/usr/local/bin/stockfish",
+    str(Path.home() / ".local" / "bin" / "stockfish"),
+    "/opt/local/bin/stockfish",
+    "/usr/games/stockfish",
+)
 
 
 def normalize_speed_profile(profile: Optional[str]) -> str:
@@ -38,18 +61,19 @@ def speed_profile_time(profile: Optional[str]) -> float:
     """Return the Stockfish time limit in seconds for a speed profile key."""
     return SPEED_PROFILES[normalize_speed_profile(profile)][1]
 
-COMMON_STOCKFISH_PATHS = (
-    "/opt/homebrew/bin/stockfish",
-    "/usr/local/bin/stockfish",
-    str(Path.home() / ".local" / "bin" / "stockfish"),
-    "/opt/local/bin/stockfish",
-    "/usr/games/stockfish",
-)
+
+def normalize_play_style(style: Optional[str]) -> str:
+    """Return a valid play style ('normal' or 'aggressive')."""
+    if isinstance(style, str):
+        key = style.strip().lower()
+        if key in PLAY_STYLES:
+            return key
+    return DEFAULT_PLAY_STYLE
 
 
 @dataclass(frozen=True)
 class MoveSuggestion:
-    """Single ranked move suggestion returned by Stockfish."""
+    """Single ranked move suggestion returned by Stockfish / tactical prioritizer."""
 
     rank: int
     move: chess.Move
@@ -59,9 +83,11 @@ class MoveSuggestion:
     to_square: str
     score_cp: Optional[int] = None
     mate: Optional[int] = None
+    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit"
+    tag: str = ""
 
     def format_score(self) -> str:
-        """Human-readable score string for terminal diagnostics (not shown on overlay)."""
+        """Human-readable score string for terminal diagnostics (never shown on overlay)."""
         if self.mate is not None:
             sign = "+" if self.mate > 0 else "-"
             return f"M{sign}{abs(self.mate)}"
@@ -102,20 +128,102 @@ def find_stockfish_path(custom_path: Optional[str] = None) -> str:
     )
 
 
+def evaluate_brilliant_tactic(board: chess.Board, move: chess.Move) -> int:
+    """Return a positive tactical brilliance score if `move` is a sacrifice or sharp king-ring assault, else 0.
+
+    Detects:
+      - Material sacrifices: moving piece (N/B/R/Q) worth more than captured piece and recapturable
+        by opponent (either undefended, attacked by a cheaper piece, or giving check like Bxh7+/Nxf7).
+      - Direct king-ring checking assaults where an attacking piece invades within 2 squares of the
+        opponent king while under attack.
+    """
+    moving_piece = board.piece_at(move.from_square)
+    if moving_piece is None:
+        return 0
+
+    moved_val = PIECE_VALUES.get(moving_piece.piece_type, 0)
+    if moved_val < 3 or moving_piece.piece_type == chess.KING:
+        return 0
+
+    if board.is_en_passant(move):
+        cap_val = 1
+    else:
+        cap_piece = board.piece_at(move.to_square)
+        cap_val = PIECE_VALUES.get(cap_piece.piece_type, 0) if cap_piece is not None else 0
+
+    mover = board.turn
+    after = board.copy(stack=False)
+    after.push(move)
+    opp = after.turn
+
+    opp_attackers = after.attackers(opp, move.to_square)
+    if not opp_attackers:
+        return 0
+
+    gives_check = after.is_check()
+    is_defended = after.is_attacked_by(mover, move.to_square)
+    attacker_vals = [
+        PIECE_VALUES.get(after.piece_at(sq).piece_type, 100)
+        for sq in opp_attackers
+        if after.piece_at(sq) is not None
+    ]
+    min_attacker_val = min(attacker_vals) if attacker_vals else 100
+
+    # Criterion 1: Genuine piece sacrifice (moved piece > captured piece and recapturable)
+    if moved_val > cap_val:
+        net_sac = moved_val - cap_val
+        if (not is_defended) or (min_attacker_val < moved_val) or (net_sac >= 2 and gives_check):
+            return net_sac * 10 + (6 if gives_check else 0) + (4 if not is_defended else 0)
+
+    # Criterion 2: Sharp direct check right inside enemy king shelter while under attack
+    opp_king_sq = after.king(opp)
+    if opp_king_sq is not None and gives_check and chess.square_distance(move.to_square, opp_king_sq) <= 2:
+        return 8 + moved_val
+
+    return 0
+
+
+def _allows_mate_in_one(board: chess.Board, move: chess.Move) -> bool:
+    """Fast O(legal_moves) guard ensuring a gambit does not hang immediate mate-in-1."""
+    after = board.copy(stack=False)
+    after.push(move)
+    if after.is_game_over():
+        return False
+    for reply in after.legal_moves:
+        after.push(reply)
+        if after.is_checkmate():
+            return True
+        after.pop()
+    return False
+
+
+@dataclass(frozen=True)
+class _RawCandidate:
+    move: chess.Move
+    uci: str
+    san: str
+    white_cp: Optional[int]
+    white_mate: Optional[int]
+    pov_cp: Optional[int]
+    pov_mate: Optional[int]
+
+
 class StockfishEngine:
-    """Thread-safe wrapper around python-chess SimpleEngine for blitz analysis."""
+    """Thread-safe wrapper around python-chess SimpleEngine for Blitz & Aggressive analysis."""
 
     def __init__(
         self,
         stockfish_path: Optional[str] = None,
         time_limit: float = DEFAULT_TIME_LIMIT,
         multipv: int = DEFAULT_MULTIPV,
+        play_style: str = DEFAULT_PLAY_STYLE,
         threads: Optional[int] = None,
         hash_mb: int = 64,
     ) -> None:
         self.path: str = find_stockfish_path(stockfish_path)
         self.time_limit: float = time_limit
         self.multipv: int = multipv
+        self.play_style: str = normalize_play_style(play_style)
         self._threads = threads if threads is not None else max(1, min(4, (os.cpu_count() or 2) // 2))
         self._hash_mb = hash_mb
         self._lock = threading.Lock()
@@ -136,20 +244,19 @@ class StockfishEngine:
         """Apply a named Blitz speed profile ('fast', 'balanced', 'deep') and return its time limit."""
         return self.set_time_limit(speed_profile_time(profile))
 
+    def set_play_style(self, style: str) -> str:
+        """Thread-safely update play style ('normal' or 'aggressive')."""
+        norm = normalize_play_style(style)
+        with self._lock:
+            self.play_style = norm
+        return norm
+
     def start(self) -> None:
         """Start the underlying Stockfish UCI process if not already running."""
         with self._lock:
             if self._engine is not None:
                 return
-            engine = chess.engine.SimpleEngine.popen_uci(self.path)
-            config: dict[str, int] = {}
-            if "Threads" in engine.options:
-                config["Threads"] = self._threads
-            if "Hash" in engine.options:
-                config["Hash"] = self._hash_mb
-            if config:
-                engine.configure(config)
-            self._engine = engine
+            self._start_unlocked()
 
     def close(self) -> None:
         """Cleanly terminate the Stockfish UCI process."""
@@ -167,12 +274,12 @@ class StockfishEngine:
         board: chess.Board,
         time_limit: Optional[float] = None,
         multipv: Optional[int] = None,
+        play_style: Optional[str] = None,
     ) -> List[MoveSuggestion]:
-        """Return up to `multipv` best moves for the given board position.
+        """Return ranked move suggestions with Mate, Brilliant, and Gambit prioritization.
 
         Safe to call from a background worker thread.
         """
-        # Copy the board so concurrent UI/CLI edits cannot race with engine analysis.
         position = board.copy(stack=False)
         if position.is_game_over():
             return []
@@ -181,21 +288,98 @@ class StockfishEngine:
         if legal_count == 0:
             return []
 
-        target_multipv = min(multipv or self.multipv, legal_count)
-        limit = chess.engine.Limit(time=time_limit if time_limit is not None else self.time_limit)
-
         with self._lock:
+            active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
+            eff_time = time_limit if time_limit is not None else self.time_limit
+            display_count = min(multipv or self.multipv, legal_count)
+            search_multipv = min(AGGRESSIVE_MULTIPV if active_style == "aggressive" else display_count, legal_count)
+
             if self._engine is None:
                 self._start_unlocked()
             assert self._engine is not None
-            raw_infos = self._engine.analyse(position, limit, multipv=target_multipv)
 
+            limit = chess.engine.Limit(time=eff_time)
+            raw_infos = self._engine.analyse(position, limit, multipv=search_multipv)
+
+            candidates = self._parse_candidates(position, raw_infos)
+            if not candidates:
+                return []
+
+            # 1. Forced Mate (M1..M5 in favor of side to move) -> single purple/gold arrow in ALL modes
+            mate_candidates = [
+                c for c in candidates
+                if c.pov_mate is not None and 1 <= c.pov_mate <= 5
+            ]
+            if mate_candidates:
+                mate_candidates.sort(key=lambda c: c.pov_mate or 999)
+                best_mate = mate_candidates[0]
+                return [self._to_suggestion(best_mate, rank=1, kind="mate", tag=f"M{best_mate.pov_mate}")]
+
+            # 2. Aggressive Mode: Brilliant sacrifice (within 50 cp of best, non-losing)
+            if active_style == "aggressive":
+                brilliant = self._select_brilliant(position, candidates)
+                if brilliant is not None:
+                    others = [c for c in candidates if c.uci != brilliant.uci][: max(0, display_count - 1)]
+                    result = [self._to_suggestion(brilliant, rank=1, kind="brilliant", tag="!!")]
+                    for idx, cand in enumerate(others, start=2):
+                        result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
+                    return result
+
+                # 3. Aggressive Mode: Gambit book move (when it does not allow immediate forced mate)
+                gambit_entry = lookup_gambit(position)
+                if gambit_entry is not None:
+                    gambit_move = chess.Move.from_uci(gambit_entry.uci)
+                    if not _allows_mate_in_one(position, gambit_move):
+                        gambit_cand = next((c for c in candidates if c.uci == gambit_entry.uci), None)
+                        safe_gambit = True
+                        if gambit_cand is not None:
+                            if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
+                                safe_gambit = False
+                        else:
+                            # Quick safety probe so book gambit never walks into forced M2/M3
+                            probe_info = self._engine.analyse(
+                                position,
+                                chess.engine.Limit(time=0.04),
+                                root_moves=[gambit_move],
+                            )
+                            probe_list = self._parse_candidates(position, probe_info)
+                            if probe_list:
+                                gambit_cand = probe_list[0]
+                                if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
+                                    safe_gambit = False
+
+                        if safe_gambit:
+                            if gambit_cand is None:
+                                gambit_cand = _RawCandidate(
+                                    move=gambit_move,
+                                    uci=gambit_move.uci(),
+                                    san=position.san(gambit_move),
+                                    white_cp=None,
+                                    white_mate=None,
+                                    pov_cp=None,
+                                    pov_mate=None,
+                                )
+                            others = [c for c in candidates if c.uci != gambit_cand.uci][: max(0, display_count - 1)]
+                            result = [
+                                self._to_suggestion(gambit_cand, rank=1, kind="gambit", tag=gambit_entry.name)
+                            ]
+                            for idx, cand in enumerate(others, start=2):
+                                result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
+                            return result
+
+            # 4. Normal ranked suggestions (Green / Yellow / Red)
+            return [
+                self._to_suggestion(cand, rank=idx, kind="normal")
+                for idx, cand in enumerate(candidates[:display_count], start=1)
+            ]
+
+    @staticmethod
+    def _parse_candidates(position: chess.Board, raw_infos) -> List[_RawCandidate]:
         infos = [raw_infos] if isinstance(raw_infos, dict) else list(raw_infos)
         infos.sort(key=lambda info: info.get("multipv", 999))
 
-        suggestions: List[MoveSuggestion] = []
+        candidates: List[_RawCandidate] = []
         seen_ucis: set[str] = set()
-
         for info in infos:
             pv = info.get("pv")
             if not pv:
@@ -206,32 +390,96 @@ class StockfishEngine:
                 continue
             seen_ucis.add(uci)
 
-            score_cp: Optional[int] = None
-            mate: Optional[int] = None
-            pov_score = info.get("score")
-            if pov_score is not None:
-                white_score = pov_score.white()
-                if white_score.is_mate():
-                    mate = white_score.mate()
-                else:
-                    score_cp = white_score.score()
+            white_cp: Optional[int] = None
+            white_mate: Optional[int] = None
+            pov_cp: Optional[int] = None
+            pov_mate: Optional[int] = None
 
-            suggestions.append(
-                MoveSuggestion(
-                    rank=len(suggestions) + 1,
+            score = info.get("score")
+            if score is not None:
+                ws = score.white()
+                if ws.is_mate():
+                    white_mate = ws.mate()
+                else:
+                    white_cp = ws.score()
+
+                ps = score.pov(position.turn)
+                if ps.is_mate():
+                    pov_mate = ps.mate()
+                else:
+                    pov_cp = ps.score()
+
+            candidates.append(
+                _RawCandidate(
                     move=move,
                     uci=uci,
                     san=position.san(move),
-                    from_square=chess.square_name(move.from_square),
-                    to_square=chess.square_name(move.to_square),
-                    score_cp=score_cp,
-                    mate=mate,
+                    white_cp=white_cp,
+                    white_mate=white_mate,
+                    pov_cp=pov_cp,
+                    pov_mate=pov_mate,
                 )
             )
-            if len(suggestions) >= target_multipv:
-                break
+        return candidates
 
-        return suggestions
+    @staticmethod
+    def _select_brilliant(position: chess.Board, candidates: List[_RawCandidate]) -> Optional[_RawCandidate]:
+        """Select a brilliant sacrifice/assault candidate within 50 cp of best when not losing."""
+        if not candidates:
+            return None
+
+        top = candidates[0]
+        # Never label a move brilliant if getting mated or already clearly lost (< -150 cp)
+        if top.pov_mate is not None and top.pov_mate < 0:
+            return None
+        if top.pov_mate is None and (top.pov_cp is None or top.pov_cp < -150):
+            return None
+
+        best_val = 10_000 if (top.pov_mate is not None and top.pov_mate > 0) else (top.pov_cp or 0)
+
+        best_choice: Optional[Tuple[int, _RawCandidate]] = None
+        for cand in candidates:
+            if cand.pov_mate is not None and cand.pov_mate < 0:
+                continue
+
+            if cand.pov_mate is not None and cand.pov_mate > 0:
+                cp_gap = 0
+            else:
+                if cand.pov_cp is None or cand.pov_cp < -150:
+                    continue
+                if top.pov_mate is not None and top.pov_mate > 0:
+                    # Top move is a winning mate (> M5), skip non-mating moves
+                    continue
+                cp_gap = best_val - cand.pov_cp
+
+            if cp_gap > 50:
+                continue
+
+            tactic_score = evaluate_brilliant_tactic(position, cand.move)
+            if tactic_score <= 0:
+                continue
+
+            # Prefer higher sacrifice/attack intensity while rewarding closer engine score
+            rank_score = tactic_score * 10 - cp_gap
+            if best_choice is None or rank_score > best_choice[0]:
+                best_choice = (rank_score, cand)
+
+        return best_choice[1] if best_choice is not None else None
+
+    @staticmethod
+    def _to_suggestion(cand: _RawCandidate, rank: int, kind: str = "normal", tag: str = "") -> MoveSuggestion:
+        return MoveSuggestion(
+            rank=rank,
+            move=cand.move,
+            uci=cand.uci,
+            san=cand.san,
+            from_square=chess.square_name(cand.move.from_square),
+            to_square=chess.square_name(cand.move.to_square),
+            score_cp=cand.white_cp,
+            mate=cand.white_mate,
+            kind=kind,
+            tag=tag,
+        )
 
     def _start_unlocked(self) -> None:
         engine = chess.engine.SimpleEngine.popen_uci(self.path)

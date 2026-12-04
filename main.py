@@ -1,4 +1,4 @@
-"""Phase 3 GUI runner: live move watcher, visual FEN self-healing, global hotkeys, and blitz speed profiles."""
+"""Phase 4 GUI runner: aggressive/show mode, clean modern panel, live Visual-FEN watcher, and global hotkeys."""
 
 from __future__ import annotations
 
@@ -19,16 +19,18 @@ from board_detector import (
     BoardRegion,
     ScreenInfo,
     has_screen_recording_permission,
-    load_app_config,
+    load_full_config,
     save_app_config,
 )
 from control_panel import BoardCalibrationOverlay, ControlPanel
 from engine import (
     DEFAULT_MULTIPV,
+    DEFAULT_PLAY_STYLE,
     DEFAULT_SPEED_PROFILE,
     DEFAULT_TIME_LIMIT,
     MoveSuggestion,
     StockfishEngine,
+    normalize_play_style,
     normalize_speed_profile,
 )
 from hotkeys import GlobalHotkeyManager, has_accessibility_permission
@@ -104,6 +106,7 @@ class AppController(QObject):
         self.board = chess.Board()
         self.perspective: str = "w"
         self.speed_profile: str = DEFAULT_SPEED_PROFILE
+        self.play_style: str = DEFAULT_PLAY_STYLE
         self.arrows_visible: bool = True
         self.live_watching: bool = True
         self.region: Optional[BoardRegion] = None
@@ -156,10 +159,9 @@ class AppController(QObject):
         self.panel.perspective_changed.connect(self.on_perspective_changed)
         self.panel.arrows_visibility_toggled.connect(self.on_visibility_toggled)
         self.panel.live_watching_toggled.connect(self.on_live_watching_toggled)
+        self.panel.play_style_changed.connect(self.on_play_style_changed)
         self.panel.speed_profile_changed.connect(self.on_speed_profile_changed)
         self.panel.new_game_requested.connect(self.on_new_game)
-        self.panel.undo_requested.connect(self.on_undo)
-        self.panel.move_submitted.connect(self.on_move_submitted)
         self.panel.panel_closed.connect(self.shutdown)
 
         self.calibration.region_selected.connect(self.on_calibration_selected)
@@ -178,11 +180,13 @@ class AppController(QObject):
             region = self.region
             perspective = self.perspective
             speed_profile = self.speed_profile
+            play_style = self.play_style
         try:
             save_app_config(
                 region=region,
                 perspective=perspective,
                 speed_profile=speed_profile,
+                play_style=play_style,
                 config_path=self.config_path,
             )
         except OSError:
@@ -199,19 +203,26 @@ class AppController(QObject):
         else:
             self.panel.set_accessibility_permission_ok(has_accessibility_permission())
 
-        saved_region, saved_perspective, saved_speed = load_app_config(
+        cfg = load_full_config(
             config_path=self.config_path,
             qt_screens=self.qt_screens,
         )
-        saved_speed = normalize_speed_profile(saved_speed)
+        saved_region = cfg.region
+        saved_perspective = cfg.perspective
+        saved_speed = normalize_speed_profile(cfg.speed_profile)
+        saved_style = normalize_play_style(cfg.play_style)
+
         self.engine.set_speed_profile(saved_speed)
+        self.engine.set_play_style(saved_style)
 
         with self._state_lock:
             self.perspective = saved_perspective
             self.speed_profile = saved_speed
+            self.play_style = saved_style
             self.region = saved_region
 
         self.panel.set_perspective(saved_perspective)
+        self.panel.set_play_style(saved_style)
         self.panel.set_speed_profile(saved_speed)
         self.panel.set_arrows_visible(self.arrows_visible)
         self.panel.set_live_watching(self.live_watching)
@@ -451,6 +462,20 @@ class AppController(QObject):
         self.watcher.set_paused(not self.live_watching)
 
     @pyqtSlot(str)
+    def on_play_style_changed(self, style: str) -> None:
+        norm = normalize_play_style(style)
+        with self._state_lock:
+            self.play_style = norm
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+            has_region = self.region is not None
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+        self.engine.set_play_style(norm)
+        self._persist_config()
+        if has_region and users_turn:
+            self.schedule_analysis()
+
+    @pyqtSlot(str)
     def on_speed_profile_changed(self, profile: str) -> None:
         norm = normalize_speed_profile(profile)
         with self._state_lock:
@@ -621,11 +646,11 @@ class AppController(QObject):
 
         turn_tr = "Beyaz" if turn_white else "Siyah"
         if not has_region:
-            msg = f"Sıra: {turn_tr} · Hamle: {ply}"
+            msg = "Tahta seçilmedi"
         elif users_turn:
-            msg = f"Sıra sizde ({turn_tr}) · Hamle: {ply}"
+            msg = f"Sıra sizde · {turn_tr}"
         else:
-            msg = f"Rakip bekleniyor ({turn_tr}) · Hamle: {ply}"
+            msg = f"Rakip bekleniyor · {turn_tr}"
         self.panel.set_game_info(turn_white, ply, message=msg, is_error=False)
 
     # --- Clean shutdown ---

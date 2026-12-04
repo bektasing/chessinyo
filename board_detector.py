@@ -216,17 +216,30 @@ class BoardRegion:
         )
 
 
+@dataclass(frozen=True)
+class AppConfig:
+    """Persisted user configuration loaded from config.json."""
+
+    region: Optional[BoardRegion] = None
+    perspective: str = "w"
+    speed_profile: str = "balanced"
+    play_style: str = "normal"
+
+
 def save_app_config(
     region: Optional[BoardRegion],
     perspective: str = "w",
     speed_profile: str = "balanced",
+    play_style: str = "normal",
     config_path: Path = DEFAULT_CONFIG_PATH,
 ) -> None:
-    """Persist board coordinates, perspective, and analysis speed profile to config.json."""
+    """Persist board coordinates, perspective, speed profile, and play style to config.json."""
     valid_speed = speed_profile if speed_profile in ("fast", "balanced", "deep") else "balanced"
+    valid_style = play_style if play_style in ("normal", "aggressive") else "normal"
     payload: Dict[str, Any] = {
         "perspective": _normalize_perspective(perspective),
         "speed_profile": valid_speed,
+        "play_style": valid_style,
     }
     if region is not None:
         payload["board"] = region.to_dict()
@@ -241,33 +254,33 @@ def save_board_config(
     perspective: str = "w",
     config_path: Path = DEFAULT_CONFIG_PATH,
     speed_profile: Optional[str] = None,
+    play_style: Optional[str] = None,
 ) -> None:
-    """Persist board coordinates and perspective to config.json (preserving speed_profile if omitted)."""
-    if speed_profile is None:
-        _, _, existing_speed = load_app_config(config_path=config_path)
-        speed_profile = existing_speed
+    """Persist board coordinates and perspective to config.json (preserving existing settings if omitted)."""
+    existing = load_full_config(config_path=config_path)
     save_app_config(
         region=region,
         perspective=perspective,
-        speed_profile=speed_profile,
+        speed_profile=speed_profile if speed_profile is not None else existing.speed_profile,
+        play_style=play_style if play_style is not None else existing.play_style,
         config_path=config_path,
     )
 
 
-def load_app_config(
+def load_full_config(
     config_path: Path = DEFAULT_CONFIG_PATH,
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
-) -> Tuple[Optional[BoardRegion], str, str]:
-    """Load persisted (board_region, perspective, speed_profile) from config.json."""
+) -> AppConfig:
+    """Load persisted AppConfig (board, perspective, speed_profile, play_style) from config.json."""
     if not config_path.is_file():
-        return (None, "w", "balanced")
+        return AppConfig()
     try:
         raw = json.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return (None, "w", "balanced")
+        return AppConfig()
 
     if not isinstance(raw, dict):
-        return (None, "w", "balanced")
+        return AppConfig()
 
     board_data = raw.get("board")
     region = BoardRegion.from_dict(board_data, qt_screens=qt_screens) if isinstance(board_data, dict) else None
@@ -279,7 +292,25 @@ def load_app_config(
 
     raw_speed = str(raw.get("speed_profile", "balanced")).strip().lower()
     speed_profile = raw_speed if raw_speed in ("fast", "balanced", "deep") else "balanced"
-    return (region, perspective, speed_profile)
+
+    raw_style = str(raw.get("play_style", "normal")).strip().lower()
+    play_style = raw_style if raw_style in ("normal", "aggressive") else "normal"
+
+    return AppConfig(
+        region=region,
+        perspective=perspective,
+        speed_profile=speed_profile,
+        play_style=play_style,
+    )
+
+
+def load_app_config(
+    config_path: Path = DEFAULT_CONFIG_PATH,
+    qt_screens: Optional[Sequence[ScreenInfo]] = None,
+) -> Tuple[Optional[BoardRegion], str, str]:
+    """Load persisted (board_region, perspective, speed_profile) from config.json."""
+    cfg = load_full_config(config_path=config_path, qt_screens=qt_screens)
+    return (cfg.region, cfg.perspective, cfg.speed_profile)
 
 
 def load_board_config(
@@ -287,8 +318,8 @@ def load_board_config(
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
 ) -> Tuple[Optional[BoardRegion], str]:
     """Load persisted board region and perspective from config.json if present and valid."""
-    region, perspective, _ = load_app_config(config_path=config_path, qt_screens=qt_screens)
-    return (region, perspective)
+    cfg = load_full_config(config_path=config_path, qt_screens=qt_screens)
+    return (cfg.region, cfg.perspective)
 
 
 PerspectiveType = Union[str, bool]

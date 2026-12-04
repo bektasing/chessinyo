@@ -111,16 +111,17 @@ def exclude_window_from_screen_capture(widget: QWidget) -> bool:
 class ArrowSpec:
     """Single arrow to render in global logical screen coordinates."""
 
-    rank: int  # 1 = Green (best), 2 = Yellow (2nd), 3 = Red (3rd)
+    rank: int  # 1 = best, 2 = 2nd, 3 = 3rd
     start_x: float
     start_y: float
     end_x: float
     end_y: float
     square_size: float
     uci: str = ""
+    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit"
 
 
-# Semi-transparent fill and subtle dark outline colors per move rank (NO text / eval elements).
+# Semi-transparent fill and subtle outline colors (NO text / eval elements on overlay).
 RANK_FILL_COLORS: Dict[int, QColor] = {
     1: QColor(34, 197, 94, 195),   # 1st best: Green
     2: QColor(250, 204, 21, 182),  # 2nd best: Yellow
@@ -131,6 +132,28 @@ RANK_OUTLINE_COLORS: Dict[int, QColor] = {
     1: QColor(15, 90, 42, 170),
     2: QColor(130, 96, 8, 170),
     3: QColor(127, 29, 29, 165),
+}
+
+SPECIAL_KIND_STYLES: Dict[str, Tuple[QColor, QColor, float, float]] = {
+    # kind -> (fill_color, outline_color, shaft_factor, head_width_factor)
+    "mate": (
+        QColor(168, 85, 247, 218),   # #a855f7 Vibrant Purple (solo thicker arrow)
+        QColor(250, 204, 21, 230),   # Gold accent rim
+        0.225,
+        0.50,
+    ),
+    "brilliant": (
+        QColor(27, 172, 166, 215),   # #1baca6 Chess.com !! Bright Turquoise
+        QColor(13, 95, 92, 205),
+        0.205,
+        0.47,
+    ),
+    "gambit": (
+        QColor(249, 115, 22, 212),   # #f97316 Vibrant Orange
+        QColor(154, 52, 18, 195),
+        0.195,
+        0.45,
+    ),
 }
 
 RANK_SHAFT_FACTORS: Dict[int, float] = {
@@ -166,6 +189,7 @@ def suggestions_to_arrows(
                 end_y=ey,
                 square_size=sq_size,
                 uci=suggestion.uci,
+                kind=suggestion.kind,
             )
         )
     return arrows
@@ -286,7 +310,8 @@ class ArrowOverlay(QWidget):
             self._arrows = list(arrows)
             visible = self._arrows_visible
 
-        sig = tuple(a.uci or f"r{a.rank}" for a in self._arrows)
+        kind_badges = {"mate": "[MAT]", "brilliant": "[!!]", "gambit": "[GAMBIT]"}
+        sig = tuple(f"{a.uci or f'r{a.rank}'}{kind_badges.get(a.kind, '')}" for a in self._arrows)
         if visible and self._arrows:
             if not self.isVisible():
                 self.show()
@@ -382,11 +407,20 @@ class ArrowOverlay(QWidget):
             return
 
         sq = max(20.0, arrow.square_size)
-        shaft_w = max(5.0, sq * RANK_SHAFT_FACTORS.get(arrow.rank, 0.14))
+        special = SPECIAL_KIND_STYLES.get(arrow.kind)
+        if special is not None:
+            fill_color, outline_color, shaft_factor, head_w_factor = special
+        else:
+            fill_color = RANK_FILL_COLORS.get(arrow.rank, RANK_FILL_COLORS[3])
+            outline_color = RANK_OUTLINE_COLORS.get(arrow.rank, RANK_OUTLINE_COLORS[3])
+            shaft_factor = RANK_SHAFT_FACTORS.get(arrow.rank, 0.14)
+            head_w_factor = RANK_HEAD_WIDTH_FACTORS.get(arrow.rank, 0.38)
+
+        shaft_w = max(5.0, sq * shaft_factor)
         half_s = shaft_w * 0.5
-        head_w = max(shaft_w * 2.1, sq * RANK_HEAD_WIDTH_FACTORS.get(arrow.rank, 0.38))
+        head_w = max(shaft_w * 2.1, sq * head_w_factor)
         half_h = head_w * 0.5
-        head_len = min(sq * 0.42, length * 0.48)
+        head_len = min(sq * (0.46 if arrow.kind == "mate" else 0.42), length * 0.48)
         neck_x = max(0.0, length - head_len)
 
         path = QPainterPath()
@@ -400,14 +434,12 @@ class ArrowOverlay(QWidget):
         path.arcTo(-half_s, -half_s, shaft_w, shaft_w, 270.0, -180.0)
         path.closeSubpath()
 
-        fill_color = RANK_FILL_COLORS.get(arrow.rank, RANK_FILL_COLORS[3])
-        outline_color = RANK_OUTLINE_COLORS.get(arrow.rank, RANK_OUTLINE_COLORS[3])
-
         painter.save()
         painter.translate(sx, sy)
         painter.rotate(math.degrees(math.atan2(dy, dx)))
 
-        pen = QPen(outline_color, max(1.2, sq * 0.02))
+        outline_width = max(1.8, sq * 0.03) if arrow.kind == "mate" else max(1.2, sq * 0.02)
+        pen = QPen(outline_color, outline_width)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
         painter.setPen(pen)
         painter.setBrush(fill_color)
