@@ -20,7 +20,10 @@ STOCKFISH_DOWNLOAD_URL: str = "https://stockfishchess.org/download/"
 
 DEFAULT_TIME_LIMIT: float = 0.25
 DEFAULT_MULTIPV: int = 3
+AGGRESSIVE_FAST_MULTIPV: int = 4
 AGGRESSIVE_MULTIPV: int = 5
+DEFAULT_THREADS: int = 2
+DEFAULT_HASH_MB: int = 64
 DEFAULT_SPEED_PROFILE: str = "balanced"
 DEFAULT_PLAY_STYLE: str = "normal"
 
@@ -323,14 +326,16 @@ class StockfishEngine:
         multipv: int = DEFAULT_MULTIPV,
         play_style: str = DEFAULT_PLAY_STYLE,
         threads: Optional[int] = None,
-        hash_mb: int = 64,
+        hash_mb: int = DEFAULT_HASH_MB,
     ) -> None:
         self.path: str = find_stockfish_path(stockfish_path)
         self.time_limit: float = time_limit
         self.multipv: int = multipv
+        self.speed_profile: str = DEFAULT_SPEED_PROFILE
         self.play_style: str = normalize_play_style(play_style)
-        self._threads = threads if threads is not None else max(1, min(4, (os.cpu_count() or 2) // 2))
-        self._hash_mb = hash_mb
+        cpu_count = os.cpu_count() or DEFAULT_THREADS
+        self._threads = max(1, int(threads)) if threads is not None else min(DEFAULT_THREADS, max(1, cpu_count))
+        self._hash_mb = max(16, int(hash_mb))
         self._lock = threading.Lock()
         self._engine: Optional[chess.engine.SimpleEngine] = None
 
@@ -373,7 +378,12 @@ class StockfishEngine:
 
     def set_speed_profile(self, profile: str) -> float:
         """Apply a named Blitz speed profile ('fast', 'balanced', 'deep') and return its time limit."""
-        return self.set_time_limit(speed_profile_time(profile))
+        norm = normalize_speed_profile(profile)
+        limit = speed_profile_time(norm)
+        with self._lock:
+            self.speed_profile = norm
+            self.time_limit = max(0.05, float(limit))
+            return self.time_limit
 
     def set_play_style(self, style: str) -> str:
         """Thread-safely update play style ('normal' or 'aggressive')."""
@@ -432,7 +442,12 @@ class StockfishEngine:
             active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
             eff_time = time_limit if time_limit is not None else self.time_limit
             display_count = min(multipv or self.multipv, legal_count)
-            search_multipv = min(AGGRESSIVE_MULTIPV if active_style == "aggressive" else display_count, legal_count)
+            is_fast = (self.speed_profile == "fast" and time_limit is None) or (eff_time <= 0.18)
+            if active_style == "aggressive":
+                agg_multipv = AGGRESSIVE_FAST_MULTIPV if is_fast else AGGRESSIVE_MULTIPV
+                search_multipv = min(agg_multipv, legal_count)
+            else:
+                search_multipv = display_count
 
             for attempt in range(2):
                 try:

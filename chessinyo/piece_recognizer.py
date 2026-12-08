@@ -552,11 +552,11 @@ class PieceRecognizer:
 
         max_emp_ge = float(np.max(emp_ge))
         min_occ_ge = float(np.min(occ_ge))
-        empty_grad_thr = max(14.0, max_emp_ge + 0.32 * max(8.0, min_occ_ge - max_emp_ge))
+        empty_grad_thr = max(18.0, max_emp_ge + 0.45 * max(12.0, min_occ_ge - max_emp_ge))
 
         max_emp_cov = float(np.max(emp_cov))
         min_occ_cov = float(np.min(occ_cov))
-        empty_cov_thr = max(0.05, max_emp_cov + 0.28 * max(0.04, min_occ_cov - max_emp_cov))
+        empty_cov_thr = max(0.08, max_emp_cov + 0.45 * max(0.06, min_occ_cov - max_emp_cov))
 
         color_split_luma = 0.5 * (float(np.median(white_lumas)) + float(np.median(black_lumas)))
 
@@ -764,16 +764,24 @@ class PieceRecognizer:
                 ge = float(feats.grad_energy[idx])
                 cov = float(feats.fg_coverage[idx])
 
-                if ge < self._empty_grad_thr and cov < self._empty_cov_thr * 1.6:
+                # 1. Clearly empty square (low gradient energy and small foreground area)
+                if ge < self._empty_grad_thr and cov < self._empty_cov_thr * 1.35:
                     confidences[sq] = min(1.0, max(0.5, 1.0 - ge / max(self._empty_grad_thr, 1.0)))
                     continue
 
-                if ge < self._empty_grad_thr * 0.72:
+                # 2. Legal-move dot guard: either edge energy OR foreground pixel area is far below any real piece
+                if ge < self._empty_grad_thr * 0.80 or cov < self._empty_cov_thr * 0.78:
                     confidences[sq] = 0.85
                     continue
 
                 best_proto = int(np.argmax(total_score[idx]))
                 best_score = float(total_score[idx, best_proto])
+                shape_score = float(0.55 * grad_sim[idx, best_proto] + 0.45 * sil_sim[idx, best_proto])
+
+                # 3. Semi-transparent centered dot / UI artifact guard (low shape match + modest energy/area)
+                if (ge < self._empty_grad_thr * 1.85 or cov < self._empty_cov_thr * 1.85) and shape_score < 0.54:
+                    confidences[sq] = 0.82
+                    continue
 
                 if best_score < 0.36 and ge < self._empty_grad_thr * 1.35:
                     confidences[sq] = 0.65

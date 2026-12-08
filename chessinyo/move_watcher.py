@@ -1107,7 +1107,20 @@ class MoveDetectorState:
                 print(f"[Watcher] Move: {chain} ({elapsed_ms}ms)", flush=True)
             return WatcherEvent(kind="moves", moves=tuple(moves))
 
-        if read_res.min_confidence >= 0.48:
+        # Hard chess invariant (legal-move dot / UI artifact guard):
+        # Outside a verified new_game starting board, total piece count can NEVER increase.
+        existing_map = board.piece_map()
+        if len(read_res.squares) > len(existing_map):
+            return None
+
+        # User-turn stability guard: if pieces only appeared on empty squares without any piece leaving,
+        # reject as a click-dot/UI artifact and preserve current arrows.
+        added_on_empty = sum(1 for sq in read_res.squares if sq not in existing_map)
+        removed_from_occ = sum(1 for sq in existing_map if sq not in read_res.squares)
+        if added_on_empty > 0 and removed_from_occ == 0:
+            return None
+
+        if read_res.min_confidence >= 0.52:
             borders_lab = extract_border_lab_colors(bgr, perspective=perspective)
             rebuilt = build_board_from_visual_fen(read_res, borders_lab, perspective=perspective)
             if rebuilt is not None and rebuilt.board_fen() != board.board_fen():

@@ -339,12 +339,19 @@ class AppController(QObject):
         self._last_suggestions_fen: Optional[str] = None
 
         self._state_lock = threading.Lock()
+        self._analysis_cond = threading.Condition(self._state_lock)
         self._analysis_seq: int = 0
+        self._pending_analysis: Optional[tuple[int, chess.Board]] = None
         self._detecting: bool = False
         self._shutting_down: bool = False
         self._stop_event = threading.Event()
 
-        self._analysis_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stockfish-worker")
+        self._analysis_thread = threading.Thread(
+            target=self._analysis_worker_loop,
+            name="stockfish-worker",
+            daemon=True,
+        )
+        self._analysis_thread.start()
         self._detect_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="board-detect")
 
         self.recognizer = PieceRecognizer(templates_path=self.templates_path)
@@ -543,6 +550,7 @@ class AppController(QObject):
             with self._state_lock:
                 self.board_visible = False
                 self._analysis_seq += 1
+                self._pending_analysis = None
             self.overlay.clear_arrows()
             self.panel.set_board_status(False)
             self._update_game_info()
@@ -824,6 +832,7 @@ class AppController(QObject):
         if not visible or not users_turn:
             with self._state_lock:
                 self._analysis_seq += 1
+                self._pending_analysis = None
             self.overlay.clear_arrows()
         elif same_pos_cached:
             self._refresh_overlay_from_cache()
@@ -939,57 +948,78 @@ class AppController(QObject):
         self._update_game_info()
         self.schedule_analysis()
 
-    # --- Background Stockfish analysis (Smart Turn-Based + Visibility-Guarded Flow) ---
+    # --- Background Stockfish analysis (Latest-Only Stale-Drop Worker) ---
 
     def schedule_analysis(self) -> None:
         if self._shutting_down:
             return
 
-        with self._state_lock:
+        with self._analysis_cond:
             self._analysis_seq += 1
-            seq = self._analysis_seq
+            request_id = self._analysis_seq
             board_snapshot = self.board.copy(stack=False)
             has_region = self.region is not None
             visible = self.board_visible
             user_color = self._color_for_perspective(self.perspective)
 
-        if not is_sane_chess_position(board_snapshot):
-            self.overlay.clear_arrows()
-            return
+            if not is_sane_chess_position(board_snapshot):
+                self._pending_analysis = None
+                self.overlay.clear_arrows()
+                return
 
-        if board_snapshot.is_game_over():
-            with self._state_lock:
+            if board_snapshot.is_game_over():
+                self._pending_analysis = None
                 self.last_suggestions = []
                 self._last_suggestions_fen = None
-            self.overlay.clear_arrows()
-            self.panel.set_status_key("status_game_over", is_error=False, result=board_snapshot.result())
-            return
+                game_result = board_snapshot.result()
+                self.overlay.clear_arrows()
+                self.panel.set_status_key("status_game_over", is_error=False, result=game_result)
+                return
 
-        if not has_region or not visible:
-            self.overlay.clear_arrows()
-            return
+            if not has_region or not visible or board_snapshot.turn != user_color:
+                self._pending_analysis = None
+                self.overlay.clear_arrows()
+                return
 
-        if board_snapshot.turn != user_color:
-            self.overlay.clear_arrows()
-            return
+            # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
+            self._pending_analysis = (request_id, board_snapshot)
+            self._analysis_cond.notify()
 
-        self._analysis_executor.submit(self._run_analysis_job, seq, board_snapshot)
+    def _analysis_worker_loop(self) -> None:
+        while True:
+            with self._analysis_cond:
+                while not self._stop_event.is_set() and self._pending_analysis is None:
+                    self._analysis_cond.wait(timeout=0.5)
+                if self._stop_event.is_set():
+                    return
+                item = self._pending_analysis
+                self._pending_analysis = None
+                if item is None:
+                    continue
+                request_id, board_snapshot = item
+                if request_id != self._analysis_seq:
+                    continue
 
-    def _run_analysis_job(self, seq: int, board_snapshot: chess.Board) -> None:
-        if self._stop_event.is_set():
-            return
+            self._run_analysis_job(request_id, board_snapshot)
+
+    def _run_analysis_job(self, request_id: int, board_snapshot: chess.Board) -> None:
+        with self._state_lock:
+            if request_id != self._analysis_seq or self._stop_event.is_set():
+                return
         try:
             suggestions = self.engine.analyze(
                 board_snapshot,
                 multipv=DEFAULT_MULTIPV,
             )
         except Exception as exc:
-            if not self._stop_event.is_set():
+            with self._state_lock:
+                stale = request_id != self._analysis_seq or self._stop_event.is_set()
+            if not stale:
                 self.panel.set_status_key("status_engine_error", is_error=True, error=str(exc))
             return
 
         with self._state_lock:
-            if seq != self._analysis_seq or self._stop_event.is_set():
+            if request_id != self._analysis_seq or self._stop_event.is_set():
                 return
             if not self.board_visible or self.region is None:
                 self.overlay.clear_arrows()
@@ -1052,7 +1082,12 @@ class AppController(QObject):
         self.watcher.stop()
         self.calibration.hide()
         self.overlay.clear_arrows()
-        self._analysis_executor.shutdown(wait=False, cancel_futures=True)
+        with self._analysis_cond:
+            self._analysis_seq += 1
+            self._pending_analysis = None
+            self._analysis_cond.notify_all()
+        if self._analysis_thread.is_alive():
+            self._analysis_thread.join(timeout=1.0)
         self._detect_executor.shutdown(wait=False, cancel_futures=True)
         self.engine.close()
         self.overlay.request_quit()
