@@ -116,6 +116,46 @@ class MoveSuggestion:
         return "—"
 
 
+def _bundled_stockfish_candidates() -> List[str]:
+    """Return candidate Stockfish paths bundled inside a frozen PyInstaller / macOS .app package."""
+    candidates: List[str] = []
+    names = ("stockfish.exe", "stockfish") if sys.platform == "win32" else ("stockfish",)
+
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        base = Path(meipass)
+        for name in names:
+            candidates.append(str(base / "bin" / name))
+            candidates.append(str(base / name))
+
+    if getattr(sys, "frozen", False) or meipass:
+        exe_dir = Path(sys.executable).resolve().parent
+        contents_dir = exe_dir.parent
+        for name in names:
+            candidates.append(str(contents_dir / "Resources" / "bin" / name))
+            candidates.append(str(contents_dir / "Frameworks" / "bin" / name))
+            candidates.append(str(exe_dir / "bin" / name))
+            candidates.append(str(exe_dir / name))
+
+    return candidates
+
+
+def _ensure_executable_file(path_str: str) -> bool:
+    """Return True if `path_str` is an executable file, adding +x on POSIX if needed."""
+    if not os.path.isfile(path_str):
+        return False
+    if sys.platform == "win32":
+        return True
+    if os.access(path_str, os.X_OK):
+        return True
+    try:
+        mode = os.stat(path_str).st_mode
+        os.chmod(path_str, mode | 0o111)
+        return os.access(path_str, os.X_OK)
+    except OSError:
+        return False
+
+
 def _is_executable_file(path_str: str) -> bool:
     if not os.path.isfile(path_str):
         return False
@@ -128,7 +168,18 @@ def try_find_stockfish_path(
     custom_path: Optional[str] = None,
     search_system: bool = True,
 ) -> Optional[str]:
-    """Return the first executable Stockfish path found, or None if unavailable."""
+    """Return the first executable Stockfish path found, prioritizing bundled app binaries."""
+    # 1. Bundled Stockfish inside packaged app (PyInstaller _MEIPASS / macOS .app bundle)
+    seen_bundled: set[str] = set()
+    for candidate in _bundled_stockfish_candidates():
+        expanded = str(Path(candidate).expanduser())
+        if expanded in seen_bundled:
+            continue
+        seen_bundled.add(expanded)
+        if _ensure_executable_file(expanded):
+            return expanded
+
+    # 2. Fallback: saved config.json path -> env/PATH/Homebrew/common paths
     candidates: List[str] = []
 
     if custom_path:

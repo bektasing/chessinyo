@@ -1,68 +1,46 @@
 # Chessinyo
 
-Desktop chess analysis overlay powered by visual board recognition (Visual FEN) and Stockfish. Chessinyo detects on-screen chessboards on Chess.com and Lichess, tracks moves live, and renders transparent move arrows directly over the board.
+macOS chess analysis overlay for Chess.com and Lichess with bundled Stockfish.
+
+<p align="center"><img src="docs/panel.png" width="380" alt="Chessinyo Panel" /></p>
 
 ## Features
 
-- **Capture-invisible overlay:** Uses macOS `NSWindowSharingNone` (and Windows `WDA_EXCLUDEFROMCAPTURE`) so live screen capture does not see the rendered arrows.
-- **64-square visual piece recognition & multi-theme cache:** Self-calibrates from the starting position and caches per-theme profiles (Chess.com Green, Lichess Brown/Blue/Green, etc.), switching automatically when you change platforms or themes.
-- **Smart board visibility & click-dot guard:** Verifies an active 8x8 board on every poll tick, hiding arrows immediately when the browser is closed, covered, or switched to another tab, and ignores legal-move dots and capture rings.
-- **Normal & Aggressive modes:**
-  - *Normal:* Top 3 ranked moves (green, yellow, red). Forced mate (M1–M5) always renders a solo purple/gold arrow.
-  - *Aggressive:* Prioritizes sound tactical sacrifices (turquoise) and sharp opening gambits (orange) without hanging forced mate.
-- **Compact Mini Bar UI:** Single-row draggable bar (`42px` collapsed) with an expandable settings drawer, speed profiles (`Fast` / `Balanced` / `Deep`), and instant `EN` / `TR` language switching.
-- **Resilient Stockfish integration:** Prompts to browse or download Stockfish if missing on startup, validates positions before analysis, drops stale queued requests, and auto-restarts the engine on unexpected termination.
+- **Chess.com & Lichess visual FEN:** 64-square piece recognition with automatic multi-theme caching.
+- **Capture-excluded arrows:** Renders transparent arrows invisible to screen capture via `NSWindowSharingNone`.
+- **Normal & Aggressive modes:** Top 3 moves, solo forced-mate arrow (M1–M5), brilliant sacrifice detection, and opening gambits.
+- **Ghost-arrow & click-dot guard:** Hides arrows immediately when the board disappears and ignores legal-move dots.
+- **Compact Mini Bar:** Draggable single-row bar with an expandable settings drawer and speed profiles (`Fast`, `Balanced`, `Deep`).
+- **Instant EN / TR switching:** Switch interface language live without restarting.
 
-## Installation (macOS `.dmg`)
+## Install (macOS `.dmg`)
 
-1. Download `Chessinyo-macOS.dmg` from the [Releases](https://github.com/bektasing/chessinyo/releases) page and drag `Chessinyo.app` into your `Applications` folder.
-2. Because this open-source build is not notarized with an Apple Developer certificate, clear the quarantine attribute before first launch:
+1. Download `Chessinyo-macOS.dmg` from [Releases](https://github.com/bektasing/chessinyo/releases) and drag `Chessinyo.app` to `Applications` (Stockfish is bundled inside — no extra install required).
+2. If macOS blocks the unsigned open-source app on first launch, run:
    ```bash
    xattr -cr /Applications/Chessinyo.app
    ```
-3. Install Stockfish (if not already installed):
-   ```bash
-   brew install stockfish
-   ```
-   Alternatively, download Stockfish from [stockfishchess.org](https://stockfishchess.org/download/) and select the binary in the first-run setup dialog.
-4. Grant macOS permissions in **System Settings > Privacy & Security**:
-   - **Screen Recording** (required for automatic board detection and live move watching)
-   - **Accessibility** (optional, required for global keyboard shortcuts)
+3. **Required macOS Permissions:** Open `System Settings → Privacy & Security`, enable both **Screen Recording** (board reading) and **Accessibility** (global shortcuts) for Chessinyo, then restart the app.
 
-User settings (`config.json`) and cached piece templates (`templates.npz`) are stored in `~/Library/Application Support/Chessinyo/` on macOS (`%APPDATA%\Chessinyo\` on Windows).
-
-## Running from Source
-
-Requires Python 3.11+ and Stockfish.
+## Run from Source
 
 ```bash
-git clone https://github.com/bektasing/chessinyo.git
-cd chessinyo
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+brew install stockfish
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python main.py
 ```
 
-To build `dist/Chessinyo.app` and `dist/Chessinyo-macOS.dmg` locally:
+## Shortcuts
 
-```bash
-.venv/bin/pip install pyinstaller
-./scripts/build_macos.sh
-```
+| Shortcut | Action |
+| --- | --- |
+| `⌘⇧H` | Show / hide arrows |
+| `⌘⇧R` | Auto-detect board |
+| `⌘⇧N` | New game / resync |
+| `⌘⇧P` | Pause / resume live watching |
 
-## Keyboard Shortcuts
+## License & Disclaimer
 
-| Shortcut (macOS) | Shortcut (Windows/Linux) | Action |
-| --- | --- | --- |
-| `⌘⇧H` | `Ctrl+Shift+H` | Show / hide arrows |
-| `⌘⇧R` | `Ctrl+Shift+R` | Auto-detect board on screen |
-| `⌘⇧N` | `Ctrl+Shift+N` | New game / resync board |
-| `⌘⇧P` | `Ctrl+Shift+P` | Pause / resume live watching |
+Licensed under the [GNU General Public License v3.0](LICENSE). Bundled [Stockfish](https://github.com/official-stockfish/Stockfish) is licensed under GPL-3.0.
 
-## Fair Play Disclaimer
-
-Chessinyo is intended solely for study, post-game review, analysis, and offline/bot practice. Do not use it during rated or competitive online games.
-
-## License
-
-Released under the [MIT License](LICENSE).
+For study, post-game analysis, and bot practice only — do not use in rated or competitive online games.

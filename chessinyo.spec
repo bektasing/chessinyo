@@ -1,9 +1,37 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller specification for building Chessinyo.app on macOS."""
+"""PyInstaller specification for building Chessinyo.app on macOS with bundled Stockfish."""
+
+import os
+import shutil
 
 from PyInstaller.utils.hooks import collect_dynamic_libs, collect_submodules
 
 block_cipher = None
+
+
+def _resolve_stockfish_binary() -> str:
+    raw = os.environ.get("STOCKFISH_BINARY") or shutil.which("stockfish")
+    if not raw:
+        for cand in (
+            "/opt/homebrew/bin/stockfish",
+            "/usr/local/bin/stockfish",
+            os.path.expanduser("~/.local/bin/stockfish"),
+        ):
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                raw = cand
+                break
+    if not raw:
+        raise SystemExit(
+            "[Error] Stockfish binary not found for bundling. "
+            "Install via 'brew install stockfish' or set STOCKFISH_BINARY."
+        )
+    resolved = os.path.realpath(raw)
+    if not os.path.isfile(resolved):
+        raise SystemExit(f"[Error] STOCKFISH_BINARY does not exist: {resolved}")
+    return resolved
+
+
+stockfish_binary = _resolve_stockfish_binary()
 
 hiddenimports = (
     collect_submodules("chessinyo")
@@ -18,7 +46,7 @@ hiddenimports = (
     ]
 )
 
-binaries = collect_dynamic_libs("cv2")
+binaries = collect_dynamic_libs("cv2") + [(stockfish_binary, "bin")]
 
 a = Analysis(
     ["main.py"],

@@ -23,6 +23,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install Stockfish for bundling
+        run: |
+          brew install stockfish
+          SF_PATH="$(command -v stockfish)"
+          echo "STOCKFISH_BINARY=$SF_PATH" >> "$GITHUB_ENV"
+          echo "Bundling Stockfish from: $SF_PATH"
+
       - name: Install dependencies and PyInstaller
         run: |
           python -m pip install --upgrade pip
