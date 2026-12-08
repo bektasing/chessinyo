@@ -1,4 +1,4 @@
-"""Minimal, matte dark macOS-style PyQt6 side control panel and drag-to-select calibration overlay."""
+"""Ultra-compact matte-dark Mini Bar + expandable Settings Drawer and calibration overlay."""
 
 from __future__ import annotations
 
@@ -19,55 +19,55 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from overlay import NS_CONTROL_PANEL_LEVEL, configure_macos_floating_window
+from .i18n import DEFAULT_LANGUAGE, normalize_language, shortcut_prefix, tr
+from .overlay import NS_CONTROL_PANEL_LEVEL, configure_macos_floating_window
 
 
 PANEL_STYLE = """
 QFrame#panelCard {
     background-color: rgba(18, 19, 22, 246);
-    border: 1px solid rgba(255, 255, 255, 22);
+    border: 1px solid rgba(255, 255, 255, 24);
     border-radius: 12px;
 }
-QLabel#titleLabel {
-    color: #f4f4f5;
-    font-size: 13px;
-    font-weight: 600;
+QFrame#drawerDivider {
+    background-color: rgba(255, 255, 255, 16);
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
 }
-QLabel#subStatusLabel {
-    color: #a1a1aa;
+QLabel#statusLabel {
+    color: #d4d4d8;
     font-size: 11px;
+    font-weight: 500;
 }
-QLabel#permStrip {
-    background-color: rgba(245, 158, 11, 24);
-    border: 1px solid rgba(245, 158, 11, 85);
-    border-radius: 6px;
-    color: #fcd34d;
+QLabel#permNote {
+    color: #71717a;
     font-size: 10px;
-    padding: 4px 7px;
+    padding: 2px 2px 0px 2px;
 }
 QFrame#segmentTrack {
     background-color: #181a1f;
-    border: 1px solid rgba(255, 255, 255, 16);
+    border: 1px solid rgba(255, 255, 255, 15);
     border-radius: 8px;
 }
 QPushButton#pillOn {
     background-color: rgba(34, 197, 94, 30);
-    border: 1px solid rgba(34, 197, 94, 85);
+    border: 1px solid rgba(34, 197, 94, 90);
     color: #86efac;
-    border-radius: 8px;
-    padding: 6px 6px;
+    border-radius: 7px;
+    padding: 4px 9px;
     font-size: 11px;
     font-weight: 600;
 }
 QPushButton#pillOn:hover {
-    background-color: rgba(34, 197, 94, 44);
+    background-color: rgba(34, 197, 94, 46);
 }
 QPushButton#pillNeutralOn {
     background-color: #252830;
     border: 1px solid rgba(255, 255, 255, 28);
     color: #f4f4f5;
-    border-radius: 8px;
-    padding: 6px 6px;
+    border-radius: 7px;
+    padding: 4px 9px;
     font-size: 11px;
     font-weight: 600;
 }
@@ -78,14 +78,49 @@ QPushButton#pillOff {
     background-color: #181a1f;
     border: 1px solid rgba(255, 255, 255, 14);
     color: #71717a;
-    border-radius: 8px;
-    padding: 6px 6px;
+    border-radius: 7px;
+    padding: 4px 9px;
     font-size: 11px;
     font-weight: 500;
 }
 QPushButton#pillOff:hover {
     background-color: #20232a;
     color: #a1a1aa;
+}
+QPushButton#iconBtn {
+    background-color: transparent;
+    border: 1px solid transparent;
+    color: #a1a1aa;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0px;
+}
+QPushButton#iconBtn:hover {
+    background-color: rgba(255, 255, 255, 12);
+    color: #f4f4f5;
+}
+QPushButton#iconBtnActive {
+    background-color: #252830;
+    border: 1px solid rgba(255, 255, 255, 26);
+    color: #f4f4f5;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0px;
+}
+QPushButton#closeBtn {
+    background-color: transparent;
+    border: none;
+    color: #71717a;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0px;
+    border-radius: 6px;
+}
+QPushButton#closeBtn:hover {
+    background-color: rgba(239, 68, 68, 42);
+    color: #fca5a5;
 }
 QPushButton#segBtn {
     background-color: transparent;
@@ -139,19 +174,6 @@ QPushButton#secondaryBtn:disabled {
     color: #52525b;
     background-color: #14161a;
 }
-QPushButton#closeBtn {
-    background-color: transparent;
-    border: none;
-    color: #71717a;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 0px;
-    border-radius: 5px;
-}
-QPushButton#closeBtn:hover {
-    background-color: rgba(239, 68, 68, 40);
-    color: #fca5a5;
-}
 """
 
 
@@ -164,8 +186,9 @@ class BoardCalibrationOverlay(QWidget):
     MIN_BOARD_SIZE = 64.0
     DRAG_THRESHOLD = 14.0
 
-    def __init__(self) -> None:
+    def __init__(self, language: str = DEFAULT_LANGUAGE) -> None:
         super().__init__(None)
+        self._lang: str = normalize_language(language)
         self._anchor_global: Optional[QPointF] = None
         self._current_global: Optional[QPointF] = None
         self._dragging: bool = False
@@ -183,6 +206,11 @@ class BoardCalibrationOverlay(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self._cover_virtual_desktop()
+
+    def set_language(self, language: str) -> None:
+        self._lang = normalize_language(language)
+        if self.isVisible():
+            self.update()
 
     def _cover_virtual_desktop(self) -> None:
         app = QApplication.instance()
@@ -344,11 +372,7 @@ class BoardCalibrationOverlay(QWidget):
         local_center_x = (primary_rect.x() - self.geometry().x()) + primary_rect.width() * 0.5
         local_top_y = (primary_rect.y() - self.geometry().y()) + 34.0
 
-        hint = (
-            "İlk köşe işaretlendi — karşı köşeye tıklayın  ·  ESC: İptal"
-            if self._click_mode
-            else "Satranç tahtasının sol-üstünden sağ-altına sürükleyin veya 2 köşeye tıklayın  ·  ESC: İptal"
-        )
+        hint = tr("cal_hint_second" if self._click_mode else "cal_hint_initial", self._lang)
         hint_font = QFont()
         hint_font.setPointSize(12)
         hint_font.setWeight(QFont.Weight.DemiBold)
@@ -368,7 +392,7 @@ class BoardCalibrationOverlay(QWidget):
 
 
 class ControlPanel(QWidget):
-    """Minimal, matte dark macOS-style floating side panel (216px wide)."""
+    """Ultra-compact single-row Mini Bar (~42px) with an expandable Settings Drawer and instant EN/TR."""
 
     auto_detect_requested = pyqtSignal()
     manual_select_requested = pyqtSignal()
@@ -377,12 +401,14 @@ class ControlPanel(QWidget):
     live_watching_toggled = pyqtSignal(bool)     # True = Active, False = Paused
     play_style_changed = pyqtSignal(str)         # 'normal' | 'aggressive'
     speed_profile_changed = pyqtSignal(str)      # 'fast' | 'balanced' | 'deep'
+    language_changed = pyqtSignal(str)           # 'en' | 'tr'
     new_game_requested = pyqtSignal()
     panel_closed = pyqtSignal()
 
     # Thread-safe UI update signals
     _sig_board_status = pyqtSignal(bool, str)
     _sig_game_info = pyqtSignal(bool, int, str, bool)
+    _sig_status_key = pyqtSignal(str, object, bool)
     _sig_detecting = pyqtSignal(bool)
     _sig_permission = pyqtSignal(bool)
     _sig_accessibility = pyqtSignal(bool)
@@ -391,11 +417,14 @@ class ControlPanel(QWidget):
     _sig_live_watching = pyqtSignal(bool)
     _sig_play_style = pyqtSignal(str)
     _sig_speed_profile = pyqtSignal(str)
+    _sig_language = pyqtSignal(str)
 
-    PANEL_WIDTH = 216
+    PANEL_WIDTH = 342
+    MINI_BAR_HEIGHT = 42
 
-    def __init__(self) -> None:
+    def __init__(self, language: str = DEFAULT_LANGUAGE) -> None:
         super().__init__(None)
+        self._lang: str = normalize_language(language)
         self._board_ready: bool = False
         self._perspective: str = "w"
         self._arrows_visible: bool = True
@@ -404,16 +433,35 @@ class ControlPanel(QWidget):
         self._speed_profile: str = "balanced"
         self._screen_perm_ok: bool = True
         self._ax_perm_ok: bool = True
+        self._drawer_open: bool = False
+        self._detecting: bool = False
+
+        # Structured status state so instant EN/TR switching re-translates status seamlessly
+        self._status_key: Optional[str] = "status_no_board"
+        self._status_kwargs: Dict[str, object] = {}
+        self._status_custom_msg: str = ""
+        self._status_is_error: bool = False
 
         self._style_buttons: Dict[str, QPushButton] = {}
         self._speed_buttons: Dict[str, QPushButton] = {}
+        self._lang_buttons: Dict[str, QPushButton] = {}
         self._drag_offset: Optional[QPoint] = None
         self._closed_emitted: bool = False
 
         self._configure_window()
         self._build_ui()
         self._connect_internal_signals()
-        self._dock_right_edge()
+        self._apply_translations()
+        self._sync_window_size()
+        self._dock_top_right()
+
+    @property
+    def is_drawer_open(self) -> bool:
+        return self._drawer_open
+
+    @property
+    def language(self) -> str:
+        return self._lang
 
     def _configure_window(self) -> None:
         flags = (
@@ -430,150 +478,156 @@ class ControlPanel(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
 
         self._card = QFrame(self)
         self._card.setObjectName("panelCard")
         outer.addWidget(self._card)
 
-        layout = QVBoxLayout(self._card)
-        layout.setContentsMargins(12, 10, 12, 12)
-        layout.setSpacing(8)
+        card_layout = QVBoxLayout(self._card)
+        card_layout.setContentsMargins(0, 0, 0, 0)
+        card_layout.setSpacing(0)
 
-        # 1. Single-row header: live dot + title + close button
-        header = QHBoxLayout()
-        header.setSpacing(6)
+        # --- 1. Single-row Mini Bar (~42px height): [● Status] · [Live] · [Arrows] · [⚙] · [×] ---
+        self._mini_bar = QWidget(self._card)
+        self._mini_bar.setFixedHeight(self.MINI_BAR_HEIGHT)
+        bar_row = QHBoxLayout(self._mini_bar)
+        bar_row.setContentsMargins(10, 6, 8, 6)
+        bar_row.setSpacing(6)
 
         self._accent_dot = QLabel("●")
         self._accent_dot.setStyleSheet("color: #71717a; font-size: 9px;")
-        header.addWidget(self._accent_dot)
+        self._accent_dot.setFixedWidth(10)
+        bar_row.addWidget(self._accent_dot)
 
-        title = QLabel("Chessinyo")
-        title.setObjectName("titleLabel")
-        header.addWidget(title)
-        header.addStretch(1)
+        self._status_label = QLabel("")
+        self._status_label.setObjectName("statusLabel")
+        self._status_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self._status_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        bar_row.addWidget(self._status_label, stretch=1)
 
-        close_btn = QPushButton("×")
-        close_btn.setObjectName("closeBtn")
-        close_btn.setFixedSize(20, 20)
-        close_btn.setToolTip("Kapat")
-        close_btn.clicked.connect(self.close)
-        header.addWidget(close_btn)
-        layout.addLayout(header)
-
-        # Clean single-line status subtitle directly below header (never Stockfish eval!)
-        self._sub_status_label = QLabel("Tahta seçilmedi")
-        self._sub_status_label.setObjectName("subStatusLabel")
-        self._sub_status_label.setWordWrap(True)
-        self._sub_status_label.setMinimumHeight(28)
-        self._sub_status_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        self._sub_status_label.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.MinimumExpanding,
-        )
-        layout.addWidget(self._sub_status_label)
-
-        # Slim permission strip (shown ONLY if Screen Recording or Accessibility is missing)
-        self._perm_strip = QLabel("")
-        self._perm_strip.setObjectName("permStrip")
-        self._perm_strip.setWordWrap(True)
-        self._perm_strip.setVisible(False)
-        layout.addWidget(self._perm_strip)
-
-        # 2. Primary action pills side-by-side: Canlı İzleme | Oklar
-        primary_row = QHBoxLayout()
-        primary_row.setSpacing(6)
-
-        self._live_btn = QPushButton("Canlı İzleme")
+        self._live_btn = QPushButton()
         self._live_btn.setObjectName("pillOn")
-        self._live_btn.setToolTip("Canlı İzleme: Açık / Duraklat (⌘⇧P)")
+        self._live_btn.setFixedHeight(26)
         self._live_btn.clicked.connect(self._on_toggle_live_watching)
-        primary_row.addWidget(self._live_btn)
+        bar_row.addWidget(self._live_btn)
 
-        self._vis_btn = QPushButton("Oklar")
+        self._vis_btn = QPushButton()
         self._vis_btn.setObjectName("pillNeutralOn")
-        self._vis_btn.setToolTip("Okları Göster / Gizle (⌘⇧H)")
+        self._vis_btn.setFixedHeight(26)
         self._vis_btn.clicked.connect(self._on_toggle_visibility)
-        primary_row.addWidget(self._vis_btn)
-        layout.addLayout(primary_row)
+        bar_row.addWidget(self._vis_btn)
 
-        # 3. Play Style Segmented Control: Normal | Agresif
+        self._settings_btn = QPushButton("⚙")
+        self._settings_btn.setObjectName("iconBtn")
+        self._settings_btn.setFixedSize(26, 26)
+        self._settings_btn.clicked.connect(self.toggle_drawer)
+        bar_row.addWidget(self._settings_btn)
+
+        self._close_btn = QPushButton("×")
+        self._close_btn.setObjectName("closeBtn")
+        self._close_btn.setFixedSize(24, 24)
+        self._close_btn.clicked.connect(self.close)
+        bar_row.addWidget(self._close_btn)
+
+        card_layout.addWidget(self._mini_bar)
+
+        # --- Subtle divider between Mini Bar and Settings Drawer ---
+        self._divider = QFrame(self._card)
+        self._divider.setObjectName("drawerDivider")
+        self._divider.setVisible(False)
+        card_layout.addWidget(self._divider)
+
+        # --- 2. Expandable Settings Drawer (hidden by default) ---
+        self._drawer = QWidget(self._card)
+        self._drawer.setVisible(False)
+        drawer_layout = QVBoxLayout(self._drawer)
+        drawer_layout.setContentsMargins(10, 9, 10, 10)
+        drawer_layout.setSpacing(7)
+
+        # Row A: Play Style (Normal | Aggressive)
         style_track = QFrame()
         style_track.setObjectName("segmentTrack")
         style_row = QHBoxLayout(style_track)
         style_row.setContentsMargins(3, 3, 3, 3)
         style_row.setSpacing(3)
-
-        style_specs = (
-            ("normal", "Normal", "Normal Mod: En iyi 3 dengeli hamle (Matta tek mor ok)"),
-            ("aggressive", "Agresif", "Agresif / Şov Modu: Parlak feda (Turkuaz) ve Gambit (Turuncu)"),
-        )
-        for key, label_text, tip in style_specs:
-            btn = QPushButton(label_text)
+        for key in ("normal", "aggressive"):
+            btn = QPushButton()
             btn.setObjectName("segActive" if key == self._play_style else "segBtn")
-            btn.setToolTip(tip)
             btn.clicked.connect(lambda _checked=False, k=key: self._on_style_clicked(k))
             style_row.addWidget(btn)
             self._style_buttons[key] = btn
-        layout.addWidget(style_track)
+        drawer_layout.addWidget(style_track)
 
-        # 4. Analysis Speed Segmented Control: Hızlı | Dengeli | Derin
+        # Row B: Analysis Speed (Fast | Balanced | Deep)
         speed_track = QFrame()
         speed_track.setObjectName("segmentTrack")
         speed_row = QHBoxLayout(speed_track)
         speed_row.setContentsMargins(3, 3, 3, 3)
         speed_row.setSpacing(3)
-
-        speed_specs = (
-            ("fast", "Hızlı", "Hızlı (3 dk Blitz) — 0.15s"),
-            ("balanced", "Dengeli", "Dengeli (5 dk Blitz) — 0.25s"),
-            ("deep", "Derin", "Derin Analiz — 0.50s"),
-        )
-        for key, label_text, tip in speed_specs:
-            btn = QPushButton(label_text)
+        for key in ("fast", "balanced", "deep"):
+            btn = QPushButton()
             btn.setObjectName("segActive" if key == self._speed_profile else "segBtn")
-            btn.setToolTip(tip)
             btn.clicked.connect(lambda _checked=False, k=key: self._on_speed_clicked(k))
             speed_row.addWidget(btn)
             self._speed_buttons[key] = btn
-        layout.addWidget(speed_track)
+        drawer_layout.addWidget(speed_track)
 
-        # 5. Board & Game secondary actions (clean 2x2 grid; shortcuts in tooltips)
+        # Row C: Language Switcher (EN | TR)
+        lang_track = QFrame()
+        lang_track.setObjectName("segmentTrack")
+        lang_row = QHBoxLayout(lang_track)
+        lang_row.setContentsMargins(3, 3, 3, 3)
+        lang_row.setSpacing(3)
+        for code, label_text in (("en", "EN"), ("tr", "TR")):
+            btn = QPushButton(label_text)
+            btn.setObjectName("segActive" if code == self._lang else "segBtn")
+            btn.clicked.connect(lambda _checked=False, c=code: self._on_lang_clicked(c))
+            lang_row.addWidget(btn)
+            self._lang_buttons[code] = btn
+        drawer_layout.addWidget(lang_track)
+
+        # Row D: 2x2 Compact Action Buttons (Auto Detect, Manual Select, Flip Side, New Game)
         grid = QGridLayout()
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(6)
 
-        self._auto_btn = QPushButton("Otomatik Bul")
+        self._auto_btn = QPushButton()
         self._auto_btn.setObjectName("secondaryBtn")
-        self._auto_btn.setToolTip("Tahtayı Otomatik Bul (⌘⇧R)")
         self._auto_btn.clicked.connect(self.auto_detect_requested.emit)
         grid.addWidget(self._auto_btn, 0, 0)
 
-        self._manual_btn = QPushButton("Elle Seç")
+        self._manual_btn = QPushButton()
         self._manual_btn.setObjectName("secondaryBtn")
-        self._manual_btn.setToolTip("Tahtayı Sürükleyerek Seç")
         self._manual_btn.clicked.connect(self.manual_select_requested.emit)
         grid.addWidget(self._manual_btn, 0, 1)
 
-        self._side_btn = QPushButton("Taraf Değiştir")
+        self._side_btn = QPushButton()
         self._side_btn.setObjectName("secondaryBtn")
-        self._side_btn.setToolTip("Beyaz / Siyah Tahta Yönünü Çevir")
         self._side_btn.clicked.connect(self._on_toggle_perspective)
         grid.addWidget(self._side_btn, 1, 0)
 
-        self._new_btn = QPushButton("Yeni Oyun")
+        self._new_btn = QPushButton()
         self._new_btn.setObjectName("secondaryBtn")
-        self._new_btn.setToolTip("Yeni Oyun / Yeniden Senkronize Et (⌘⇧N)")
         self._new_btn.clicked.connect(self.new_game_requested.emit)
         grid.addWidget(self._new_btn, 1, 1)
 
-        layout.addLayout(grid)
-        if self._card.layout() is not None:
-            self._card.layout().activate()
-        self.adjustSize()
+        drawer_layout.addLayout(grid)
+
+        # Slim single-line muted permission info note (shown ONLY at bottom of drawer when missing)
+        self._perm_note = QLabel("")
+        self._perm_note.setObjectName("permNote")
+        self._perm_note.setWordWrap(False)
+        self._perm_note.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self._perm_note.setVisible(False)
+        drawer_layout.addWidget(self._perm_note)
+
+        card_layout.addWidget(self._drawer)
 
     def _connect_internal_signals(self) -> None:
         self._sig_board_status.connect(self._apply_board_status)
         self._sig_game_info.connect(self._apply_game_info)
+        self._sig_status_key.connect(self._apply_status_key)
         self._sig_detecting.connect(self._apply_detecting)
         self._sig_permission.connect(self._apply_permission)
         self._sig_accessibility.connect(self._apply_accessibility)
@@ -582,8 +636,9 @@ class ControlPanel(QWidget):
         self._sig_live_watching.connect(self._apply_live_watching)
         self._sig_play_style.connect(self._apply_play_style)
         self._sig_speed_profile.connect(self._apply_speed_profile)
+        self._sig_language.connect(self._apply_language)
 
-    def _dock_right_edge(self) -> None:
+    def _dock_top_right(self) -> None:
         app = QApplication.instance()
         if app is None:
             return
@@ -591,12 +646,18 @@ class ControlPanel(QWidget):
         if screen is None:
             return
         avail: QRect = screen.availableGeometry()
+        x = avail.right() - self.PANEL_WIDTH - 16
+        y = avail.top() + 16
+        self.move(x, y)
+
+    def _sync_window_size(self) -> None:
         if self._card.layout() is not None:
             self._card.layout().activate()
-        self.adjustSize()
-        x = avail.right() - self.width() - 14
-        y = avail.top() + max(36, (avail.height() - self.height()) // 4)
-        self.move(x, y)
+        if self._drawer_open:
+            target_h = self._card.sizeHint().height()
+        else:
+            target_h = self.MINI_BAR_HEIGHT
+        self.setFixedSize(self.PANEL_WIDTH, max(self.MINI_BAR_HEIGHT, target_h))
 
     @staticmethod
     def _repolish(widget: QWidget) -> None:
@@ -607,23 +668,108 @@ class ControlPanel(QWidget):
         if self._board_ready and self._live_watching:
             color = "#22c55e"  # active live green
         elif self._board_ready:
-            color = "#a1a1aa"  # board ready, watcher paused
+            color = "#a1a1aa"  # board visible, watcher paused
         else:
-            color = "#71717a"  # waiting for board
+            color = "#f59e0b"  # waiting for board
         self._accent_dot.setStyleSheet(f"color: {color}; font-size: 9px;")
 
-    def _refresh_permission_strip(self) -> None:
+    def _refresh_permission_note(self) -> None:
         if not self._screen_perm_ok:
-            self._perm_strip.setText("Ekran Kaydı izni kapalı (Sistem Ayarları › Gizlilik).")
-            self._perm_strip.setVisible(True)
+            self._perm_note.setText(tr("perm_screen_note", self._lang))
+            self._perm_note.setToolTip(tr("perm_screen_note", self._lang))
+            self._perm_note.setVisible(True)
         elif not self._ax_perm_ok:
-            self._perm_strip.setText("Global kısayollar için Erişilebilirlik izni gerekli.")
-            self._perm_strip.setVisible(True)
+            self._perm_note.setText(tr("perm_ax_note", self._lang))
+            self._perm_note.setToolTip(tr("perm_ax_note", self._lang))
+            self._perm_note.setVisible(True)
         else:
-            self._perm_strip.setVisible(False)
-        if self._card.layout() is not None:
-            self._card.layout().activate()
-        self.adjustSize()
+            self._perm_note.setVisible(False)
+        if self._drawer_open:
+            self._sync_window_size()
+
+    def _render_status_text(self) -> None:
+        if self._status_key is not None:
+            fmt_kwargs: Dict[str, object] = {}
+            for k, v in self._status_kwargs.items():
+                if k == "side_white":
+                    fmt_kwargs["side"] = tr("side_white" if v else "side_black", self._lang)
+                else:
+                    fmt_kwargs[k] = v
+            text = tr(self._status_key, self._lang, **fmt_kwargs)
+        else:
+            text = self._status_custom_msg
+
+        self._status_label.setText(text)
+        self._status_label.setToolTip(text)
+        if self._status_is_error:
+            color = "#f87171"
+        elif self._status_key in ("status_waiting_board", "status_no_board"):
+            color = "#a1a1aa"
+        else:
+            color = "#e4e4e7"
+        self._status_label.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 500;")
+
+    def _apply_translations(self) -> None:
+        mod = shortcut_prefix()
+
+        # Mini Bar buttons & tooltips
+        self._live_btn.setText(tr("live", self._lang))
+        self._live_btn.setToolTip(tr("live_tip", self._lang, mod=mod))
+
+        self._vis_btn.setText(tr("arrows", self._lang))
+        self._vis_btn.setToolTip(tr("arrows_tip", self._lang, mod=mod))
+
+        self._settings_btn.setToolTip(tr("settings_tip", self._lang))
+        self._close_btn.setToolTip(tr("close_tip", self._lang))
+
+        # Play style segments
+        self._style_buttons["normal"].setText(tr("style_normal", self._lang))
+        self._style_buttons["normal"].setToolTip(tr("style_normal_tip", self._lang))
+        self._style_buttons["aggressive"].setText(tr("style_aggressive", self._lang))
+        self._style_buttons["aggressive"].setToolTip(tr("style_aggressive_tip", self._lang))
+
+        # Speed segments
+        for key in ("fast", "balanced", "deep"):
+            self._speed_buttons[key].setText(tr(f"speed_{key}", self._lang))
+            self._speed_buttons[key].setToolTip(tr(f"speed_{key}_tip", self._lang))
+
+        # Language segments
+        self._lang_buttons["en"].setToolTip(tr("lang_en_tip", self._lang))
+        self._lang_buttons["tr"].setToolTip(tr("lang_tr_tip", self._lang))
+        for code, btn in self._lang_buttons.items():
+            btn.setObjectName("segActive" if code == self._lang else "segBtn")
+            self._repolish(btn)
+
+        # 2x2 action grid
+        self._auto_btn.setText(tr("btn_detecting" if self._detecting else "btn_auto_detect", self._lang))
+        self._auto_btn.setToolTip(tr("tip_auto_detect", self._lang, mod=mod))
+
+        self._manual_btn.setText(tr("btn_manual_select", self._lang))
+        self._manual_btn.setToolTip(tr("tip_manual_select", self._lang))
+
+        side_str = tr("side_white" if self._perspective == "w" else "side_black", self._lang)
+        self._side_btn.setText(tr("btn_flip_side", self._lang))
+        self._side_btn.setToolTip(tr("tip_flip_side", self._lang, side=side_str))
+
+        self._new_btn.setText(tr("btn_new_game", self._lang))
+        self._new_btn.setToolTip(tr("tip_new_game", self._lang, mod=mod))
+
+        self._render_status_text()
+        self._refresh_permission_note()
+
+    # --- Drawer controls ---
+
+    @pyqtSlot()
+    def toggle_drawer(self) -> None:
+        self.set_drawer_open(not self._drawer_open)
+
+    def set_drawer_open(self, open_drawer: bool) -> None:
+        self._drawer_open = bool(open_drawer)
+        self._divider.setVisible(self._drawer_open)
+        self._drawer.setVisible(self._drawer_open)
+        self._settings_btn.setObjectName("iconBtnActive" if self._drawer_open else "iconBtn")
+        self._repolish(self._settings_btn)
+        self._sync_window_size()
 
     # --- Button callbacks ---
 
@@ -650,10 +796,21 @@ class ControlPanel(QWidget):
         self.set_speed_profile(profile_key)
         self.speed_profile_changed.emit(profile_key)
 
+    def _on_lang_clicked(self, lang_code: str) -> None:
+        norm = normalize_language(lang_code)
+        if norm == self._lang:
+            return
+        self.set_language(norm)
+        self.language_changed.emit(norm)
+
     # --- Thread-safe public setters ---
 
     def set_board_status(self, ready: bool, detail: str = "") -> None:
         self._sig_board_status.emit(ready, detail)
+
+    def set_status_key(self, key: str, is_error: bool = False, **kwargs: object) -> None:
+        """Thread-safely set a localized status key that re-translates immediately on EN/TR change."""
+        self._sig_status_key.emit(key, dict(kwargs), bool(is_error))
 
     def set_game_info(self, turn_white: bool, ply: int, message: str = "", is_error: bool = False) -> None:
         self._sig_game_info.emit(turn_white, ply, message, is_error)
@@ -682,25 +839,31 @@ class ControlPanel(QWidget):
     def set_speed_profile(self, profile: str) -> None:
         self._sig_speed_profile.emit(profile)
 
+    def set_language(self, language: str) -> None:
+        self._sig_language.emit(normalize_language(language))
+
     # --- UI slots ---
+
+    @pyqtSlot(str)
+    def _apply_language(self, language: str) -> None:
+        self._lang = normalize_language(language)
+        self._apply_translations()
 
     @pyqtSlot(str)
     def _apply_perspective(self, perspective: str) -> None:
         self._perspective = "b" if perspective.lower().startswith("b") else "w"
-        side_tr = "Beyaz" if self._perspective == "w" else "Siyah"
-        self._side_btn.setToolTip(f"Taraf Değiştir (Şu an: {side_tr})")
+        side_str = tr("side_white" if self._perspective == "w" else "side_black", self._lang)
+        self._side_btn.setToolTip(tr("tip_flip_side", self._lang, side=side_str))
 
     @pyqtSlot(bool)
     def _apply_arrows_visible(self, visible: bool) -> None:
         self._arrows_visible = bool(visible)
-        self._vis_btn.setText("Oklar: Açık" if self._arrows_visible else "Oklar: Gizli")
         self._vis_btn.setObjectName("pillNeutralOn" if self._arrows_visible else "pillOff")
         self._repolish(self._vis_btn)
 
     @pyqtSlot(bool)
     def _apply_live_watching(self, active: bool) -> None:
         self._live_watching = bool(active)
-        self._live_btn.setText("Canlı: Açık" if self._live_watching else "Canlı: Duraklat")
         self._live_btn.setObjectName("pillOn" if self._live_watching else "pillOff")
         self._repolish(self._live_btn)
         self._refresh_accent_dot()
@@ -729,47 +892,57 @@ class ControlPanel(QWidget):
         self._board_ready = bool(ready)
         self._refresh_accent_dot()
         if detail:
-            self._sub_status_label.setText(detail)
-            self._sub_status_label.setStyleSheet("color: #a1a1aa; font-size: 11px;")
-            if self._card.layout() is not None:
-                self._card.layout().activate()
-            self.adjustSize()
+            self._status_key = None
+            self._status_custom_msg = detail
+            self._status_is_error = False
+            self._render_status_text()
         elif not ready:
-            self._sub_status_label.setText("Tahta seçilmedi")
-            self._sub_status_label.setStyleSheet("color: #fbbf24; font-size: 11px;")
-            if self._card.layout() is not None:
-                self._card.layout().activate()
-            self.adjustSize()
+            self._status_key = "status_waiting_board"
+            self._status_kwargs = {}
+            self._status_is_error = False
+            self._render_status_text()
+
+    @pyqtSlot(str, object, bool)
+    def _apply_status_key(self, key: str, kwargs: object, is_error: bool) -> None:
+        self._status_key = key
+        self._status_kwargs = dict(kwargs) if isinstance(kwargs, dict) else {}
+        self._status_custom_msg = ""
+        self._status_is_error = bool(is_error)
+        self._render_status_text()
 
     @pyqtSlot(bool, int, str, bool)
     def _apply_game_info(self, turn_white: bool, ply: int, message: str, is_error: bool) -> None:
         if message:
-            self._sub_status_label.setText(message)
-            color = "#f87171" if is_error else "#a1a1aa"
-            self._sub_status_label.setStyleSheet(f"color: {color}; font-size: 11px;")
+            self._status_key = None
+            self._status_custom_msg = message
+            self._status_is_error = bool(is_error)
         else:
-            turn_tr = "Beyaz" if turn_white else "Siyah"
-            self._sub_status_label.setText(f"Sıra: {turn_tr}")
-            self._sub_status_label.setStyleSheet("color: #a1a1aa; font-size: 11px;")
-        if self._card.layout() is not None:
-            self._card.layout().activate()
-        self.adjustSize()
+            self._status_key = "status_turn_only"
+            self._status_kwargs = {"side_white": turn_white}
+            self._status_is_error = False
+        self._render_status_text()
 
     @pyqtSlot(bool)
     def _apply_detecting(self, busy: bool) -> None:
-        self._auto_btn.setEnabled(not busy)
-        self._manual_btn.setEnabled(not busy)
-        self._auto_btn.setText("Aranıyor..." if busy else "Otomatik Bul")
+        self._detecting = bool(busy)
+        self._auto_btn.setEnabled(not self._detecting)
+        self._manual_btn.setEnabled(not self._detecting)
+        self._auto_btn.setText(tr("btn_detecting" if self._detecting else "btn_auto_detect", self._lang))
+        if self._detecting:
+            self._status_key = "status_detecting"
+            self._status_kwargs = {}
+            self._status_is_error = False
+            self._render_status_text()
 
     @pyqtSlot(bool)
     def _apply_permission(self, ok: bool) -> None:
         self._screen_perm_ok = bool(ok)
-        self._refresh_permission_strip()
+        self._refresh_permission_note()
 
     @pyqtSlot(bool)
     def _apply_accessibility(self, ok: bool) -> None:
         self._ax_perm_ok = bool(ok)
-        self._refresh_permission_strip()
+        self._refresh_permission_note()
 
     # --- Frameless window dragging, macOS floating level & clean close ---
 

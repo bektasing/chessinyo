@@ -102,10 +102,9 @@ class GlobalHotkeyManager(QObject):
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
-        # macOS CFRunLoop handle & tap reference for clean shutdown
         self._run_loop_ref: Optional[int] = None
         self._tap_ref: Optional[int] = None
-        self._c_callback = None  # Keep ctypes callback alive while tap runs
+        self._c_callback = None
         self._pynput_listener = None
 
     @property
@@ -169,14 +168,12 @@ class GlobalHotkeyManager(QObject):
             return True
         return False
 
-    # --- macOS native Quartz CGEventTap backend (zero PyObjC / HIToolbox main-thread crash) ---
-
     def _start_macos_quartz(self) -> bool:
         self._permission_granted = has_accessibility_permission()
         if not self._permission_granted:
             self._active = False
             print(
-                "[Hotkeys] macOS Erişilebilirlik izni yok — global kısayollar devre dışı (panel butonları aktif).",
+                "[Hotkeys] macOS Accessibility permission missing — global shortcuts disabled (panel buttons active).",
                 flush=True,
             )
             return False
@@ -191,10 +188,10 @@ class GlobalHotkeyManager(QObject):
 
                 callback_type = ctypes.CFUNCTYPE(
                     ctypes.c_void_p,
-                    ctypes.c_void_p,  # proxy
-                    ctypes.c_uint32,  # event type
-                    ctypes.c_void_p,  # CGEventRef
-                    ctypes.c_void_p,  # userInfo
+                    ctypes.c_void_p,
+                    ctypes.c_uint32,
+                    ctypes.c_void_p,
+                    ctypes.c_void_p,
                 )
 
                 cg.CGEventTapCreate.argtypes = [
@@ -312,8 +309,6 @@ class GlobalHotkeyManager(QObject):
             cf.CFRunLoopStop(run_loop)
         except Exception:
             pass
-
-    # --- Non-macOS optional pynput fallback ---
 
     def _start_pynput_fallback(self) -> bool:
         try:

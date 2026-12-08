@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,8 +13,10 @@ from typing import Dict, List, Optional, Tuple
 import chess
 import chess.engine
 
-from gambit_book import lookup_gambit
+from .gambit_book import lookup_gambit
 
+
+STOCKFISH_DOWNLOAD_URL: str = "https://stockfishchess.org/download/"
 
 DEFAULT_TIME_LIMIT: float = 0.25
 DEFAULT_MULTIPV: int = 3
@@ -21,11 +24,11 @@ AGGRESSIVE_MULTIPV: int = 5
 DEFAULT_SPEED_PROFILE: str = "balanced"
 DEFAULT_PLAY_STYLE: str = "normal"
 
-# Blitz analysis speed profiles: key -> (UI label, Stockfish time limit in seconds)
+# Blitz analysis speed profiles: key -> (default label, Stockfish time limit in seconds)
 SPEED_PROFILES: dict[str, tuple[str, float]] = {
-    "fast": ("Hızlı", 0.15),
-    "balanced": ("Dengeli", 0.25),
-    "deep": ("Derin", 0.50),
+    "fast": ("Fast", 0.15),
+    "balanced": ("Balanced", 0.25),
+    "deep": ("Deep", 0.50),
 }
 
 PLAY_STYLES: Tuple[str, ...] = ("normal", "aggressive")
@@ -39,13 +42,27 @@ PIECE_VALUES: Dict[int, int] = {
     chess.KING: 100,
 }
 
-COMMON_STOCKFISH_PATHS = (
+COMMON_STOCKFISH_PATHS: Tuple[str, ...] = (
     "/opt/homebrew/bin/stockfish",
     "/usr/local/bin/stockfish",
     str(Path.home() / ".local" / "bin" / "stockfish"),
     "/opt/local/bin/stockfish",
     "/usr/games/stockfish",
+    "/usr/bin/stockfish",
 )
+
+
+def _windows_stockfish_candidates() -> List[str]:
+    if sys.platform != "win32":
+        return []
+    candidates: List[str] = []
+    for env_key in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA", "USERPROFILE"):
+        base = os.environ.get(env_key)
+        if not base:
+            continue
+        candidates.append(str(Path(base) / "Stockfish" / "stockfish.exe"))
+        candidates.append(str(Path(base) / "stockfish" / "stockfish.exe"))
+    return candidates
 
 
 def normalize_speed_profile(profile: Optional[str]) -> str:
@@ -96,22 +113,36 @@ class MoveSuggestion:
         return "—"
 
 
-def find_stockfish_path(custom_path: Optional[str] = None) -> str:
-    """Auto-detect the local Stockfish binary path."""
+def _is_executable_file(path_str: str) -> bool:
+    if not os.path.isfile(path_str):
+        return False
+    if sys.platform == "win32":
+        return True
+    return os.access(path_str, os.X_OK)
+
+
+def try_find_stockfish_path(
+    custom_path: Optional[str] = None,
+    search_system: bool = True,
+) -> Optional[str]:
+    """Return the first executable Stockfish path found, or None if unavailable."""
     candidates: List[str] = []
 
     if custom_path:
         candidates.append(custom_path)
 
-    env_path = os.environ.get("STOCKFISH_PATH")
-    if env_path:
-        candidates.append(env_path)
+    if search_system:
+        env_path = os.environ.get("STOCKFISH_PATH")
+        if env_path:
+            candidates.append(env_path)
 
-    which_path = shutil.which("stockfish")
-    if which_path:
-        candidates.append(which_path)
+        for binary_name in ("stockfish", "stockfish.exe"):
+            which_path = shutil.which(binary_name)
+            if which_path:
+                candidates.append(which_path)
 
-    candidates.extend(COMMON_STOCKFISH_PATHS)
+        candidates.extend(COMMON_STOCKFISH_PATHS)
+        candidates.extend(_windows_stockfish_candidates())
 
     seen: set[str] = set()
     for candidate in candidates:
@@ -119,24 +150,46 @@ def find_stockfish_path(custom_path: Optional[str] = None) -> str:
         if expanded in seen:
             continue
         seen.add(expanded)
-        if os.path.isfile(expanded) and os.access(expanded, os.X_OK):
+        if _is_executable_file(expanded):
             return expanded
 
+    return None
+
+
+def find_stockfish_path(custom_path: Optional[str] = None) -> str:
+    """Auto-detect the local Stockfish binary path, raising FileNotFoundError if missing."""
+    found = try_find_stockfish_path(custom_path=custom_path, search_system=True)
+    if found is not None:
+        return found
+
     raise FileNotFoundError(
-        "Stockfish binary bulunamadı. macOS'ta 'brew install stockfish' ile kurabilir "
-        "veya STOCKFISH_PATH ortam değişkeniyle dosya yolunu belirtebilirsiniz."
+        "Stockfish binary not found. Install via 'brew install stockfish' (macOS), "
+        "download from https://stockfishchess.org/download/, or set STOCKFISH_PATH."
     )
 
 
-def evaluate_brilliant_tactic(board: chess.Board, move: chess.Move) -> int:
-    """Return a positive tactical brilliance score if `move` is a sacrifice or sharp king-ring assault, else 0.
+def validate_stockfish_binary(path: str) -> Tuple[bool, str]:
+    """Verify that `path` points to a launchable UCI chess engine binary."""
+    expanded = str(Path(path).expanduser())
+    if not _is_executable_file(expanded):
+        return (False, "File does not exist or is not executable.")
 
-    Detects:
-      - Material sacrifices: moving piece (N/B/R/Q) worth more than captured piece and recapturable
-        by opponent (either undefended, attacked by a cheaper piece, or giving check like Bxh7+/Nxf7).
-      - Direct king-ring checking assaults where an attacking piece invades within 2 squares of the
-        opponent king while under attack.
-    """
+    engine: Optional[chess.engine.SimpleEngine] = None
+    try:
+        engine = chess.engine.SimpleEngine.popen_uci(expanded)
+        return (True, expanded)
+    except Exception as exc:
+        return (False, str(exc))
+    finally:
+        if engine is not None:
+            try:
+                engine.quit()
+            except Exception:
+                pass
+
+
+def evaluate_brilliant_tactic(board: chess.Board, move: chess.Move) -> int:
+    """Return a positive tactical brilliance score if `move` is a sacrifice or sharp king-ring assault, else 0."""
     moving_piece = board.piece_at(move.from_square)
     if moving_piece is None:
         return 0
@@ -276,10 +329,7 @@ class StockfishEngine:
         multipv: Optional[int] = None,
         play_style: Optional[str] = None,
     ) -> List[MoveSuggestion]:
-        """Return ranked move suggestions with Mate, Brilliant, and Gambit prioritization.
-
-        Safe to call from a background worker thread.
-        """
+        """Return ranked move suggestions with Mate, Brilliant, and Gambit prioritization."""
         position = board.copy(stack=False)
         if position.is_game_over():
             return []
@@ -336,7 +386,6 @@ class StockfishEngine:
                             if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
                                 safe_gambit = False
                         else:
-                            # Quick safety probe so book gambit never walks into forced M2/M3
                             probe_info = self._engine.analyse(
                                 position,
                                 chess.engine.Limit(time=0.04),
@@ -429,7 +478,6 @@ class StockfishEngine:
             return None
 
         top = candidates[0]
-        # Never label a move brilliant if getting mated or already clearly lost (< -150 cp)
         if top.pov_mate is not None and top.pov_mate < 0:
             return None
         if top.pov_mate is None and (top.pov_cp is None or top.pov_cp < -150):
@@ -448,7 +496,6 @@ class StockfishEngine:
                 if cand.pov_cp is None or cand.pov_cp < -150:
                     continue
                 if top.pov_mate is not None and top.pov_mate > 0:
-                    # Top move is a winning mate (> M5), skip non-mating moves
                     continue
                 cp_gap = best_val - cand.pov_cp
 
@@ -459,7 +506,6 @@ class StockfishEngine:
             if tactic_score <= 0:
                 continue
 
-            # Prefer higher sacrifice/attack intensity while rewarding closer engine score
             rank_score = tactic_score * 10 - cp_gap
             if best_choice is None or rank_score > best_choice[0]:
                 best_choice = (rank_score, cand)

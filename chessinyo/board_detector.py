@@ -1,4 +1,4 @@
-"""Automatic 8x8 chessboard detector using mss + OpenCV with macOS HiDPI support."""
+"""Automatic 8x8 chessboard detector using mss + OpenCV with HiDPI, Lichess, and visibility validation."""
 
 from __future__ import annotations
 
@@ -13,8 +13,11 @@ import cv2
 import mss
 import numpy as np
 
+from .i18n import DEFAULT_LANGUAGE, normalize_language
+from .paths import get_config_path
 
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
+
+DEFAULT_CONFIG_PATH = get_config_path()
 
 
 def has_screen_recording_permission() -> bool:
@@ -28,7 +31,6 @@ def has_screen_recording_permission() -> bool:
         cg.CGPreflightScreenCaptureAccess.restype = ctypes.c_bool
         return bool(cg.CGPreflightScreenCaptureAccess())
     except Exception:
-        # Fail-open if CoreGraphics symbol is unavailable on a future macOS build
         return True
 
 
@@ -53,24 +55,20 @@ def _open_mss():
 class BoardRegion:
     """Detected chessboard boundaries in both logical (Qt/OS) and physical (capture) pixels."""
 
-    # Logical screen coordinates (matching PyQt6 global coordinates on macOS Retina / HiDPI)
     x: float
     y: float
     width: float
     height: float
 
-    # Monitor metadata in logical screen coordinates
     monitor_index: int
     monitor_left: int
     monitor_top: int
     monitor_width: int
     monitor_height: int
 
-    # Capture-buffer-to-logical pixel ratio (e.g. 2.0 for physical Retina buffers, 1.0 for logical buffers)
     scale_x: float
     scale_y: float
 
-    # Exact pixel coordinates within the captured monitor frame (useful for Phase 2)
     physical_x: int
     physical_y: int
     physical_width: int
@@ -129,7 +127,7 @@ class BoardRegion:
     ) -> "BoardRegion":
         """Construct a BoardRegion from manual calibration logical screen coordinates."""
         if width <= 0 or height <= 0:
-            raise ValueError("Tahta genişliği ve yüksekliği pozitif olmalıdır.")
+            raise ValueError("Board width and height must be positive.")
 
         mon_left = screen.left if screen is not None else 0
         mon_top = screen.top if screen is not None else 0
@@ -175,7 +173,6 @@ class BoardRegion:
         if width < 64.0 or height < 64.0:
             return None
 
-        # Resolve host monitor from current Qt screens when available
         matched_screen: Optional[ScreenInfo] = None
         if qt_screens:
             cx = x + width * 0.5
@@ -224,6 +221,8 @@ class AppConfig:
     perspective: str = "w"
     speed_profile: str = "balanced"
     play_style: str = "normal"
+    language: str = DEFAULT_LANGUAGE
+    stockfish_path: Optional[str] = None
 
 
 def save_app_config(
@@ -231,19 +230,33 @@ def save_app_config(
     perspective: str = "w",
     speed_profile: str = "balanced",
     play_style: str = "normal",
-    config_path: Path = DEFAULT_CONFIG_PATH,
+    config_path: Optional[Path] = None,
+    language: Optional[str] = None,
+    stockfish_path: Optional[str] = None,
+    preserve_unspecified: bool = True,
 ) -> None:
-    """Persist board coordinates, perspective, speed profile, and play style to config.json."""
+    """Persist board coordinates and user preferences to config.json in app data dir."""
+    target = Path(config_path) if config_path is not None else get_config_path()
+    existing = load_full_config(config_path=target) if preserve_unspecified else AppConfig()
+
+    eff_lang = normalize_language(language if language is not None else existing.language)
+    eff_sf = stockfish_path if stockfish_path is not None else existing.stockfish_path
+
     valid_speed = speed_profile if speed_profile in ("fast", "balanced", "deep") else "balanced"
     valid_style = play_style if play_style in ("normal", "aggressive") else "normal"
     payload: Dict[str, Any] = {
         "perspective": _normalize_perspective(perspective),
         "speed_profile": valid_speed,
         "play_style": valid_style,
+        "language": eff_lang,
     }
+    if eff_sf:
+        payload["stockfish_path"] = str(eff_sf)
     if region is not None:
         payload["board"] = region.to_dict()
-    config_path.write_text(
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
@@ -252,30 +265,37 @@ def save_app_config(
 def save_board_config(
     region: BoardRegion,
     perspective: str = "w",
-    config_path: Path = DEFAULT_CONFIG_PATH,
+    config_path: Optional[Path] = None,
     speed_profile: Optional[str] = None,
     play_style: Optional[str] = None,
+    language: Optional[str] = None,
+    stockfish_path: Optional[str] = None,
 ) -> None:
-    """Persist board coordinates and perspective to config.json (preserving existing settings if omitted)."""
-    existing = load_full_config(config_path=config_path)
+    """Persist board coordinates and perspective to config.json (preserving other settings if omitted)."""
+    target = Path(config_path) if config_path is not None else get_config_path()
+    existing = load_full_config(config_path=target)
     save_app_config(
         region=region,
         perspective=perspective,
         speed_profile=speed_profile if speed_profile is not None else existing.speed_profile,
         play_style=play_style if play_style is not None else existing.play_style,
-        config_path=config_path,
+        language=language if language is not None else existing.language,
+        stockfish_path=stockfish_path if stockfish_path is not None else existing.stockfish_path,
+        config_path=target,
+        preserve_unspecified=False,
     )
 
 
 def load_full_config(
-    config_path: Path = DEFAULT_CONFIG_PATH,
+    config_path: Optional[Path] = None,
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
 ) -> AppConfig:
-    """Load persisted AppConfig (board, perspective, speed_profile, play_style) from config.json."""
-    if not config_path.is_file():
+    """Load persisted AppConfig from config.json."""
+    target = Path(config_path) if config_path is not None else get_config_path()
+    if not target.is_file():
         return AppConfig()
     try:
-        raw = json.loads(config_path.read_text(encoding="utf-8"))
+        raw = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return AppConfig()
 
@@ -296,16 +316,22 @@ def load_full_config(
     raw_style = str(raw.get("play_style", "normal")).strip().lower()
     play_style = raw_style if raw_style in ("normal", "aggressive") else "normal"
 
+    language = normalize_language(raw.get("language", DEFAULT_LANGUAGE))
+    raw_sf = raw.get("stockfish_path")
+    stockfish_path = str(raw_sf).strip() if isinstance(raw_sf, str) and raw_sf.strip() else None
+
     return AppConfig(
         region=region,
         perspective=perspective,
         speed_profile=speed_profile,
         play_style=play_style,
+        language=language,
+        stockfish_path=stockfish_path,
     )
 
 
 def load_app_config(
-    config_path: Path = DEFAULT_CONFIG_PATH,
+    config_path: Optional[Path] = None,
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
 ) -> Tuple[Optional[BoardRegion], str, str]:
     """Load persisted (board_region, perspective, speed_profile) from config.json."""
@@ -314,7 +340,7 @@ def load_app_config(
 
 
 def load_board_config(
-    config_path: Path = DEFAULT_CONFIG_PATH,
+    config_path: Optional[Path] = None,
     qt_screens: Optional[Sequence[ScreenInfo]] = None,
 ) -> Tuple[Optional[BoardRegion], str]:
     """Load persisted board region and perspective from config.json if present and valid."""
@@ -334,19 +360,19 @@ def _normalize_perspective(perspective: PerspectiveType) -> str:
         return "w"
     if p in ("b", "black"):
         return "b"
-    raise ValueError(f"Geçersiz taraf (perspective): {perspective!r}. 'w' veya 'b' bekleniyor.")
+    raise ValueError(f"Invalid perspective: {perspective!r}. Expected 'w' or 'b'.")
 
 
 def _parse_square(square: SquareType) -> Tuple[int, int]:
     """Return (file_idx 0..7 for a..h, rank_idx 0..7 for 1..8)."""
     if isinstance(square, int):
         if not 0 <= square <= 63:
-            raise ValueError(f"Geçersiz kare indeksi: {square}")
+            raise ValueError(f"Invalid square index: {square}")
         return square % 8, square // 8
 
     sq = square.strip().lower()
     if len(sq) != 2 or sq[0] not in "abcdefgh" or sq[1] not in "12345678":
-        raise ValueError(f"Geçersiz satranç karesi: {square!r}")
+        raise ValueError(f"Invalid chess square: {square!r}")
     return ord(sq[0]) - ord("a"), int(sq[1]) - 1
 
 
@@ -355,16 +381,7 @@ def square_to_screen(
     board_region: BoardRegion,
     perspective: PerspectiveType = "w",
 ) -> Tuple[float, float]:
-    """Convert a chess square (e.g. 'e2', 'g1', or square index) to logical screen center (x, y).
-
-    Args:
-        square: Algebraic square name ('a1'..'h8') or python-chess square index (0..63).
-        board_region: Detected BoardRegion in logical screen coordinates.
-        perspective: 'w'/'white'/True when White is at the bottom; 'b'/'black'/False for Black.
-
-    Returns:
-        (center_x, center_y) in logical screen coordinates suitable for PyQt6 drawing.
-    """
+    """Convert a chess square (e.g. 'e2', 'g1', or square index) to logical screen center (x, y)."""
     file_idx, rank_idx = _parse_square(square)
     side = _normalize_perspective(perspective)
 
@@ -380,6 +397,37 @@ def square_to_screen(
     cx = board_region.x + (col + 0.5) * cell_w
     cy = board_region.y + (row + 0.5) * cell_h
     return (cx, cy)
+
+
+def is_valid_chessboard_frame(bgr: np.ndarray) -> bool:
+    """Fast (~0.6 ms) 8x8 checkerboard parity check confirming a live chessboard is visible in `bgr`.
+
+    Used on every watcher poll to immediately suppress ghost arrows when the browser is closed,
+    minimized, switched to another tab, or occluded by another window.
+    """
+    if bgr is None or bgr.size == 0 or bgr.ndim != 3:
+        return False
+    h, w = bgr.shape[:2]
+    if h < 64 or w < 64:
+        return False
+
+    # Downscale large captures to 256x256 for sub-millisecond LAB conversion & corner sampling
+    sample = bgr
+    if max(h, w) > 280:
+        sample = cv2.resize(bgr, (256, 256), interpolation=cv2.INTER_AREA)
+
+    score = BoardDetector._score_checkerboard_parity(
+        sample,
+        0.0,
+        0.0,
+        float(sample.shape[1]),
+        float(sample.shape[0]),
+        min_parity_acc=0.72,
+        min_border_acc=0.625,
+        min_separation=11.0,
+        min_adj_diag_ratio=2.2,
+    )
+    return score is not None
 
 
 class BoardDetector:
@@ -403,20 +451,14 @@ class BoardDetector:
         img_w: int,
         img_h: int,
     ) -> Tuple[int, int, int, int, float, float, float]:
-        """Reconcile mss monitor geometry, captured buffer dimensions, and Qt QScreen HiDPI info.
-
-        Returns:
-            (logical_left, logical_top, logical_w, logical_h, scale_x, scale_y, dpr)
-        """
+        """Reconcile mss monitor geometry, captured buffer dimensions, and Qt QScreen HiDPI info."""
         mon_left = int(mon["left"])
         mon_top = int(mon["top"])
         mon_w = max(1, int(mon["width"]))
         mon_h = max(1, int(mon["height"]))
 
-        # Try matching a Qt QScreen (either directly in logical coords or via devicePixelRatio)
         matched: Optional[ScreenInfo] = None
         for scr in self.qt_screens:
-            # Exact logical match (standard on macOS where mss reports logical points)
             if (
                 abs(scr.left - mon_left) <= 2
                 and abs(scr.top - mon_top) <= 2
@@ -425,7 +467,6 @@ class BoardDetector:
             ):
                 matched = scr
                 break
-            # Physical-rect match (e.g., platforms where mss reports physical pixels = logical * dpr)
             if (
                 abs(scr.width * scr.device_pixel_ratio - mon_w) <= 4
                 and abs(scr.height * scr.device_pixel_ratio - mon_h) <= 4
@@ -446,10 +487,6 @@ class BoardDetector:
             logical_h = mon_h
             dpr = float(self.device_pixel_ratio) if self.device_pixel_ratio is not None else (img_w / float(mon_w))
 
-        # Exact capture-pixel to logical-coordinate ratio:
-        # - On macOS Retina with mss 10.x returning logical buffer (1470x956): scale = 1.0
-        # - On macOS Retina returning 2x physical buffer (2940x1912): scale = 2.0
-        # - On HiDPI displays where mss reports physical monitor rect: scale = dpr
         scale_x = img_w / float(logical_w)
         scale_y = img_h / float(logical_h)
         return (logical_left, logical_top, logical_w, logical_h, scale_x, scale_y, dpr)
@@ -532,7 +569,6 @@ class BoardDetector:
         mon_w = monitor_width if monitor_width is not None else int(round(full_w / max(scale_x, 1e-6)))
         mon_h = monitor_height if monitor_height is not None else int(round(full_h / max(scale_y, 1e-6)))
 
-        # Downscale for fast candidate discovery; final refinement uses full-res pixels.
         max_dim = max(full_w, full_h)
         ds = min(1.0, self.work_max_dim / float(max_dim))
         if ds < 0.99:
@@ -553,7 +589,6 @@ class BoardDetector:
         if not deduped:
             return None
 
-        # Verify & refine candidates in full resolution.
         best_result: Optional[Tuple[float, float, float, float, float]] = None
         for cx, cy, cw, ch in deduped:
             px = cx / ds
@@ -636,7 +671,6 @@ class BoardDetector:
 
                 h_boxes = self._progression_to_extents(hy0, hstep, h_count, limit=h)
                 for bx, bw in v_boxes:
-                    # Ensure horizontal line spans actually overlap the board X-interval
                     overlap_x = min(bx + bw, h_span_max) - max(bx, h_span_min)
                     if overlap_x < bw * 0.35:
                         continue
@@ -655,8 +689,9 @@ class BoardDetector:
         min_board_px: int,
     ) -> Tuple[np.ndarray, np.ndarray]:
         """Highlight straight vertical and horizontal edges while suppressing curved piece edges."""
-        vx_thr = max(24.0, float(np.percentile(gx, 92)))
-        hy_thr = max(24.0, float(np.percentile(gy, 92)))
+        # Cap threshold so bright UI / high-contrast pieces on dark Lichess backgrounds never hide grid lines
+        vx_thr = min(max(22.0, float(np.percentile(gx, 92))), 75.0)
+        hy_thr = min(max(22.0, float(np.percentile(gy, 92))), 75.0)
 
         v_bin = (gx >= vx_thr).astype(np.uint8) * 255
         h_bin = (gy >= hy_thr).astype(np.uint8) * 255
@@ -724,7 +759,6 @@ class BoardDetector:
             smax = max(item[2] for item in cl)
             merged.append((avg_coord, smin, smax, total_w))
 
-        # Keep strongest lines if screen is noisy
         if len(merged) > 80:
             merged.sort(key=lambda item: item[3], reverse=True)
             merged = sorted(merged[:80], key=lambda item: item[0])
@@ -737,10 +771,7 @@ class BoardDetector:
         min_step: float,
         max_step: float,
     ) -> List[Tuple[float, float, float, float, int]]:
-        """Find arithmetic progressions of 7..9 equally spaced lines with overlapping spans.
-
-        Returns list of (start_coord, step, span_min, span_max, count).
-        """
+        """Find arithmetic progressions of 7..9 equally spaced lines with overlapping spans."""
         n = len(lines)
         coords = np.array([ln[0] for ln in lines], dtype=np.float64)
         results: List[Tuple[float, float, float, float, int]] = []
@@ -754,7 +785,6 @@ class BoardDetector:
                 if diff > max_step * 2.1:
                     break
 
-                # Consider direct step (d=1) and skipped-line step (d=2)
                 for div in (1, 2):
                     step = diff / div
                     if not (min_step <= step <= max_step):
@@ -783,7 +813,6 @@ class BoardDetector:
                     if count < 7:
                         continue
 
-                    # Refine step & origin via linear regression over matched lines
                     ks = np.arange(count, dtype=np.float64)
                     xs = coords[matched_indices]
                     fit_step, fit_origin = np.polyfit(ks, xs, 1)
@@ -791,7 +820,6 @@ class BoardDetector:
                     if float(np.max(residuals)) > max(3.0, fit_step * 0.06):
                         continue
 
-                    # Verify that the lines share a common perpendicular span
                     span_mins = [lines[idx][1] for idx in matched_indices]
                     span_maxs = [lines[idx][2] for idx in matched_indices]
                     span_min = float(np.median(span_mins))
@@ -819,10 +847,8 @@ class BoardDetector:
         if count >= 9:
             starts = [origin]
         elif count == 8:
-            # Either outer-left + 7 internals, OR 7 internals + outer-right
             starts = [origin, origin - step]
         else:
-            # 7 internal lines -> outer edges are 1 step outside both ends
             starts = [origin - step]
 
         for s in starts:
@@ -857,8 +883,6 @@ class BoardDetector:
             if 0.85 <= ratio <= 1.18:
                 candidates.append((float(x), float(y), float(bw), float(bh)))
 
-            # If an attached eval bar or sidebar widened/heightened the component,
-            # also check square sub-crops snapped to the dominant side.
             if 1.03 < ratio <= 1.65 and bh >= min_board_px:
                 candidates.append((float(x), float(y), float(bh), float(bh)))
                 candidates.append((float(x + bw - bh), float(y), float(bh), float(bh)))
@@ -866,7 +890,6 @@ class BoardDetector:
                 candidates.append((float(x), float(y), float(bw), float(bw)))
                 candidates.append((float(x), float(y + bh - bw), float(bw), float(bw)))
 
-        # Clamp within image
         clamped: List[Tuple[float, float, float, float]] = []
         for cx, cy, cw, ch in candidates:
             x0 = max(0.0, cx)
@@ -952,7 +975,6 @@ class BoardDetector:
         roi = bgr[ry0:ry1, rx0:rx1]
         gx, gy = self._channel_max_gradients(roi)
 
-        # Restrict projections to the candidate's interior vertical/horizontal span
         ix0 = max(0, int(round(px - rx0)))
         iy0 = max(0, int(round(py - ry0)))
         ix1 = min(roi.shape[1], int(round(px + pw - rx0)))
@@ -960,21 +982,33 @@ class BoardDetector:
         if (ix1 - ix0) < 64 or (iy1 - iy0) < 64:
             return None
 
-        # Trim 2% margin so outer border artifacts don't dominate internal line projections
         my = max(2, int((iy1 - iy0) * 0.02))
         mx = max(2, int((ix1 - ix0) * 0.02))
-        prof_x = np.mean(gx[iy0 + my : iy1 - my, :], axis=0)
-        prof_y = np.mean(gy[:, ix0 + mx : ix1 - mx], axis=1)
+
+        # Capped gradient projection prevents high-contrast Lichess cburnett piece bases
+        # (gradient ~600-1000) from overpowering continuous full-width square boundary lines!
+        gx_capped = np.minimum(gx[iy0 + my : iy1 - my, :], 120.0)
+        gy_capped = np.minimum(gy[:, ix0 + mx : ix1 - mx], 120.0)
+        prof_x = np.mean(gx_capped, axis=0)
+        prof_y = np.mean(gy_capped, axis=1)
 
         fit_x = self._fit_internal_7_lines(prof_x, px - rx0, pw / 8.0)
         fit_y = self._fit_internal_7_lines(prof_y, py - ry0, ph / 8.0)
+
+        # Fallback to raw unclipped projection for ultra-low-contrast boards if capped missed
+        if fit_x is None:
+            prof_x_raw = np.mean(gx[iy0 + my : iy1 - my, :], axis=0)
+            fit_x = self._fit_internal_7_lines(prof_x_raw, px - rx0, pw / 8.0)
+        if fit_y is None:
+            prof_y_raw = np.mean(gy[:, ix0 + mx : ix1 - mx], axis=1)
+            fit_y = self._fit_internal_7_lines(prof_y_raw, py - ry0, ph / 8.0)
+
         if fit_x is None or fit_y is None:
             return None
 
         x0_local, cell_w, grid_score_x = fit_x
         y0_local, cell_h, grid_score_y = fit_y
 
-        # True chess squares must be square
         aspect = cell_w / max(cell_h, 1e-6)
         if not (0.96 <= aspect <= 1.04):
             return None
@@ -984,7 +1018,6 @@ class BoardDetector:
         board_w = 8.0 * cell_w
         board_h = 8.0 * cell_h
 
-        # Must lie cleanly inside the image
         if board_x < -2.0 or board_y < -2.0 or (board_x + board_w) > full_w + 2.0 or (board_y + board_h) > full_h + 2.0:
             return None
         board_x = max(0.0, board_x)
@@ -992,13 +1025,11 @@ class BoardDetector:
         board_w = min(board_w, full_w - board_x)
         board_h = min(board_h, full_h - board_y)
 
-        # Verify 8x8 checkerboard color alternation using square corner patches (robust to pieces!)
         checker_score = self._score_checkerboard_parity(bgr, board_x, board_y, board_w, board_h)
         if checker_score is None:
             return None
 
         grid_score = min(grid_score_x, grid_score_y)
-        # Prefer verified high-consistency boards; slight bonus for cleaner resolution
         confidence = checker_score * 0.65 + min(grid_score / 6.0, 1.0) * 0.35
         return (board_x, board_y, board_w, board_h, confidence)
 
@@ -1030,7 +1061,6 @@ class BoardDetector:
             peak_idx = lo + rel_idx
             peak_val = float(window[rel_idx])
 
-            # Sub-pixel parabolic refinement around peak_idx
             sub_pos = float(peak_idx)
             if 0 < peak_idx < n - 1:
                 y_l = float(profile[peak_idx - 1])
@@ -1046,17 +1076,14 @@ class BoardDetector:
             peaks_pos.append(sub_pos)
             ratios.append(peak_val / baseline)
 
-            # Sample mid-cell gradient energy to guard against 16x16 sub-grids
             mid_pos = int(round(expected - 0.5 * est_step))
             if 1 <= mid_pos < n - 1:
                 mid_energies.append(float(np.mean(profile[mid_pos - 1 : mid_pos + 2])))
 
-        # Require at least 6 of 7 internal lines to be significantly stronger than baseline
         strong_count = sum(1 for r in ratios if r >= 1.75)
         if strong_count < 6:
             return None
 
-        # Fit linear spacing; if 1 peak is an outlier, refit on the best 6 inliers
         ks = np.array(peaks_k, dtype=np.float64)
         ps = np.array(peaks_pos, dtype=np.float64)
         step, origin = np.polyfit(ks, ps, 1)
@@ -1072,7 +1099,6 @@ class BoardDetector:
             if float(np.max(residuals)) > max_allowed:
                 return None
 
-        # Check that internal lines clearly beat mid-cell energy
         if mid_energies:
             mean_peak = float(np.median([profile[int(round(p))] for p in ps if 0 <= int(round(p)) < n]))
             mean_mid = float(np.median(mid_energies)) + 1e-3
@@ -1089,6 +1115,10 @@ class BoardDetector:
         board_y: float,
         board_w: float,
         board_h: float,
+        min_parity_acc: float = 0.78,
+        min_border_acc: float = 0.75,
+        min_separation: float = 12.0,
+        min_adj_diag_ratio: float = 2.5,
     ) -> Optional[float]:
         """Verify 8x8 alternating light/dark square colors using piece-avoiding corner patches."""
         x0 = int(round(board_x))
@@ -1106,9 +1136,6 @@ class BoardDetector:
 
         colors = np.zeros((8, 8, 3), dtype=np.float32)
 
-        # Sample 4 corner patches per cell (inset 8%..22% from square edges) to avoid both
-        # center pieces and edge antialiasing. Choosing the 2 closest corner patches also
-        # ignores coordinate labels ('a'-'h', '1'-'8') drawn in a single corner.
         for r in range(8):
             cy0 = r * cell_h
             py_a0 = int(round(cy0 + 0.08 * cell_h))
@@ -1133,7 +1160,6 @@ class BoardDetector:
                 if len(meds) < 2:
                     return None
 
-                # Average the pair of corner patches with smallest LAB distance
                 best_pair = (meds[0], meds[1])
                 best_dist = float("inf")
                 for idx_a in range(len(meds)):
@@ -1151,10 +1177,9 @@ class BoardDetector:
         med_even = np.median(even_colors, axis=0)
         med_odd = np.median(odd_colors, axis=0)
         separation = float(np.linalg.norm(med_even - med_odd))
-        if separation < 12.0:
+        if separation < min_separation:
             return None
 
-        # Classify every cell against med_even vs med_odd
         d_to_even = np.linalg.norm(colors - med_even, axis=2)
         d_to_odd = np.linalg.norm(colors - med_odd, axis=2)
 
@@ -1165,25 +1190,22 @@ class BoardDetector:
 
         even_acc = float(np.mean(cell_ok[even_mask]))
         odd_acc = float(np.mean(cell_ok[~even_mask]))
-        if even_acc < 0.78 or odd_acc < 0.78:
+        if even_acc < min_parity_acc or odd_acc < min_parity_acc:
             return None
 
-        # Crucial anti-shift check: all 4 outer borders must independently match parity
-        # (prevents off-by-one square shifts that include an eval bar or browser margin).
         border_accs = (
             float(np.mean(cell_ok[0, :])),
             float(np.mean(cell_ok[7, :])),
             float(np.mean(cell_ok[:, 0])),
             float(np.mean(cell_ok[:, 7])),
         )
-        if min(border_accs) < 0.75:
+        if min(border_accs) < min_border_acc:
             return None
 
-        # Check adjacent contrast vs diagonal similarity
         horiz_diff = float(np.median(np.linalg.norm(colors[:, :-1] - colors[:, 1:], axis=2)))
         vert_diff = float(np.median(np.linalg.norm(colors[:-1, :] - colors[1:, :], axis=2)))
         diag_diff = float(np.median(np.linalg.norm(colors[:-1, :-1] - colors[1:, 1:], axis=2)))
-        if min(horiz_diff, vert_diff) < max(10.0, diag_diff * 2.5):
+        if min(horiz_diff, vert_diff) < max(9.0, diag_diff * min_adj_diag_ratio):
             return None
 
         overall_acc = float(np.mean(cell_ok))

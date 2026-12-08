@@ -1,0 +1,1034 @@
+"""Main Chessinyo GUI application controller, Stockfish setup protection, and entrypoint."""
+
+from __future__ import annotations
+
+import signal
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Callable, List, Optional, Sequence
+
+import chess
+from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtSignal, pyqtSlot
+from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
+
+from .board_detector import (
+    BoardDetector,
+    BoardRegion,
+    ScreenInfo,
+    has_screen_recording_permission,
+    is_valid_chessboard_frame,
+    load_full_config,
+    save_app_config,
+)
+from .control_panel import BoardCalibrationOverlay, ControlPanel
+from .engine import (
+    DEFAULT_MULTIPV,
+    DEFAULT_PLAY_STYLE,
+    DEFAULT_SPEED_PROFILE,
+    DEFAULT_TIME_LIMIT,
+    STOCKFISH_DOWNLOAD_URL,
+    MoveSuggestion,
+    StockfishEngine,
+    normalize_play_style,
+    normalize_speed_profile,
+    try_find_stockfish_path,
+    validate_stockfish_binary,
+)
+from .hotkeys import GlobalHotkeyManager, has_accessibility_permission
+from .i18n import DEFAULT_LANGUAGE, normalize_language, tr
+from .move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher, WatcherEvent
+from .overlay import ArrowOverlay, suggestions_to_arrows
+from .paths import get_config_path, get_templates_path
+from .piece_recognizer import PieceRecognizer
+
+
+SETUP_DIALOG_STYLE = """
+QDialog {
+    background-color: #121316;
+    color: #f4f4f5;
+}
+QLabel#sfHeading {
+    color: #f4f4f5;
+    font-size: 15px;
+    font-weight: 600;
+}
+QLabel#sfBody {
+    color: #a1a1aa;
+    font-size: 12px;
+}
+QLabel#sfError {
+    color: #f87171;
+    font-size: 11px;
+    padding: 4px 0px;
+}
+QPushButton#primaryBtn {
+    background-color: rgba(34, 197, 94, 34);
+    border: 1px solid rgba(34, 197, 94, 110);
+    color: #86efac;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+QPushButton#primaryBtn:hover {
+    background-color: rgba(34, 197, 94, 52);
+}
+QPushButton#secondaryBtn {
+    background-color: #1b1e24;
+    border: 1px solid rgba(255, 255, 255, 20);
+    color: #e4e4e7;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+QPushButton#secondaryBtn:hover {
+    background-color: #252932;
+}
+"""
+
+
+class StockfishSetupDialog(QDialog):
+    """Graceful setup dialog shown when Stockfish cannot be auto-detected on startup."""
+
+    def __init__(self, language: str = DEFAULT_LANGUAGE, parent=None) -> None:
+        super().__init__(parent)
+        self._lang: str = normalize_language(language)
+        self.selected_path: Optional[str] = None
+        self._build_ui()
+
+    def _build_ui(self) -> None:
+        self.setWindowTitle(tr("sf_title", self._lang))
+        self.setStyleSheet(SETUP_DIALOG_STYLE)
+        self.setMinimumWidth(440)
+        self.setModal(True)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(12)
+
+        heading = QLabel(tr("sf_heading", self._lang))
+        heading.setObjectName("sfHeading")
+        layout.addWidget(heading)
+
+        body_key = "sf_body_macos" if sys.platform == "darwin" else "sf_body_other"
+        body = QLabel(tr(body_key, self._lang))
+        body.setObjectName("sfBody")
+        body.setWordWrap(True)
+        layout.addWidget(body)
+
+        self._error_label = QLabel("")
+        self._error_label.setObjectName("sfError")
+        self._error_label.setWordWrap(True)
+        self._error_label.setVisible(False)
+        layout.addWidget(self._error_label)
+
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(8)
+
+        self._browse_btn = QPushButton(tr("sf_btn_browse", self._lang))
+        self._browse_btn.setObjectName("primaryBtn")
+        self._browse_btn.clicked.connect(self._on_browse)
+        btn_row.addWidget(self._browse_btn)
+
+        self._download_btn = QPushButton(tr("sf_btn_download", self._lang))
+        self._download_btn.setObjectName("secondaryBtn")
+        self._download_btn.clicked.connect(self._on_download)
+        btn_row.addWidget(self._download_btn)
+
+        self._retry_btn = QPushButton(tr("sf_btn_retry", self._lang))
+        self._retry_btn.setObjectName("secondaryBtn")
+        self._retry_btn.clicked.connect(self._on_retry)
+        btn_row.addWidget(self._retry_btn)
+
+        btn_row.addStretch(1)
+
+        self._quit_btn = QPushButton(tr("sf_btn_quit", self._lang))
+        self._quit_btn.setObjectName("secondaryBtn")
+        self._quit_btn.clicked.connect(self.reject)
+        btn_row.addWidget(self._quit_btn)
+
+        layout.addLayout(btn_row)
+
+    def try_select_binary(self, candidate_path: str) -> bool:
+        """Validate a user-chosen Stockfish binary path and accept the dialog if valid."""
+        ok, detail = validate_stockfish_binary(candidate_path)
+        if ok:
+            self.selected_path = detail
+            self._error_label.setVisible(False)
+            self.accept()
+            return True
+        self._error_label.setText(tr("sf_invalid_binary", self._lang, error=detail))
+        self._error_label.setVisible(True)
+        self.adjustSize()
+        return False
+
+    def _on_browse(self) -> None:
+        file_filter = "Executables (*.exe);;All Files (*)" if sys.platform == "win32" else "All Files (*)"
+        chosen, _ = QFileDialog.getOpenFileName(
+            self,
+            tr("sf_browse_title", self._lang),
+            str(Path.home()),
+            file_filter,
+        )
+        if chosen:
+            self.try_select_binary(chosen)
+
+    @staticmethod
+    def _on_download() -> None:
+        QDesktopServices.openUrl(QUrl(STOCKFISH_DOWNLOAD_URL))
+
+    def _on_retry(self) -> None:
+        found = try_find_stockfish_path(search_system=True)
+        if found is not None:
+            if self.try_select_binary(found):
+                return
+        self._error_label.setText(tr("sf_not_found_retry", self._lang))
+        self._error_label.setVisible(True)
+        self.adjustSize()
+
+
+def resolve_stockfish_engine(
+    config_path: Optional[Path] = None,
+    prompt_if_missing: bool = True,
+    search_system: bool = True,
+    dialog_factory: Optional[Callable[[str], StockfishSetupDialog]] = None,
+) -> Optional[StockfishEngine]:
+    """Find and start Stockfish safely; if missing, prompt with StockfishSetupDialog and persist chosen path."""
+    cfg_path = Path(config_path) if config_path is not None else get_config_path()
+    cfg = load_full_config(config_path=cfg_path)
+
+    candidate = try_find_stockfish_path(custom_path=cfg.stockfish_path, search_system=search_system)
+    if candidate is not None:
+        try:
+            engine = StockfishEngine(
+                stockfish_path=candidate,
+                time_limit=DEFAULT_TIME_LIMIT,
+                multipv=DEFAULT_MULTIPV,
+            )
+            engine.start()
+            return engine
+        except Exception:
+            pass
+
+    if not prompt_if_missing:
+        return None
+
+    dlg = dialog_factory(cfg.language) if dialog_factory is not None else StockfishSetupDialog(language=cfg.language)
+    if dlg.exec() != int(QDialog.DialogCode.Accepted) or not dlg.selected_path:
+        return None
+
+    chosen_path = dlg.selected_path
+    try:
+        engine = StockfishEngine(
+            stockfish_path=chosen_path,
+            time_limit=DEFAULT_TIME_LIMIT,
+            multipv=DEFAULT_MULTIPV,
+        )
+        engine.start()
+    except Exception:
+        return None
+
+    try:
+        save_app_config(
+            region=cfg.region,
+            perspective=cfg.perspective,
+            speed_profile=cfg.speed_profile,
+            play_style=cfg.play_style,
+            language=cfg.language,
+            stockfish_path=chosen_path,
+            config_path=cfg_path,
+            preserve_unspecified=False,
+        )
+    except OSError:
+        pass
+
+    return engine
+
+
+def parse_user_move(board: chess.Board, raw_text: str) -> chess.Move:
+    """Parse either SAN (e.g. 'e4', 'Nf3', 'O-O') or UCI (e.g. 'e2e4', 'g1f3') move."""
+    text = raw_text.strip()
+    if not text:
+        raise ValueError("Empty move input.")
+
+    san_candidate = text.replace("0-0-0", "O-O-O").replace("0-0", "O-O")
+    try:
+        return board.parse_san(san_candidate)
+    except ValueError:
+        pass
+
+    try:
+        uci_move = chess.Move.from_uci(text.lower())
+    except ValueError as exc:
+        raise ValueError(f"Invalid move: '{text}'") from exc
+
+    if uci_move not in board.legal_moves:
+        raise ValueError(f"Illegal move: '{text}'")
+    return uci_move
+
+
+def _match_screen(x: float, y: float, width: float, height: float, screens: Sequence[ScreenInfo]) -> Optional[ScreenInfo]:
+    """Find the Qt screen containing the center of the selected logical rectangle."""
+    if not screens:
+        return None
+    cx = x + width * 0.5
+    cy = y + height * 0.5
+    for scr in screens:
+        if scr.left <= cx <= scr.left + scr.width and scr.top <= cy <= scr.top + scr.height:
+            return scr
+    return screens[0]
+
+
+class AppController(QObject):
+    """Coordinates live move watching, smart board visibility, Stockfish analysis, config, overlay, and Mini Bar."""
+
+    _auto_detect_finished = pyqtSignal(object, bool)  # Optional[BoardRegion], user_triggered
+    _watcher_event_received = pyqtSignal(object)      # WatcherEvent
+
+    def __init__(
+        self,
+        overlay: ArrowOverlay,
+        panel: ControlPanel,
+        calibration: BoardCalibrationOverlay,
+        detector: BoardDetector,
+        engine: StockfishEngine,
+        qt_screens: Sequence[ScreenInfo],
+        config_path: Optional[Path] = None,
+        templates_path: Optional[Path] = None,
+        start_watcher: bool = True,
+        start_hotkeys: bool = True,
+        verify_region_on_start: bool = True,
+    ) -> None:
+        super().__init__()
+        self.overlay = overlay
+        self.panel = panel
+        self.calibration = calibration
+        self.detector = detector
+        self.engine = engine
+        self.qt_screens: List[ScreenInfo] = list(qt_screens)
+        self.config_path: Path = Path(config_path) if config_path is not None else get_config_path()
+        self.templates_path: Path = Path(templates_path) if templates_path is not None else get_templates_path()
+        self._auto_start_watcher = start_watcher
+        self._auto_start_hotkeys = start_hotkeys
+        self._verify_region_on_start = verify_region_on_start
+
+        self.board = chess.Board()
+        self.perspective: str = "w"
+        self.speed_profile: str = DEFAULT_SPEED_PROFILE
+        self.play_style: str = DEFAULT_PLAY_STYLE
+        self.language: str = DEFAULT_LANGUAGE
+        self.stockfish_path: Optional[str] = getattr(engine, "path", None)
+        self.arrows_visible: bool = True
+        self.live_watching: bool = True
+        self.region: Optional[BoardRegion] = None
+        self.board_visible: bool = False
+        self.last_suggestions: List[MoveSuggestion] = []
+        self._last_suggestions_fen: Optional[str] = None
+
+        self._state_lock = threading.Lock()
+        self._analysis_seq: int = 0
+        self._detecting: bool = False
+        self._shutting_down: bool = False
+        self._stop_event = threading.Event()
+
+        self._analysis_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="stockfish-worker")
+        self._detect_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="board-detect")
+
+        self.recognizer = PieceRecognizer(templates_path=self.templates_path)
+        self.watcher = MoveWatcher(
+            detector=self.detector,
+            on_event=self._emit_watcher_event,
+            recognizer=self.recognizer,
+            poll_interval=DEFAULT_POLL_INTERVAL,
+            get_fallback_arrows=self._get_fallback_arrows,
+        )
+        self.hotkeys = GlobalHotkeyManager()
+
+        self._connect_signals()
+
+    def _get_fallback_arrows(self):
+        """Return visible arrows ONLY when OS capture exclusion is inactive."""
+        if self.overlay.is_excluded_from_capture:
+            return []
+        return self.overlay.get_visible_arrows()
+
+    def _emit_watcher_event(self, event: WatcherEvent) -> None:
+        if not self._stop_event.is_set():
+            self._watcher_event_received.emit(event)
+
+    def _emit_watcher_moves(self, moves: Sequence[chess.Move]) -> None:
+        """Convenience helper for tests and direct move injection."""
+        if not self._stop_event.is_set() and moves:
+            self._watcher_event_received.emit(WatcherEvent(kind="moves", moves=tuple(moves)))
+
+    @staticmethod
+    def _color_for_perspective(perspective: str) -> chess.Color:
+        return chess.WHITE if perspective == "w" else chess.BLACK
+
+    def _connect_signals(self) -> None:
+        self.panel.auto_detect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
+        self.panel.manual_select_requested.connect(self.start_manual_calibration)
+        self.panel.perspective_changed.connect(self.on_perspective_changed)
+        self.panel.arrows_visibility_toggled.connect(self.on_visibility_toggled)
+        self.panel.live_watching_toggled.connect(self.on_live_watching_toggled)
+        self.panel.play_style_changed.connect(self.on_play_style_changed)
+        self.panel.speed_profile_changed.connect(self.on_speed_profile_changed)
+        self.panel.language_changed.connect(self.on_language_changed)
+        self.panel.new_game_requested.connect(self.on_new_game)
+        self.panel.panel_closed.connect(self.shutdown)
+
+        self.calibration.region_selected.connect(self.on_calibration_selected)
+        self.calibration.cancelled.connect(self.on_calibration_cancelled)
+
+        self.hotkeys.toggle_arrows_requested.connect(self._on_hotkey_toggle_arrows)
+        self.hotkeys.redetect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
+        self.hotkeys.new_game_requested.connect(self.on_new_game)
+        self.hotkeys.toggle_live_requested.connect(self._on_hotkey_toggle_live)
+
+        self._auto_detect_finished.connect(self._on_auto_detect_finished)
+        self._watcher_event_received.connect(self._on_watcher_event)
+
+    def _persist_config(self) -> None:
+        with self._state_lock:
+            region = self.region
+            perspective = self.perspective
+            speed_profile = self.speed_profile
+            play_style = self.play_style
+            language = self.language
+            sf_path = self.stockfish_path
+        try:
+            save_app_config(
+                region=region,
+                perspective=perspective,
+                speed_profile=speed_profile,
+                play_style=play_style,
+                language=language,
+                stockfish_path=sf_path,
+                config_path=self.config_path,
+                preserve_unspecified=False,
+            )
+        except OSError:
+            pass
+
+    def _check_region_currently_visible(self, region: BoardRegion) -> bool:
+        """Capture `region` once and verify an actual 8x8 chessboard is on screen."""
+        try:
+            frame = self.detector.capture_board(region)
+            return is_valid_chessboard_frame(frame)
+        except Exception:
+            return False
+
+    def start(self) -> None:
+        """Initialize permissions, load config.json, verify board visibility, and start watcher."""
+        perm_ok = has_screen_recording_permission()
+        self.panel.set_screen_permission_ok(perm_ok)
+
+        if self._auto_start_hotkeys:
+            hotkeys_ok = self.hotkeys.start()
+            self.panel.set_accessibility_permission_ok(hotkeys_ok or has_accessibility_permission())
+        else:
+            self.panel.set_accessibility_permission_ok(has_accessibility_permission())
+
+        cfg = load_full_config(
+            config_path=self.config_path,
+            qt_screens=self.qt_screens,
+        )
+        saved_region = cfg.region
+        saved_perspective = cfg.perspective
+        saved_speed = normalize_speed_profile(cfg.speed_profile)
+        saved_style = normalize_play_style(cfg.play_style)
+        saved_lang = normalize_language(cfg.language)
+        saved_sf = cfg.stockfish_path or self.stockfish_path
+
+        self.engine.set_speed_profile(saved_speed)
+        self.engine.set_play_style(saved_style)
+
+        with self._state_lock:
+            self.perspective = saved_perspective
+            self.speed_profile = saved_speed
+            self.play_style = saved_style
+            self.language = saved_lang
+            self.stockfish_path = saved_sf
+            self.region = saved_region
+            self.board_visible = False
+
+        self.panel.set_language(saved_lang)
+        self.calibration.set_language(saved_lang)
+        self.panel.set_perspective(saved_perspective)
+        self.panel.set_play_style(saved_style)
+        self.panel.set_speed_profile(saved_speed)
+        self.panel.set_arrows_visible(self.arrows_visible)
+        self.panel.set_live_watching(self.live_watching)
+        self.overlay.set_arrows_visible(self.arrows_visible)
+        self.overlay.clear_arrows()
+
+        self.watcher.set_perspective(saved_perspective, reset_reference=True)
+        self.watcher.sync_board(self.board, reset_reference=True)
+        self.watcher.set_paused(not self.live_watching)
+
+        if saved_region is not None:
+            self.overlay.cover_board_monitor(saved_region)
+
+            # Smart visibility guard at startup: NEVER draw ghost arrows if no board is currently on screen!
+            visible_now = False
+            if self._verify_region_on_start:
+                if perm_ok:
+                    visible_now = self._check_region_currently_visible(saved_region)
+            else:
+                visible_now = True
+
+            with self._state_lock:
+                self.board_visible = visible_now
+
+            self.watcher.set_region(saved_region, reset_reference=True, initially_visible=visible_now)
+            if self._auto_start_watcher:
+                self.watcher.start()
+
+            if visible_now:
+                self.panel.set_board_status(True)
+                self._update_game_info()
+                self.schedule_analysis()
+            else:
+                self.overlay.clear_arrows()
+                self.panel.set_board_status(False)
+                self._update_game_info()
+        else:
+            self.panel.set_board_status(False)
+            if self._auto_start_watcher:
+                self.watcher.start()
+            self._update_game_info()
+            if perm_ok:
+                self.trigger_auto_detect(user_triggered=False)
+
+    # --- Live watcher event callback ---
+
+    @pyqtSlot(object)
+    def _on_watcher_event(self, event: WatcherEvent) -> None:
+        if self._shutting_down or event is None:
+            return
+
+        if event.kind == "board_lost":
+            with self._state_lock:
+                self.board_visible = False
+                self._analysis_seq += 1
+            self.overlay.clear_arrows()
+            self.panel.set_board_status(False)
+            self._update_game_info()
+            return
+
+        if event.kind == "board_found":
+            with self._state_lock:
+                self.board_visible = True
+                board_snap = self.board.copy(stack=False)
+                same_pos_cached = (
+                    bool(self.last_suggestions)
+                    and self._last_suggestions_fen == board_snap.board_fen()
+                )
+                users_turn = board_snap.turn == self._color_for_perspective(self.perspective)
+            self.panel.set_board_status(True)
+            self._update_game_info()
+            if not users_turn:
+                self.overlay.clear_arrows()
+            elif same_pos_cached:
+                self._refresh_overlay_from_cache()
+            else:
+                self.schedule_analysis()
+            return
+
+        if event.kind == "moves":
+            if not event.moves:
+                return
+            applied = 0
+            with self._state_lock:
+                self.board_visible = True
+                for move in event.moves:
+                    if move not in self.board.legal_moves:
+                        break
+                    self.board.push(move)
+                    applied += 1
+                if applied == 0:
+                    return
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+            self.panel.set_board_status(True)
+            self._update_game_info()
+            self.schedule_analysis()
+            return
+
+        if event.kind == "new_game":
+            new_persp = event.perspective if event.perspective in ("w", "b") else self.perspective
+            with self._state_lock:
+                was_hidden = not self.board_visible
+                self.board_visible = True
+                if not was_hidden and self.board.ply() == 0 and self.perspective == new_persp:
+                    return
+                self.board = chess.Board()
+                self.perspective = new_persp
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+                region = self.region
+
+            self.panel.set_board_status(True)
+            self.panel.set_perspective(new_persp)
+            if region is not None:
+                self._persist_config()
+            self._update_game_info()
+            self.schedule_analysis()
+            return
+
+        if event.kind == "resync_fen" and event.board is not None:
+            with self._state_lock:
+                was_hidden = not self.board_visible
+                self.board_visible = True
+                if (
+                    not was_hidden
+                    and event.board.board_fen() == self.board.board_fen()
+                    and event.board.turn == self.board.turn
+                ):
+                    return
+                self.board = event.board.copy(stack=False)
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+            self.panel.set_board_status(True)
+            self._update_game_info()
+            self.schedule_analysis()
+
+    # --- Board detection & calibration ---
+
+    @pyqtSlot()
+    def trigger_auto_detect(self, user_triggered: bool = True) -> None:
+        if self._detecting or self._shutting_down:
+            return
+
+        perm_ok = has_screen_recording_permission()
+        self.panel.set_screen_permission_ok(perm_ok)
+        if not perm_ok:
+            if user_triggered:
+                self.panel.set_status_key("status_no_screen_perm", is_error=True)
+            return
+
+        self._detecting = True
+        self.panel.set_detecting(True)
+        self.watcher.set_paused(True)
+        self.overlay.set_arrows_visible(False)
+
+        QTimer.singleShot(60, lambda: self._detect_executor.submit(self._run_detect_worker, user_triggered))
+
+    def _run_detect_worker(self, user_triggered: bool) -> None:
+        region: Optional[BoardRegion] = None
+        if not self._stop_event.is_set():
+            try:
+                region = self.detector.detect()
+            except Exception:
+                region = None
+        if not self._stop_event.is_set():
+            self._auto_detect_finished.emit(region, user_triggered)
+
+    @pyqtSlot(object, bool)
+    def _on_auto_detect_finished(self, region: Optional[BoardRegion], user_triggered: bool) -> None:
+        self._detecting = False
+        self.panel.set_detecting(False)
+        self.overlay.set_arrows_visible(self.arrows_visible)
+        self.watcher.set_paused(not self.live_watching)
+
+        if region is not None:
+            self._apply_board_region(region, save=True)
+            return
+
+        with self._state_lock:
+            has_existing = self.region is not None
+            visible = self.board_visible
+
+        if not has_existing or not visible:
+            self.overlay.clear_arrows()
+            self.panel.set_board_status(False)
+        if user_triggered:
+            self.panel.set_status_key("status_board_not_found", is_error=True)
+        else:
+            self._update_game_info()
+
+    @pyqtSlot()
+    def start_manual_calibration(self) -> None:
+        if self._shutting_down:
+            return
+        self.watcher.set_paused(True)
+        self.overlay.set_arrows_visible(False)
+        self.panel.hide()
+        self.calibration.start_calibration()
+
+    @pyqtSlot(float, float, float, float)
+    def on_calibration_selected(self, x: float, y: float, width: float, height: float) -> None:
+        screen = _match_screen(x, y, width, height, self.qt_screens)
+        region = BoardRegion.from_logical_rect(x=x, y=y, width=width, height=height, screen=screen)
+        self.panel.show()
+        self.panel.raise_()
+        self.overlay.set_arrows_visible(self.arrows_visible)
+        self._apply_board_region(region, save=True)
+        self.watcher.set_paused(not self.live_watching)
+
+    @pyqtSlot()
+    def on_calibration_cancelled(self) -> None:
+        self.panel.show()
+        self.panel.raise_()
+        self.overlay.set_arrows_visible(self.arrows_visible)
+        self.watcher.set_paused(not self.live_watching)
+
+    def _apply_board_region(self, region: BoardRegion, save: bool = True) -> None:
+        with self._state_lock:
+            self.region = region
+            self.board_visible = True
+            perspective = self.perspective
+            board_snap = self.board.copy(stack=False)
+            same_pos_cached = (
+                bool(self.last_suggestions)
+                and self._last_suggestions_fen == board_snap.board_fen()
+            )
+            users_turn = board_snap.turn == self._color_for_perspective(perspective)
+
+        if save:
+            self._persist_config()
+
+        self.overlay.cover_board_monitor(region)
+        self.watcher.set_region(region, reset_reference=True, initially_visible=True)
+        self.watcher.sync_board(board_snap, reset_reference=True)
+        if self._auto_start_watcher:
+            self.watcher.start()
+
+        self.panel.set_board_status(True)
+        self._update_game_info()
+
+        if not users_turn:
+            self.overlay.clear_arrows()
+        elif same_pos_cached:
+            self._refresh_overlay_from_cache()
+        else:
+            self.schedule_analysis()
+
+    # --- Perspective, visibility, live-watching, language & game actions ---
+
+    @pyqtSlot(str)
+    def on_perspective_changed(self, perspective: str) -> None:
+        with self._state_lock:
+            self.perspective = perspective
+            region = self.region
+            visible = self.board_visible
+            board_snap = self.board.copy(stack=False)
+            same_pos_cached = (
+                bool(self.last_suggestions)
+                and self._last_suggestions_fen == board_snap.board_fen()
+            )
+            users_turn = board_snap.turn == self._color_for_perspective(perspective)
+
+        if region is not None:
+            self._persist_config()
+
+        self.watcher.set_perspective(perspective, reset_reference=True)
+        self._update_game_info()
+
+        if not visible or not users_turn:
+            with self._state_lock:
+                self._analysis_seq += 1
+            self.overlay.clear_arrows()
+        elif same_pos_cached:
+            self._refresh_overlay_from_cache()
+        else:
+            self.schedule_analysis()
+
+    @pyqtSlot(bool)
+    def on_visibility_toggled(self, visible: bool) -> None:
+        self.arrows_visible = bool(visible)
+        self.overlay.set_arrows_visible(self.arrows_visible)
+
+    @pyqtSlot(bool)
+    def on_live_watching_toggled(self, active: bool) -> None:
+        self.live_watching = bool(active)
+        self.watcher.set_paused(not self.live_watching)
+
+    @pyqtSlot(str)
+    def on_play_style_changed(self, style: str) -> None:
+        norm = normalize_play_style(style)
+        with self._state_lock:
+            self.play_style = norm
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+            has_region = self.region is not None
+            visible = self.board_visible
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+        self.engine.set_play_style(norm)
+        self._persist_config()
+        if has_region and visible and users_turn:
+            self.schedule_analysis()
+
+    @pyqtSlot(str)
+    def on_speed_profile_changed(self, profile: str) -> None:
+        norm = normalize_speed_profile(profile)
+        with self._state_lock:
+            self.speed_profile = norm
+            has_region = self.region is not None
+            visible = self.board_visible
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+        self.engine.set_speed_profile(norm)
+        self._persist_config()
+        if has_region and visible and users_turn:
+            self.schedule_analysis()
+
+    @pyqtSlot(str)
+    def on_language_changed(self, language: str) -> None:
+        norm = normalize_language(language)
+        with self._state_lock:
+            self.language = norm
+        self.panel.set_language(norm)
+        self.calibration.set_language(norm)
+        self._persist_config()
+        self._update_game_info()
+
+    @pyqtSlot()
+    def _on_hotkey_toggle_arrows(self) -> None:
+        next_vis = not self.arrows_visible
+        self.panel.set_arrows_visible(next_vis)
+        self.on_visibility_toggled(next_vis)
+
+    @pyqtSlot()
+    def _on_hotkey_toggle_live(self) -> None:
+        next_live = not self.live_watching
+        self.panel.set_live_watching(next_live)
+        self.on_live_watching_toggled(next_live)
+
+    @pyqtSlot()
+    def on_new_game(self) -> None:
+        with self._state_lock:
+            self.board.reset()
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+            board_snap = self.board.copy(stack=False)
+
+        self.watcher.sync_board(board_snap, reset_reference=True)
+        self._update_game_info()
+        self.schedule_analysis()
+
+    @pyqtSlot()
+    def on_undo(self) -> None:
+        with self._state_lock:
+            if not self.board.move_stack:
+                self.panel.set_status_key("status_no_undo", is_error=False)
+                return
+            self.board.pop()
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+            board_snap = self.board.copy(stack=False)
+
+        self.watcher.sync_board(board_snap, reset_reference=True)
+        self._update_game_info()
+        self.schedule_analysis()
+
+    @pyqtSlot(str)
+    def on_move_submitted(self, raw_move: str) -> None:
+        with self._state_lock:
+            try:
+                move = parse_user_move(self.board, raw_move)
+                self.board.push(move)
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+                board_snap = self.board.copy(stack=False)
+            except ValueError as exc:
+                self.panel.set_game_info(
+                    self.board.turn == chess.WHITE,
+                    self.board.ply(),
+                    message=str(exc),
+                    is_error=True,
+                )
+                return
+
+        self.watcher.sync_board(board_snap, reset_reference=True)
+        self._update_game_info()
+        self.schedule_analysis()
+
+    # --- Background Stockfish analysis (Smart Turn-Based + Visibility-Guarded Flow) ---
+
+    def schedule_analysis(self) -> None:
+        if self._shutting_down:
+            return
+
+        with self._state_lock:
+            self._analysis_seq += 1
+            seq = self._analysis_seq
+            board_snapshot = self.board.copy(stack=False)
+            has_region = self.region is not None
+            visible = self.board_visible
+            user_color = self._color_for_perspective(self.perspective)
+
+        if board_snapshot.is_game_over():
+            with self._state_lock:
+                self.last_suggestions = []
+                self._last_suggestions_fen = None
+            self.overlay.clear_arrows()
+            self.panel.set_status_key("status_game_over", is_error=False, result=board_snapshot.result())
+            return
+
+        if not has_region or not visible:
+            self.overlay.clear_arrows()
+            return
+
+        if board_snapshot.turn != user_color:
+            self.overlay.clear_arrows()
+            return
+
+        self._analysis_executor.submit(self._run_analysis_job, seq, board_snapshot)
+
+    def _run_analysis_job(self, seq: int, board_snapshot: chess.Board) -> None:
+        if self._stop_event.is_set():
+            return
+        try:
+            suggestions = self.engine.analyze(
+                board_snapshot,
+                multipv=DEFAULT_MULTIPV,
+            )
+        except Exception as exc:
+            if not self._stop_event.is_set():
+                self.panel.set_status_key("status_engine_error", is_error=True, error=str(exc))
+            return
+
+        with self._state_lock:
+            if seq != self._analysis_seq or self._stop_event.is_set():
+                return
+            if not self.board_visible or self.region is None:
+                self.overlay.clear_arrows()
+                return
+            user_color = self._color_for_perspective(self.perspective)
+            if self.board.turn != user_color:
+                self.overlay.clear_arrows()
+                return
+            self.last_suggestions = suggestions
+            self._last_suggestions_fen = board_snapshot.board_fen()
+            region = self.region
+            perspective = self.perspective
+
+        if region is not None and suggestions:
+            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+            self.overlay.set_arrows(arrows)
+        else:
+            self.overlay.clear_arrows()
+
+    def _refresh_overlay_from_cache(self) -> None:
+        with self._state_lock:
+            region = self.region
+            visible = self.board_visible
+            perspective = self.perspective
+            suggestions = list(self.last_suggestions)
+            users_turn = self.board.turn == self._color_for_perspective(perspective)
+
+        if region is not None and visible and users_turn and suggestions:
+            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+            self.overlay.set_arrows(arrows)
+        else:
+            self.overlay.clear_arrows()
+
+    def _update_game_info(self) -> None:
+        with self._state_lock:
+            turn_white = self.board.turn == chess.WHITE
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+            has_region = self.region is not None
+            visible = self.board_visible
+
+        if not has_region:
+            self.panel.set_status_key("status_no_board", is_error=False)
+        elif not visible:
+            self.panel.set_status_key("status_waiting_board", is_error=False)
+        elif users_turn:
+            self.panel.set_status_key("status_your_turn", is_error=False, side_white=turn_white)
+        else:
+            self.panel.set_status_key("status_opponent_turn", is_error=False, side_white=turn_white)
+
+    # --- Clean shutdown ---
+
+    @pyqtSlot()
+    def shutdown(self) -> None:
+        if self._shutting_down:
+            return
+        self._shutting_down = True
+        self._stop_event.set()
+
+        self.hotkeys.stop()
+        self.watcher.stop()
+        self.calibration.hide()
+        self.overlay.clear_arrows()
+        self._analysis_executor.shutdown(wait=False, cancel_futures=True)
+        self._detect_executor.shutdown(wait=False, cancel_futures=True)
+        self.engine.close()
+        self.overlay.request_quit()
+
+
+def _collect_qt_screens(app: QApplication) -> List[ScreenInfo]:
+    return [
+        ScreenInfo(
+            left=scr.geometry().x(),
+            top=scr.geometry().y(),
+            width=scr.geometry().width(),
+            height=scr.geometry().height(),
+            device_pixel_ratio=float(scr.devicePixelRatio()),
+        )
+        for scr in app.screens()
+    ]
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)
+    app.setApplicationName("Chessinyo")
+
+    qt_screens = _collect_qt_screens(app)
+    primary = app.primaryScreen()
+    dpr = float(primary.devicePixelRatio()) if primary is not None else 1.0
+
+    config_path = get_config_path()
+    cfg = load_full_config(config_path=config_path, qt_screens=qt_screens)
+
+    engine = resolve_stockfish_engine(config_path=config_path, prompt_if_missing=True)
+    if engine is None:
+        return 0
+
+    detector = BoardDetector(device_pixel_ratio=dpr, qt_screens=qt_screens)
+    overlay = ArrowOverlay()
+    panel = ControlPanel(language=cfg.language)
+    calibration = BoardCalibrationOverlay(language=cfg.language)
+
+    controller = AppController(
+        overlay=overlay,
+        panel=panel,
+        calibration=calibration,
+        detector=detector,
+        engine=engine,
+        qt_screens=qt_screens,
+        config_path=config_path,
+        templates_path=get_templates_path(),
+    )
+
+    overlay.show()
+    panel.show()
+    panel.raise_()
+    controller.start()
+
+    def _handle_sigint(_signum, _frame) -> None:
+        controller.shutdown()
+
+    signal.signal(signal.SIGINT, _handle_sigint)
+    sig_timer = QTimer()
+    sig_timer.setInterval(200)
+    sig_timer.timeout.connect(lambda: None)
+    sig_timer.start()
+
+    exit_code = app.exec()
+    controller.shutdown()
+    return int(exit_code)

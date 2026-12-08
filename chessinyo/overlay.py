@@ -1,4 +1,4 @@
-"""Transparent, click-through PyQt6 arrow overlay for Chess Analysis Overlay Assistant."""
+"""Transparent, click-through PyQt6 arrow overlay with macOS & Windows capture exclusion."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from PyQt6.QtCore import QPointF, QRect, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from board_detector import BoardRegion, PerspectiveType, square_to_screen
-from engine import MoveSuggestion
+from .board_detector import BoardRegion, PerspectiveType, square_to_screen
+from .engine import MoveSuggestion
 
 
 NS_WINDOW_SHARING_NONE = 0
@@ -22,6 +22,9 @@ NS_STATUS_WINDOW_LEVEL = 25          # Floats reliably above Chrome & full-scree
 NS_CONTROL_PANEL_LEVEL = 26          # Always above ArrowOverlay
 # CanJoinAllSpaces (1<<0) | Stationary (1<<4) | FullScreenAuxiliary (1<<8)
 NS_COLLECTION_BEHAVIOR_OVERLAY = (1 << 0) | (1 << 4) | (1 << 8)
+
+# Windows SetWindowDisplayAffinity constant (Windows 10 2004+): exclude window from screen capture
+WDA_EXCLUDEFROMCAPTURE = 0x00000011
 
 
 def _get_macos_ns_window(widget: QWidget) -> Optional[Tuple[ctypes.CDLL, int]]:
@@ -54,10 +57,7 @@ def configure_macos_floating_window(
     click_through: bool = False,
     order_front: bool = True,
 ) -> bool:
-    """Configure a macOS Cocoa NSWindow to float reliably over Chrome (including full-screen Spaces).
-
-    Returns True if capture exclusion (NSWindowSharingNone) is active when requested, else False.
-    """
+    """Configure a macOS Cocoa NSWindow to float reliably over browsers (including full-screen Spaces)."""
     handle = _get_macos_ns_window(widget)
     if handle is None:
         return False
@@ -96,15 +96,44 @@ def configure_macos_floating_window(
         return False
 
 
+def exclude_window_from_screen_capture_windows(
+    widget: QWidget,
+    user32: Optional[object] = None,
+) -> bool:
+    """Hide a Windows QWidget from screen capture via SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)."""
+    if user32 is None and sys.platform != "win32":
+        return False
+    try:
+        hwnd = int(widget.winId())
+        if hwnd == 0:
+            return False
+        if user32 is not None:
+            api = user32
+        else:
+            windll = getattr(ctypes, "windll", None)
+            if windll is None:
+                return False
+            api = windll.user32
+            api.SetWindowDisplayAffinity.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+            api.SetWindowDisplayAffinity.restype = ctypes.c_int
+        return bool(api.SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE))
+    except Exception:
+        return False
+
+
 def exclude_window_from_screen_capture(widget: QWidget) -> bool:
-    """Hide a macOS Cocoa QWidget from screen capture (mss / CGWindowList) via NSWindowSharingNone."""
-    return configure_macos_floating_window(
-        widget,
-        level=NS_STATUS_WINDOW_LEVEL,
-        exclude_capture=True,
-        click_through=True,
-        order_front=True,
-    )
+    """Hide an overlay QWidget from OS screen capture (macOS NSWindowSharingNone / Windows WDA_EXCLUDEFROMCAPTURE)."""
+    if sys.platform == "darwin":
+        return configure_macos_floating_window(
+            widget,
+            level=NS_STATUS_WINDOW_LEVEL,
+            exclude_capture=True,
+            click_through=True,
+            order_front=True,
+        )
+    if sys.platform == "win32":
+        return exclude_window_from_screen_capture_windows(widget)
+    return False
 
 
 @dataclass(frozen=True)
@@ -135,7 +164,6 @@ RANK_OUTLINE_COLORS: Dict[int, QColor] = {
 }
 
 SPECIAL_KIND_STYLES: Dict[str, Tuple[QColor, QColor, float, float]] = {
-    # kind -> (fill_color, outline_color, shaft_factor, head_width_factor)
     "mate": (
         QColor(168, 85, 247, 218),   # #a855f7 Vibrant Purple (solo thicker arrow)
         QColor(250, 204, 21, 230),   # Gold accent rim
@@ -143,7 +171,7 @@ SPECIAL_KIND_STYLES: Dict[str, Tuple[QColor, QColor, float, float]] = {
         0.50,
     ),
     "brilliant": (
-        QColor(27, 172, 166, 215),   # #1baca6 Chess.com !! Bright Turquoise
+        QColor(27, 172, 166, 215),   # #1baca6 Bright Turquoise
         QColor(13, 95, 92, 205),
         0.205,
         0.47,
@@ -198,7 +226,6 @@ def suggestions_to_arrows(
 class ArrowOverlay(QWidget):
     """Frameless, always-on-top, click-through transparent window that draws only chess arrows."""
 
-    # Thread-safe signals for updates from background engine / controller threads
     arrows_updated = pyqtSignal(object)    # list[ArrowSpec]
     clear_requested = pyqtSignal()
     visibility_updated = pyqtSignal(bool)
@@ -227,25 +254,25 @@ class ArrowOverlay(QWidget):
 
     @property
     def is_excluded_from_capture(self) -> bool:
-        """True when macOS NSWindowSharingNone is active so mss does not see overlay arrows."""
+        """True when OS capture exclusion (NSWindowSharingNone / WDA_EXCLUDEFROMCAPTURE) is active."""
         return self._excluded_from_capture
 
     def ensure_capture_exclusion(self) -> bool:
-        """Apply macOS floating level, all-spaces behavior, click-through, and NSWindowSharingNone."""
+        """Apply platform capture exclusion so mss does not see overlay arrows."""
         self._excluded_from_capture = exclude_window_from_screen_capture(self)
         return self._excluded_from_capture
 
     def get_visible_arrows(self) -> List[ArrowSpec]:
-        """Thread-safe snapshot of currently visible arrows (used by fallback masking if needed)."""
+        """Thread-safe snapshot of currently visible arrows."""
         with self._arrows_lock:
             return list(self._arrows) if self._arrows_visible else []
 
-    def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
+    def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
         self.ensure_capture_exclusion()
 
     def _configure_window(self) -> None:
-        """Apply macOS-friendly click-through, frameless, always-on-top transparent flags."""
+        """Apply click-through, frameless, always-on-top transparent flags."""
         flags = (
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -293,7 +320,7 @@ class ArrowOverlay(QWidget):
         self.quit_requested.emit()
 
     def _order_front_macos(self) -> None:
-        """Keep the transparent overlay ordered above Chrome without stealing focus."""
+        """Keep the transparent overlay ordered above browsers without stealing focus."""
         handle = _get_macos_ns_window(self)
         if handle is None:
             return
@@ -310,7 +337,7 @@ class ArrowOverlay(QWidget):
             self._arrows = list(arrows)
             visible = self._arrows_visible
 
-        kind_badges = {"mate": "[MAT]", "brilliant": "[!!]", "gambit": "[GAMBIT]"}
+        kind_badges = {"mate": "[MATE]", "brilliant": "[!!]", "gambit": "[GAMBIT]"}
         sig = tuple(f"{a.uci or f'r{a.rank}'}{kind_badges.get(a.kind, '')}" for a in self._arrows)
         if visible and self._arrows:
             if not self.isVisible():
@@ -319,7 +346,7 @@ class ArrowOverlay(QWidget):
             self.repaint()
             if sig != self._last_logged_signature:
                 self._last_logged_signature = sig
-                print(f"[Overlay] {len(self._arrows)} ok çizildi: {', '.join(sig)}", flush=True)
+                print(f"[Overlay] Drawn {len(self._arrows)} arrow(s): {', '.join(sig)}", flush=True)
         else:
             self.update()
 
@@ -360,9 +387,8 @@ class ArrowOverlay(QWidget):
         if app is not None:
             app.quit()
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+    def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
-        # Always clear backing buffer cleanly so stale arrows never linger on macOS Metal/Cocoa
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
         painter.fillRect(self.rect(), Qt.GlobalColor.transparent)
 
@@ -381,7 +407,6 @@ class ArrowOverlay(QWidget):
         origin_x = float(self.geometry().x())
         origin_y = float(self.geometry().y())
 
-        # Draw lower-ranked arrows first so the #1 best move (Green) sits cleanly on top
         ordered = sorted(arrows, key=lambda a: a.rank, reverse=True)
         for arrow in ordered:
             self._draw_arrow(painter, arrow, origin_x, origin_y)

@@ -1,4 +1,4 @@
-"""Fast Visual-FEN-primary move watcher with 2-read stability debounce and frame-diff cold-start fallback."""
+"""Visual-FEN-primary move watcher with smart board visibility, multi-theme support, and cold-start fallback."""
 
 from __future__ import annotations
 
@@ -11,38 +11,42 @@ import chess
 import cv2
 import numpy as np
 
-from board_detector import BoardDetector, BoardRegion, _open_mss
-from overlay import ArrowSpec
-from piece_recognizer import BoardReadResult, PieceRecognizer
+from .board_detector import BoardDetector, BoardRegion, _open_mss, is_valid_chessboard_frame
+from .overlay import ArrowSpec
+from .piece_recognizer import BoardReadResult, PieceRecognizer
 
 
 DEFAULT_POLL_INTERVAL: float = 0.14   # ~140-150 ms per poll
 DEFAULT_INSET_RATIO: float = 0.14     # Crop 14% outer margin per square (cold-start frame diff)
 DEFAULT_PATCH_SIZE: int = 24
 DEFAULT_DEBOUNCE_FRAMES: int = 2      # 2 consecutive identical reads (~140-200 ms)
+DEFAULT_BOARD_LOST_FRAMES: int = 2    # 2 consecutive non-board frames -> hide arrows immediately
 
 
 @dataclass(frozen=True)
 class WatcherEvent:
     """Structured event emitted by MoveWatcher to AppController."""
 
-    kind: str  # "moves" | "new_game" | "resync_fen"
+    kind: str  # "moves" | "new_game" | "resync_fen" | "board_lost" | "board_found"
     moves: Tuple[chess.Move, ...] = ()
     board: Optional[chess.Board] = None
     perspective: Optional[str] = None
 
 
 def _build_patch_weights(patch_size: int = DEFAULT_PATCH_SIZE) -> np.ndarray:
-    """Spatial weight map suppressing Chess.com top-right eval badges and corner coords."""
+    """Spatial weight map suppressing Chess.com badges and Chess.com/Lichess corner coordinates."""
     w = np.ones((patch_size, patch_size), dtype=np.float32)
 
+    # Top-right: Chess.com eval badges & Lichess right-edge rank digits (1-8)
     tr_y = max(1, int(round(patch_size * 0.36)))
     tr_x = max(0, int(round(patch_size * 0.64)))
     w[:tr_y, tr_x:] = 0.08
 
+    # Remaining corners: Chess.com (top-left, bottom-right) & Lichess (bottom-left a-h)
     c_sz = max(1, int(round(patch_size * 0.22)))
     w[:c_sz, :c_sz] = 0.45
     w[-c_sz:, -c_sz:] = 0.45
+    w[-c_sz:, :c_sz] = 0.45
     return w
 
 
@@ -87,7 +91,7 @@ def extract_square_patches(
 
 
 def extract_border_lab_colors(bgr: np.ndarray, perspective: str = "w") -> np.ndarray:
-    """Extract piece- and badge-avoiding corner LAB colors for each of the 64 squares."""
+    """Extract piece-, badge-, and coordinate-avoiding corner LAB colors for each of the 64 squares."""
     lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
     h, w = lab.shape[:2]
     cell_h = h / 8.0
@@ -604,13 +608,7 @@ def find_moves_matching_board_fen(
     target_board_fen: str,
     target_squares: Optional[Dict[int, str]] = None,
 ) -> Optional[List[chess.Move]]:
-    """Find a 1-ply or 2-ply legal move sequence from `board` producing `target_board_fen`.
-
-    Returns:
-        [] if `board` already matches `target_board_fen`,
-        [m1] or [m1, m2] if a matching 1-ply/2-ply sequence is found,
-        None if no 1-ply or 2-ply legal sequence reaches `target_board_fen`.
-    """
+    """Find a 1-ply or 2-ply legal move sequence from `board` producing `target_board_fen`."""
     if board.board_fen() == target_board_fen:
         return []
     if board.is_game_over():
@@ -618,14 +616,12 @@ def find_moves_matching_board_fen(
 
     scratch = board.copy(stack=False)
 
-    # 1-ply exact match (includes underpromotions automatically)
     for m1 in list(board.legal_moves):
         scratch.push(m1)
         if scratch.board_fen() == target_board_fen:
             return [m1]
         scratch.pop()
 
-    # Build differing-square set for fast 2-ply pruning (< 1 ms)
     if target_squares is None:
         tmp = chess.Board()
         tmp.set_board_fen(target_board_fen)
@@ -666,7 +662,11 @@ def build_board_from_visual_fen(
     borders_lab: np.ndarray,
     perspective: str = "w",
 ) -> Optional[chess.Board]:
-    """Construct a valid chess.Board directly from a visually read piece layout."""
+    """Construct a valid chess.Board directly from a visually read piece layout.
+
+    Supports both Chess.com yellow highlights and Lichess olive-green (#cdd26a / #aaa23a) highlights
+    for turn inference.
+    """
     squares = read_result.squares
 
     white_kings = sum(1 for sym in squares.values() if sym == "K")
@@ -679,7 +679,7 @@ def build_board_from_visual_fen(
             return None
 
     anomalies = compute_border_anomalies(borders_lab)
-    hl_squares = [int(sq) for sq in np.where(anomalies >= 15.0)[0]]
+    hl_squares = [int(sq) for sq in np.where(anomalies >= 14.0)[0]]
     hl_occupied_colors = {
         (chess.WHITE if squares[sq].isupper() else chess.BLACK)
         for sq in hl_squares
@@ -719,37 +719,37 @@ def build_board_from_visual_fen(
 
 
 class MoveDetectorState:
-    """Simplified Visual-FEN-primary move detector with 2-read stability debounce.
-
-    When PieceRecognizer is calibrated (templates.npz ready), reads the 64-square visual FEN
-    directly (~6 ms) every tick:
-      1. Same FEN as last stable FEN -> immediate no-op (never re-triggers new_game or analysis).
-      2. Changed FEN stable for 2 consecutive reads (~140-200 ms) -> immediately resolves as:
-         - Single-shot `new_game` + perspective detection if starting layout appeared,
-         - 1-ply or 2-ply legal move(s) from current board, OR
-         - Immediate direct `resync_fen` (no 0.65s wait!).
-    Before templates exist, falls back seamlessly to frame-diff 1-ply/2-ply until a starting board is seen.
-    """
+    """Visual-FEN-primary move detector with smart 8x8 visibility guard and multi-theme caching."""
 
     def __init__(
         self,
         recognizer: Optional[PieceRecognizer] = None,
         debounce_frames: int = DEFAULT_DEBOUNCE_FRAMES,
+        board_lost_frames: int = DEFAULT_BOARD_LOST_FRAMES,
+        check_board_visibility: bool = True,
+        initial_board_visible: bool = True,
         change_threshold: float = 6.5,
         stability_eps: float = 3.0,
         inset: float = DEFAULT_INSET_RATIO,
         patch_size: int = DEFAULT_PATCH_SIZE,
-        self_heal_delay: float = 0.0,  # Kept for backwards-compatible signature; instant in visual mode
+        self_heal_delay: float = 0.0,
         verbose: bool = True,
     ) -> None:
         self.recognizer = recognizer
         self.debounce_frames = max(1, debounce_frames)
+        self.board_lost_frames = max(1, board_lost_frames)
+        self.check_board_visibility = check_board_visibility
         self.change_threshold = change_threshold
         self.stability_eps = stability_eps
         self.inset = inset
         self.patch_size = patch_size
         self.self_heal_delay = max(0.0, self_heal_delay)
         self.verbose = verbose
+
+        # Board visibility state (prevents ghost arrows)
+        self._board_visible: bool = bool(initial_board_visible)
+        self._missing_streak: int = 0
+        self._last_theme_id: Optional[str] = None
 
         # Primary Visual-FEN state
         self._stable_fen: Optional[str] = None
@@ -758,7 +758,7 @@ class MoveDetectorState:
         self._visual_streak: int = 0
         self._last_unmatched_fen: Optional[str] = None
 
-        # Cold-start Frame-Diff fallback state (only used when recognizer is not calibrated)
+        # Cold-start Frame-Diff fallback state
         self._ref_patches: Optional[np.ndarray] = None
         self._ref_borders: Optional[np.ndarray] = None
         self._pending_patches: Optional[np.ndarray] = None
@@ -768,6 +768,21 @@ class MoveDetectorState:
     @property
     def has_reference(self) -> bool:
         return self._stable_fen is not None or self._ref_patches is not None
+
+    @property
+    def is_board_visible(self) -> bool:
+        return self._board_visible
+
+    def set_board_visible(self, visible: bool) -> None:
+        self._board_visible = bool(visible)
+        self._missing_streak = 0
+
+    def _clear_pending_only(self) -> None:
+        self._pending_fen = None
+        self._pending_since = None
+        self._visual_streak = 0
+        self._pending_patches = None
+        self._diff_streak = 0
 
     def reset_reference(
         self,
@@ -788,8 +803,8 @@ class MoveDetectorState:
         self._last_unmatched_patches = None
 
         if bgr is not None and bgr.size > 0:
-            if self.recognizer is not None and self.recognizer.is_calibrated:
-                res = self.recognizer.read_board_state(bgr, perspective=perspective)
+            if self.recognizer is not None and self.recognizer.select_profile_for_board(bgr) is not None:
+                res = self.recognizer.read_board_state(bgr, perspective=perspective, auto_select_theme=False)
                 if res is not None:
                     self._stable_fen = res.board_fen
             self._ref_patches = extract_square_patches(bgr, perspective, self.inset, self.patch_size)
@@ -817,18 +832,49 @@ class MoveDetectorState:
         valid_mask: Optional[np.ndarray] = None,
         now: Optional[float] = None,
     ) -> Optional[WatcherEvent]:
-        """Process a captured board frame and emit a WatcherEvent only on real state transitions."""
-        if bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
-            return None
+        """Process a captured board frame, enforcing 8x8 visibility and multi-theme selection."""
+        if bgr is None or bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
+            return self._handle_missing_board_frame()
+
+        if self.check_board_visibility:
+            if not is_valid_chessboard_frame(bgr):
+                return self._handle_missing_board_frame()
+
+            self._missing_streak = 0
+            if not self._board_visible:
+                self._board_visible = True
+                self.reset_reference()
+                if self.verbose:
+                    print("[Watcher] Board visible — resuming tracking", flush=True)
+                return WatcherEvent(kind="board_found")
 
         ts = now if now is not None else time.monotonic()
 
-        # Primary fast path: Direct Visual FEN when templates are calibrated
-        if self.recognizer is not None and self.recognizer.is_calibrated:
-            return self._process_visual_fen(bgr, board, perspective, ts)
+        # Multi-theme check: select cached profile matching this exact board's colors (Chess.com / Lichess)
+        if self.recognizer is not None:
+            matched_theme = self.recognizer.select_profile_for_board(bgr)
+            if matched_theme is not None:
+                if self._last_theme_id is not None and matched_theme != self._last_theme_id:
+                    # User switched between Chess.com / Lichess themes -> re-anchor immediately
+                    self.reset_reference()
+                    if self.verbose:
+                        print(f"[Recognizer] Switched theme profile -> {matched_theme}", flush=True)
+                self._last_theme_id = matched_theme
+                return self._process_visual_fen(bgr, board, perspective, ts)
 
-        # Cold-start fallback (before first starting board has calibrated templates.npz)
+        # Uncalibrated (either fresh install OR newly encountered theme like Lichess Brown)
         return self._process_cold_start_diff(bgr, board, perspective, valid_mask, ts)
+
+    def _handle_missing_board_frame(self) -> Optional[WatcherEvent]:
+        self._missing_streak += 1
+        self._clear_pending_only()
+        if self._board_visible and self._missing_streak >= self.board_lost_frames:
+            self._board_visible = False
+            self.reset_reference()
+            if self.verbose:
+                print("[Watcher] Board no longer visible — hiding arrows", flush=True)
+            return WatcherEvent(kind="board_lost")
+        return None
 
     # --- Primary Path: Direct Visual FEN (~6 ms/frame, 2-read stability, instant resolution) ---
 
@@ -840,13 +886,12 @@ class MoveDetectorState:
         ts: float,
     ) -> Optional[WatcherEvent]:
         assert self.recognizer is not None
-        read_res = self.recognizer.read_board_state(bgr, perspective=perspective)
+        read_res = self.recognizer.read_board_state(bgr, perspective=perspective, auto_select_theme=False)
         if read_res is None:
             return None
 
         curr_fen = read_res.board_fen
 
-        # First frame after start / reset: anchor `_stable_fen` and sync once if needed
         if self._stable_fen is None:
             start_persp = self._maybe_detect_startpos(bgr, read_res)
             if start_persp is not None:
@@ -859,10 +904,8 @@ class MoveDetectorState:
             if curr_fen == board.board_fen():
                 return None
 
-            # Launched mid-game or immediately after desync -> resolve immediately
             return self._resolve_visual_fen(bgr, read_res, board, perspective, elapsed_ms=int(round(read_res.elapsed_ms)))
 
-        # Step 1: Identical to last stable FEN -> immediate no-op (never re-triggers new_game or analysis!)
         if curr_fen == self._stable_fen:
             self._pending_fen = None
             self._pending_since = None
@@ -870,7 +913,6 @@ class MoveDetectorState:
             self._last_unmatched_fen = None
             return None
 
-        # Step 2: 2-read stability debounce (~140-200 ms) to ignore drags & animations
         if curr_fen != self._pending_fen:
             self._pending_fen = curr_fen
             self._pending_since = ts
@@ -881,7 +923,6 @@ class MoveDetectorState:
         if self._visual_streak < self.debounce_frames:
             return None
 
-        # Avoid repeating work on an unchanged unreadable popup frame
         if curr_fen == self._last_unmatched_fen:
             return None
 
@@ -890,7 +931,6 @@ class MoveDetectorState:
             int(round((ts - (self._pending_since or ts)) * 1000.0)),
         )
 
-        # Step 3a: Auto New Game + perspective check (only runs on 32-piece layouts)
         start_persp = self._maybe_detect_startpos(bgr, read_res)
         if start_persp is not None:
             self._commit_visual_fen(chess.Board().board_fen())
@@ -898,12 +938,10 @@ class MoveDetectorState:
                 return self._emit_new_game(bgr, start_persp, refresh_templates=(start_persp != perspective))
             return None
 
-        # Step 3b: Already matches current logical board
         if curr_fen == board.board_fen():
             self._commit_visual_fen(curr_fen)
             return None
 
-        # Step 3c/3d: Instant 1-ply / 2-ply legal match or direct Visual FEN resync
         event = self._resolve_visual_fen(bgr, read_res, board, perspective, elapsed_ms=elapsed_ms)
         if event is not None:
             self._commit_visual_fen(curr_fen)
@@ -913,7 +951,6 @@ class MoveDetectorState:
         return None
 
     def _maybe_detect_startpos(self, bgr: np.ndarray, read_res: BoardReadResult) -> Optional[str]:
-        """Only run full starting-position geometry check when 32 pieces are present on board."""
         assert self.recognizer is not None
         if len(read_res.squares) != 32:
             return None
@@ -921,11 +958,12 @@ class MoveDetectorState:
 
     def _emit_new_game(self, bgr: np.ndarray, persp: str, refresh_templates: bool = False) -> WatcherEvent:
         assert self.recognizer is not None
-        if refresh_templates or not self.recognizer.is_calibrated:
+        if refresh_templates or not self.recognizer.has_matching_profile(bgr):
             self.recognizer.calibrate_from_starting_board(bgr, perspective=persp, save=True)
+            self._last_theme_id = self.recognizer.active_theme_id
         if self.verbose:
-            side_tr = "Beyaz" if persp == "w" else "Siyah"
-            print(f"[Watcher] Yeni oyun algılandı ({side_tr})", flush=True)
+            side_en = "White" if persp == "w" else "Black"
+            print(f"[Watcher] New game detected ({side_en})", flush=True)
         return WatcherEvent(kind="new_game", board=chess.Board(), perspective=persp)
 
     def _resolve_visual_fen(
@@ -936,21 +974,19 @@ class MoveDetectorState:
         perspective: str,
         elapsed_ms: int,
     ) -> Optional[WatcherEvent]:
-        # 1. Exact 1-ply or 2-ply legal move match from current board
         moves = find_moves_matching_board_fen(board, read_res.board_fen, target_squares=read_res.squares)
         if moves:
             if self.verbose:
                 chain = " -> ".join(m.uci() for m in moves)
-                print(f"[Watcher] Hamle: {chain} ({elapsed_ms}ms)", flush=True)
+                print(f"[Watcher] Move: {chain} ({elapsed_ms}ms)", flush=True)
             return WatcherEvent(kind="moves", moves=tuple(moves))
 
-        # 2. Instant direct Visual FEN reconstruction (no 0.65s wait!)
         if read_res.min_confidence >= 0.48:
             borders_lab = extract_border_lab_colors(bgr, perspective=perspective)
             rebuilt = build_board_from_visual_fen(read_res, borders_lab, perspective=perspective)
             if rebuilt is not None and rebuilt.board_fen() != board.board_fen():
                 if self.verbose:
-                    print(f"[Watcher] FEN Senkronize: {rebuilt.fen()} ({elapsed_ms}ms)", flush=True)
+                    print(f"[Watcher] FEN Resync: {rebuilt.fen()} ({elapsed_ms}ms)", flush=True)
                 return WatcherEvent(kind="resync_fen", board=rebuilt, perspective=perspective)
 
         return None
@@ -962,7 +998,7 @@ class MoveDetectorState:
         self._visual_streak = 0
         self._last_unmatched_fen = None
 
-    # --- Cold-Start Fallback Path (ONLY before templates.npz is calibrated) ---
+    # --- Cold-Start Fallback Path (before current board's theme is calibrated) ---
 
     def _process_cold_start_diff(
         self,
@@ -972,17 +1008,19 @@ class MoveDetectorState:
         valid_mask: Optional[np.ndarray],
         ts: float,
     ) -> Optional[WatcherEvent]:
-        # First check if a starting board is visible so we can self-calibrate immediately
         if self.recognizer is not None:
             start_persp = self.recognizer.detect_starting_position(bgr)
             if start_persp is not None:
                 self.recognizer.calibrate_from_starting_board(bgr, perspective=start_persp, save=True)
+                self._last_theme_id = self.recognizer.active_theme_id
                 if self.verbose:
-                    side_tr = "Beyaz" if start_persp == "w" else "Siyah"
-                    print(f"[Recognizer] Şablonlar kalibre edildi ({side_tr})", flush=True)
+                    side_en = "White" if start_persp == "w" else "Black"
+                    print(
+                        f"[Recognizer] Calibrated theme '{self._last_theme_id}' ({side_en})",
+                        flush=True,
+                    )
                 if board.ply() > 0 or start_persp != perspective:
-                    # Seed pending FEN so 2-read stability confirms new_game cleanly on the next frame
-                    res = self.recognizer.read_board_state(bgr, perspective=perspective)
+                    res = self.recognizer.read_board_state(bgr, perspective=perspective, auto_select_theme=False)
                     self._stable_fen = board.board_fen()
                     self._pending_fen = res.board_fen if res is not None else chess.Board().board_fen()
                     self._pending_since = ts
@@ -1052,7 +1090,7 @@ class MoveDetectorState:
             self._last_unmatched_patches = None
             if self.verbose:
                 chain = " -> ".join(m.uci() for m in moves)
-                print(f"[Watcher] Hamle: {chain} ({elapsed_ms}ms)", flush=True)
+                print(f"[Watcher] Move: {chain} ({elapsed_ms}ms)", flush=True)
             return WatcherEvent(kind="moves", moves=tuple(moves))
 
         self._last_unmatched_patches = curr_patches
@@ -1070,6 +1108,7 @@ class MoveWatcher:
         recognizer: Optional[PieceRecognizer] = None,
         poll_interval: float = DEFAULT_POLL_INTERVAL,
         debounce_frames: int = DEFAULT_DEBOUNCE_FRAMES,
+        board_lost_frames: int = DEFAULT_BOARD_LOST_FRAMES,
         get_fallback_arrows: Optional[Callable[[], Sequence[ArrowSpec]]] = None,
         verbose: bool = True,
     ) -> None:
@@ -1089,10 +1128,14 @@ class MoveWatcher:
         self._board: chess.Board = chess.Board()
         self._paused: bool = False
         self._pending_reset: bool = True
+        self._pending_visibility: Optional[bool] = None
 
         self._state = MoveDetectorState(
             recognizer=self.recognizer,
             debounce_frames=debounce_frames,
+            board_lost_frames=board_lost_frames,
+            check_board_visibility=True,
+            initial_board_visible=False,
             verbose=verbose,
         )
 
@@ -1118,11 +1161,18 @@ class MoveWatcher:
             if was_paused and not self._paused:
                 self._pending_reset = True
 
-    def set_region(self, region: Optional[BoardRegion], reset_reference: bool = True) -> None:
+    def set_region(
+        self,
+        region: Optional[BoardRegion],
+        reset_reference: bool = True,
+        initially_visible: Optional[bool] = None,
+    ) -> None:
         with self._lock:
             self._region = region
             if reset_reference:
                 self._pending_reset = True
+            if initially_visible is not None:
+                self._pending_visibility = bool(initially_visible)
 
     def set_perspective(self, perspective: str, reset_reference: bool = True) -> None:
         with self._lock:
@@ -1153,6 +1203,11 @@ class MoveWatcher:
                     board_snap = self._board.copy(stack=False)
                     need_reset = self._pending_reset
                     self._pending_reset = False
+                    pending_vis = self._pending_visibility
+                    self._pending_visibility = None
+
+                if pending_vis is not None:
+                    self._state.set_board_visible(pending_vis)
 
                 if need_reset:
                     self._state.reset_reference()
@@ -1161,7 +1216,7 @@ class MoveWatcher:
                     try:
                         frame = self.detector.capture_board(region, sct=sct)
                         valid_mask = None
-                        if self._get_fallback_arrows is not None and not self.recognizer.is_calibrated:
+                        if self._get_fallback_arrows is not None and not self.recognizer.has_matching_profile(frame):
                             arrows = self._get_fallback_arrows()
                             if arrows:
                                 valid_mask = build_arrow_valid_mask(
@@ -1191,7 +1246,7 @@ class MoveWatcher:
     def _dispatch_event(self, event: WatcherEvent) -> None:
         emitted: Optional[WatcherEvent] = None
         with self._lock:
-            if self._pending_reset:
+            if self._pending_reset and event.kind not in ("board_lost", "board_found"):
                 return
             if event.kind == "moves":
                 applied: List[chess.Move] = []
@@ -1210,6 +1265,8 @@ class MoveWatcher:
                 emitted = event
             elif event.kind == "resync_fen" and event.board is not None:
                 self._board = event.board.copy(stack=False)
+                emitted = event
+            elif event.kind in ("board_lost", "board_found"):
                 emitted = event
 
         if emitted is None:
