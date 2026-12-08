@@ -40,6 +40,7 @@ from .engine import (
     STOCKFISH_DOWNLOAD_URL,
     MoveSuggestion,
     StockfishEngine,
+    is_sane_chess_position,
     normalize_play_style,
     normalize_speed_profile,
     try_find_stockfish_path,
@@ -422,16 +423,23 @@ class AppController(QObject):
         except OSError:
             pass
 
-    def _check_region_currently_visible(self, region: BoardRegion) -> bool:
-        """Capture `region` once and verify an actual 8x8 chessboard is on screen."""
+    def _capture_region_safe(self, region: BoardRegion):
+        """Capture `region` once safely, returning BGR array or None on error."""
         try:
             frame = self.detector.capture_board(region)
-            return is_valid_chessboard_frame(frame)
+            if frame is not None and frame.size > 0:
+                return frame
         except Exception:
-            return False
+            pass
+        return None
+
+    def _check_region_currently_visible(self, region: BoardRegion) -> bool:
+        """Capture `region` once and verify an actual 8x8 chessboard is on screen."""
+        frame = self._capture_region_safe(region)
+        return frame is not None and is_valid_chessboard_frame(frame)
 
     def start(self) -> None:
-        """Initialize permissions, load config.json, verify board visibility, and start watcher."""
+        """Initialize permissions, load config.json, verify board visibility, and sync immediately."""
         perm_ok = has_screen_recording_permission()
         self.panel.set_screen_permission_ok(perm_ok)
 
@@ -482,25 +490,37 @@ class AppController(QObject):
             self.overlay.cover_board_monitor(saved_region)
 
             # Smart visibility guard at startup: NEVER draw ghost arrows if no board is currently on screen!
+            startup_frame = None
             visible_now = False
             if self._verify_region_on_start:
                 if perm_ok:
-                    visible_now = self._check_region_currently_visible(saved_region)
+                    startup_frame = self._capture_region_safe(saved_region)
+                    visible_now = startup_frame is not None and is_valid_chessboard_frame(startup_frame)
             else:
                 visible_now = True
 
             with self._state_lock:
                 self.board_visible = visible_now
 
-            self.watcher.set_region(saved_region, reset_reference=True, initially_visible=visible_now)
-            if self._auto_start_watcher:
-                self.watcher.start()
-
+            self.watcher.set_region(
+                saved_region,
+                reset_reference=True,
+                initially_visible=visible_now,
+                force_sync=(not visible_now or startup_frame is None),
+            )
             if visible_now:
-                self.panel.set_board_status(True)
-                self._update_game_info()
-                self.schedule_analysis()
+                sync_event = self.watcher.force_sync_frame(startup_frame) if startup_frame is not None else None
+                if self._auto_start_watcher:
+                    self.watcher.start()
+                if sync_event is not None:
+                    self._on_watcher_event(sync_event)
+                else:
+                    self.panel.set_board_status(True)
+                    self._update_game_info()
+                    self.schedule_analysis()
             else:
+                if self._auto_start_watcher:
+                    self.watcher.start()
                 self.overlay.clear_arrows()
                 self.panel.set_board_status(False)
                 self._update_game_info()
@@ -529,19 +549,34 @@ class AppController(QObject):
             return
 
         if event.kind == "board_found":
+            persp_changed = False
             with self._state_lock:
                 self.board_visible = True
+                if event.perspective in ("w", "b") and event.perspective != self.perspective:
+                    self.perspective = event.perspective
+                    persp_changed = True
+                if event.board is not None and (
+                    event.board.board_fen() != self.board.board_fen()
+                    or event.board.turn != self.board.turn
+                ):
+                    self.board = event.board.copy(stack=False)
+                    self.last_suggestions = []
+                    self._last_suggestions_fen = None
                 board_snap = self.board.copy(stack=False)
                 same_pos_cached = (
                     bool(self.last_suggestions)
                     and self._last_suggestions_fen == board_snap.board_fen()
                 )
                 users_turn = board_snap.turn == self._color_for_perspective(self.perspective)
+                new_persp = self.perspective
+            if persp_changed:
+                self.panel.set_perspective(new_persp)
+                self._persist_config()
             self.panel.set_board_status(True)
             self._update_game_info()
             if not users_turn:
                 self.overlay.clear_arrows()
-            elif same_pos_cached:
+            elif same_pos_cached and not event.force_analyze:
                 self._refresh_overlay_from_cache()
             else:
                 self.schedule_analysis()
@@ -572,7 +607,12 @@ class AppController(QObject):
             with self._state_lock:
                 was_hidden = not self.board_visible
                 self.board_visible = True
-                if not was_hidden and self.board.ply() == 0 and self.perspective == new_persp:
+                if (
+                    not was_hidden
+                    and not event.force_analyze
+                    and self.board.ply() == 0
+                    and self.perspective == new_persp
+                ):
                     return
                 self.board = chess.Board()
                 self.perspective = new_persp
@@ -589,11 +629,17 @@ class AppController(QObject):
             return
 
         if event.kind == "resync_fen" and event.board is not None:
+            persp_changed = False
             with self._state_lock:
                 was_hidden = not self.board_visible
                 self.board_visible = True
+                if event.perspective in ("w", "b") and event.perspective != self.perspective:
+                    self.perspective = event.perspective
+                    persp_changed = True
                 if (
                     not was_hidden
+                    and not event.force_analyze
+                    and not persp_changed
                     and event.board.board_fen() == self.board.board_fen()
                     and event.board.turn == self.board.turn
                 ):
@@ -601,7 +647,13 @@ class AppController(QObject):
                 self.board = event.board.copy(stack=False)
                 self.last_suggestions = []
                 self._last_suggestions_fen = None
+                new_persp = self.perspective
+                region = self.region
             self.panel.set_board_status(True)
+            if persp_changed:
+                self.panel.set_perspective(new_persp)
+                if region is not None:
+                    self._persist_config()
             self._update_game_info()
             self.schedule_analysis()
 
@@ -688,7 +740,48 @@ class AppController(QObject):
     def _apply_board_region(self, region: BoardRegion, save: bool = True) -> None:
         with self._state_lock:
             self.region = region
-            self.board_visible = True
+            perspective = self.perspective
+            board_snap = self.board.copy(stack=False)
+
+        if save:
+            self._persist_config()
+
+        self.overlay.cover_board_monitor(region)
+        self.watcher.set_perspective(perspective, reset_reference=False)
+        self.watcher.sync_board(board_snap, reset_reference=True)
+
+        # Immediately capture & force-sync the live board so user never has to click "New Game"
+        frame = self._capture_region_safe(region) if has_screen_recording_permission() else None
+        if frame is not None:
+            if is_valid_chessboard_frame(frame):
+                with self._state_lock:
+                    self.board_visible = True
+                self.watcher.set_region(region, reset_reference=True, initially_visible=True, force_sync=False)
+                sync_event = self.watcher.force_sync_frame(frame)
+                if self._auto_start_watcher:
+                    self.watcher.start()
+                if sync_event is not None:
+                    self._on_watcher_event(sync_event)
+                    return
+            else:
+                with self._state_lock:
+                    self.board_visible = False
+                    self._analysis_seq += 1
+                self.overlay.clear_arrows()
+                self.watcher.set_region(region, reset_reference=True, initially_visible=False, force_sync=True)
+                if self._auto_start_watcher:
+                    self.watcher.start()
+                self.panel.set_board_status(False)
+                self._update_game_info()
+                return
+        else:
+            with self._state_lock:
+                self.board_visible = True
+            self.watcher.set_region(region, reset_reference=True, initially_visible=True, force_sync=True)
+            if self._auto_start_watcher:
+                self.watcher.start()
+
+        with self._state_lock:
             perspective = self.perspective
             board_snap = self.board.copy(stack=False)
             same_pos_cached = (
@@ -696,15 +789,6 @@ class AppController(QObject):
                 and self._last_suggestions_fen == board_snap.board_fen()
             )
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
-
-        if save:
-            self._persist_config()
-
-        self.overlay.cover_board_monitor(region)
-        self.watcher.set_region(region, reset_reference=True, initially_visible=True)
-        self.watcher.sync_board(board_snap, reset_reference=True)
-        if self._auto_start_watcher:
-            self.watcher.start()
 
         self.panel.set_board_status(True)
         self._update_game_info()
@@ -868,6 +952,10 @@ class AppController(QObject):
             has_region = self.region is not None
             visible = self.board_visible
             user_color = self._color_for_perspective(self.perspective)
+
+        if not is_sane_chess_position(board_snapshot):
+            self.overlay.clear_arrows()
+            return
 
         if board_snapshot.is_game_over():
             with self._state_lock:

@@ -261,8 +261,60 @@ class _RawCandidate:
     pov_mate: Optional[int]
 
 
+def is_sane_chess_position(board: chess.Board) -> bool:
+    """Validate both python-chess legality AND realistic piece counts so Stockfish never crashes."""
+    if not board.is_valid():
+        return False
+
+    for color in (chess.WHITE, chess.BLACK):
+        pawns = len(board.pieces(chess.PAWN, color))
+        knights = len(board.pieces(chess.KNIGHT, color))
+        bishops = len(board.pieces(chess.BISHOP, color))
+        rooks = len(board.pieces(chess.ROOK, color))
+        queens = len(board.pieces(chess.QUEEN, color))
+        kings = len(board.pieces(chess.KING, color))
+
+        total = pawns + knights + bishops + rooks + queens + kings
+        if kings != 1 or pawns > 8 or total > 16:
+            return False
+
+        # Extra promoted pieces cannot exceed the number of missing pawns
+        extra_promoted = (
+            max(0, queens - 1)
+            + max(0, rooks - 2)
+            + max(0, bishops - 2)
+            + max(0, knights - 2)
+        )
+        if extra_promoted > (8 - pawns):
+            return False
+
+    return True
+
+
+def _is_recoverable_engine_error(exc: Exception) -> bool:
+    """Return True if `exc` indicates a crashed/dead Stockfish process or asyncio event loop."""
+    if isinstance(
+        exc,
+        (
+            chess.engine.EngineTerminatedError,
+            chess.engine.EngineError,
+            BrokenPipeError,
+            EOFError,
+            OSError,
+        ),
+    ):
+        return True
+    msg = str(exc).lower()
+    return (
+        "engine event loop dead" in msg
+        or "event loop" in msg
+        or "terminated" in msg
+        or "broken pipe" in msg
+    )
+
+
 class StockfishEngine:
-    """Thread-safe wrapper around python-chess SimpleEngine for Blitz & Aggressive analysis."""
+    """Thread-safe wrapper around python-chess SimpleEngine with auto-recovery on engine crash."""
 
     def __init__(
         self,
@@ -284,7 +336,33 @@ class StockfishEngine:
 
     @property
     def is_running(self) -> bool:
-        return self._engine is not None
+        with self._lock:
+            return self._engine is not None
+
+    def configure(self, options: Dict[str, object]) -> None:
+        """Thread-safely apply UCI engine options (auto-recovering if the engine died)."""
+        if not options:
+            return
+        with self._lock:
+            for attempt in range(2):
+                try:
+                    if self._engine is None:
+                        self._start_unlocked()
+                    assert self._engine is not None
+                    valid_opts = {k: v for k, v in options.items() if k in self._engine.options}
+                    if valid_opts:
+                        self._engine.configure(valid_opts)
+                    return
+                except Exception as exc:
+                    if attempt == 0 and _is_recoverable_engine_error(exc):
+                        self._restart_engine_unlocked()
+                        continue
+                    raise
+
+    def restart(self) -> None:
+        """Thread-safely close and restart the underlying Stockfish UCI process."""
+        with self._lock:
+            self._restart_engine_unlocked()
 
     def set_time_limit(self, time_limit: float) -> float:
         """Thread-safely update the default Stockfish analysis time limit."""
@@ -314,13 +392,21 @@ class StockfishEngine:
     def close(self) -> None:
         """Cleanly terminate the Stockfish UCI process."""
         with self._lock:
-            if self._engine is not None:
-                try:
-                    self._engine.quit()
-                except Exception:
-                    pass
-                finally:
-                    self._engine = None
+            self._close_unlocked()
+
+    def _close_unlocked(self) -> None:
+        if self._engine is not None:
+            try:
+                self._engine.quit()
+            except Exception:
+                pass
+            finally:
+                self._engine = None
+
+    def _restart_engine_unlocked(self) -> None:
+        """Silently tear down a dead/stale engine instance and launch a fresh Stockfish process."""
+        self._close_unlocked()
+        self._start_unlocked()
 
     def analyze(
         self,
@@ -329,8 +415,12 @@ class StockfishEngine:
         multipv: Optional[int] = None,
         play_style: Optional[str] = None,
     ) -> List[MoveSuggestion]:
-        """Return ranked move suggestions with Mate, Brilliant, and Gambit prioritization."""
+        """Return ranked move suggestions with position validation and automatic crash recovery."""
         position = board.copy(stack=False)
+
+        # Strict guard: never send invalid or impossible-piece-count positions to Stockfish
+        if not is_sane_chess_position(position):
+            return []
         if position.is_game_over():
             return []
 
@@ -344,83 +434,111 @@ class StockfishEngine:
             display_count = min(multipv or self.multipv, legal_count)
             search_multipv = min(AGGRESSIVE_MULTIPV if active_style == "aggressive" else display_count, legal_count)
 
-            if self._engine is None:
-                self._start_unlocked()
-            assert self._engine is not None
+            for attempt in range(2):
+                try:
+                    if self._engine is None:
+                        self._start_unlocked()
+                    return self._analyze_unlocked(
+                        position=position,
+                        active_style=active_style,
+                        eff_time=eff_time,
+                        display_count=display_count,
+                        search_multipv=search_multipv,
+                    )
+                except Exception as exc:
+                    if attempt == 0 and _is_recoverable_engine_error(exc):
+                        print(
+                            f"[Engine] Stockfish interrupted ({exc}) — restarting automatically...",
+                            flush=True,
+                        )
+                        self._restart_engine_unlocked()
+                        continue
+                    raise
+            return []
 
-            limit = chess.engine.Limit(time=eff_time)
-            raw_infos = self._engine.analyse(position, limit, multipv=search_multipv)
+    def _analyze_unlocked(
+        self,
+        position: chess.Board,
+        active_style: str,
+        eff_time: float,
+        display_count: int,
+        search_multipv: int,
+    ) -> List[MoveSuggestion]:
+        assert self._engine is not None
 
-            candidates = self._parse_candidates(position, raw_infos)
-            if not candidates:
-                return []
+        limit = chess.engine.Limit(time=eff_time)
+        raw_infos = self._engine.analyse(position, limit, multipv=search_multipv)
 
-            # 1. Forced Mate (M1..M5 in favor of side to move) -> single purple/gold arrow in ALL modes
-            mate_candidates = [
-                c for c in candidates
-                if c.pov_mate is not None and 1 <= c.pov_mate <= 5
-            ]
-            if mate_candidates:
-                mate_candidates.sort(key=lambda c: c.pov_mate or 999)
-                best_mate = mate_candidates[0]
-                return [self._to_suggestion(best_mate, rank=1, kind="mate", tag=f"M{best_mate.pov_mate}")]
+        candidates = self._parse_candidates(position, raw_infos)
+        if not candidates:
+            return []
 
-            # 2. Aggressive Mode: Brilliant sacrifice (within 50 cp of best, non-losing)
-            if active_style == "aggressive":
-                brilliant = self._select_brilliant(position, candidates)
-                if brilliant is not None:
-                    others = [c for c in candidates if c.uci != brilliant.uci][: max(0, display_count - 1)]
-                    result = [self._to_suggestion(brilliant, rank=1, kind="brilliant", tag="!!")]
-                    for idx, cand in enumerate(others, start=2):
-                        result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
-                    return result
+        # 1. Forced Mate (M1..M5 in favor of side to move) -> single purple/gold arrow in ALL modes
+        mate_candidates = [
+            c for c in candidates
+            if c.pov_mate is not None and 1 <= c.pov_mate <= 5
+        ]
+        if mate_candidates:
+            mate_candidates.sort(key=lambda c: c.pov_mate or 999)
+            best_mate = mate_candidates[0]
+            return [self._to_suggestion(best_mate, rank=1, kind="mate", tag=f"M{best_mate.pov_mate}")]
 
-                # 3. Aggressive Mode: Gambit book move (when it does not allow immediate forced mate)
-                gambit_entry = lookup_gambit(position)
-                if gambit_entry is not None:
-                    gambit_move = chess.Move.from_uci(gambit_entry.uci)
-                    if not _allows_mate_in_one(position, gambit_move):
-                        gambit_cand = next((c for c in candidates if c.uci == gambit_entry.uci), None)
-                        safe_gambit = True
-                        if gambit_cand is not None:
+        # 2. Aggressive Mode: Brilliant sacrifice (within 50 cp of best, non-losing)
+        if active_style == "aggressive":
+            brilliant = self._select_brilliant(position, candidates)
+            if brilliant is not None:
+                others = [c for c in candidates if c.uci != brilliant.uci][: max(0, display_count - 1)]
+                result = [self._to_suggestion(brilliant, rank=1, kind="brilliant", tag="!!")]
+                for idx, cand in enumerate(others, start=2):
+                    result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
+                return result
+
+            # 3. Aggressive Mode: Gambit book move (when it does not allow immediate forced mate)
+            gambit_entry = lookup_gambit(position)
+            if gambit_entry is not None:
+                gambit_move = chess.Move.from_uci(gambit_entry.uci)
+                if not _allows_mate_in_one(position, gambit_move):
+                    gambit_cand = next((c for c in candidates if c.uci == gambit_entry.uci), None)
+                    safe_gambit = True
+                    if gambit_cand is not None:
+                        if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
+                            safe_gambit = False
+                    else:
+                        probe_info = self._engine.analyse(
+                            position,
+                            chess.engine.Limit(time=0.04),
+                            root_moves=[gambit_move],
+                        )
+                        probe_list = self._parse_candidates(position, probe_info)
+                        if probe_list:
+                            gambit_cand = probe_list[0]
                             if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
                                 safe_gambit = False
-                        else:
-                            probe_info = self._engine.analyse(
-                                position,
-                                chess.engine.Limit(time=0.04),
-                                root_moves=[gambit_move],
+
+                    if safe_gambit:
+                        if gambit_cand is None:
+                            gambit_cand = _RawCandidate(
+                                move=gambit_move,
+                                uci=gambit_move.uci(),
+                                san=position.san(gambit_move),
+                                white_cp=None,
+                                white_mate=None,
+                                pov_cp=None,
+                                pov_mate=None,
                             )
-                            probe_list = self._parse_candidates(position, probe_info)
-                            if probe_list:
-                                gambit_cand = probe_list[0]
-                                if gambit_cand.pov_mate is not None and gambit_cand.pov_mate < 0 and abs(gambit_cand.pov_mate) <= 3:
-                                    safe_gambit = False
+                        others = [c for c in candidates if c.uci != gambit_cand.uci][: max(0, display_count - 1)]
+                        result = [
+                            self._to_suggestion(gambit_cand, rank=1, kind="gambit", tag=gambit_entry.name)
+                        ]
+                        for idx, cand in enumerate(others, start=2):
+                            result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
+                        return result
 
-                        if safe_gambit:
-                            if gambit_cand is None:
-                                gambit_cand = _RawCandidate(
-                                    move=gambit_move,
-                                    uci=gambit_move.uci(),
-                                    san=position.san(gambit_move),
-                                    white_cp=None,
-                                    white_mate=None,
-                                    pov_cp=None,
-                                    pov_mate=None,
-                                )
-                            others = [c for c in candidates if c.uci != gambit_cand.uci][: max(0, display_count - 1)]
-                            result = [
-                                self._to_suggestion(gambit_cand, rank=1, kind="gambit", tag=gambit_entry.name)
-                            ]
-                            for idx, cand in enumerate(others, start=2):
-                                result.append(self._to_suggestion(cand, rank=idx, kind="normal"))
-                            return result
-
-            # 4. Normal ranked suggestions (Green / Yellow / Red)
-            return [
-                self._to_suggestion(cand, rank=idx, kind="normal")
-                for idx, cand in enumerate(candidates[:display_count], start=1)
-            ]
+        # 4. Normal ranked suggestions (Green / Yellow / Red)
+        return [
+            self._to_suggestion(cand, rank=idx, kind="normal")
+            for idx, cand in enumerate(candidates[:display_count], start=1)
+        ]
 
     @staticmethod
     def _parse_candidates(position: chess.Board, raw_infos) -> List[_RawCandidate]:

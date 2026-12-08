@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 from .board_detector import BoardDetector, BoardRegion, _open_mss, is_valid_chessboard_frame
+from .engine import is_sane_chess_position
 from .overlay import ArrowSpec
 from .piece_recognizer import BoardReadResult, PieceRecognizer
 
@@ -31,6 +32,7 @@ class WatcherEvent:
     moves: Tuple[chess.Move, ...] = ()
     board: Optional[chess.Board] = None
     perspective: Optional[str] = None
+    force_analyze: bool = False
 
 
 def _build_patch_weights(patch_size: int = DEFAULT_PATCH_SIZE) -> np.ndarray:
@@ -712,10 +714,28 @@ def build_board_from_visual_fen(
             candidate = chess.Board(fen)
         except ValueError:
             continue
-        if candidate.is_valid():
+        if is_sane_chess_position(candidate):
             return candidate
 
     return None
+
+
+def _looks_upside_down(board: chess.Board) -> bool:
+    """Return True if White pieces/king sit on Black's starting half and vice versa (inverted perspective)."""
+    wp = [chess.square_rank(sq) for sq in board.pieces(chess.PAWN, chess.WHITE)]
+    bp = [chess.square_rank(sq) for sq in board.pieces(chess.PAWN, chess.BLACK)]
+    wk = board.king(chess.WHITE)
+    bk = board.king(chess.BLACK)
+    if wk is not None and bk is not None:
+        wk_r = chess.square_rank(wk)
+        bk_r = chess.square_rank(bk)
+        if wk_r >= 5 and bk_r <= 2:
+            if not wp or not bp or (sum(wp) / len(wp) > sum(bp) / len(bp)):
+                return True
+    if len(wp) >= 4 and len(bp) >= 4:
+        if (sum(wp) / len(wp)) - (sum(bp) / len(bp)) >= 2.0:
+            return True
+    return False
 
 
 class MoveDetectorState:
@@ -824,6 +844,111 @@ class MoveDetectorState:
             return list(event.moves)
         return []
 
+    def force_sync_frame(
+        self,
+        bgr: np.ndarray,
+        board: chess.Board,
+        perspective: str = "w",
+        now: Optional[float] = None,
+    ) -> Optional[WatcherEvent]:
+        """Immediately read and synchronize `bgr` without waiting for a move change or New Game click.
+
+        - Starting position -> auto-calibrates theme if needed & emits `new_game` (with detected perspective).
+        - Mid-game position -> emits `moves` (1-2 ply) or `resync_fen` (with inferred turn & perspective).
+        - Already synced / uncalibrated -> emits `board_found` with `force_analyze=True`.
+        """
+        if bgr is None or bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
+            return None
+        if self.check_board_visibility and not is_valid_chessboard_frame(bgr):
+            return None
+
+        self._board_visible = True
+        self._missing_streak = 0
+        self.reset_reference()
+
+        # Always seed cold-start reference so frame-diff fallback works immediately if uncalibrated
+        self._ref_patches = extract_square_patches(bgr, perspective, self.inset, self.patch_size)
+        self._ref_borders = extract_border_lab_colors(bgr, perspective)
+
+        if self.recognizer is not None:
+            # 1. Template-independent starting-position check (works on any theme & perspective)
+            start_persp = self.recognizer.detect_starting_position(bgr)
+            if start_persp is not None:
+                if not self.recognizer.has_matching_profile(bgr):
+                    self.recognizer.calibrate_from_starting_board(bgr, perspective=start_persp, save=True)
+                self._last_theme_id = self.recognizer.active_theme_id
+                self._commit_visual_fen(chess.Board().board_fen())
+                if self.verbose:
+                    side_en = "White" if start_persp == "w" else "Black"
+                    print(f"[Watcher] Instant sync -> New game ({side_en})", flush=True)
+                return WatcherEvent(
+                    kind="new_game",
+                    board=chess.Board(),
+                    perspective=start_persp,
+                    force_analyze=True,
+                )
+
+            # 2. Mid-game direct Visual-FEN sync using matched theme profile
+            matched_theme = self.recognizer.select_profile_for_board(bgr)
+            if matched_theme is not None:
+                self._last_theme_id = matched_theme
+                read_res = self.recognizer.read_board_state(bgr, perspective=perspective, auto_select_theme=False)
+                rebuilt = None
+                if read_res is not None:
+                    # Check 1-ply / 2-ply legal continuation first
+                    moves = find_moves_matching_board_fen(board, read_res.board_fen, target_squares=read_res.squares)
+                    if moves:
+                        self._commit_visual_fen(read_res.board_fen)
+                        if self.verbose:
+                            chain = " -> ".join(m.uci() for m in moves)
+                            print(f"[Watcher] Instant sync -> Move: {chain}", flush=True)
+                        return WatcherEvent(kind="moves", moves=tuple(moves), force_analyze=True)
+
+                    # Direct full-board FEN reconstruction (with highlight turn inference)
+                    if read_res.min_confidence >= 0.45:
+                        borders_lab = extract_border_lab_colors(bgr, perspective=perspective)
+                        rebuilt = build_board_from_visual_fen(read_res, borders_lab, perspective=perspective)
+
+                # If reconstruction failed OR looks upside-down (inverted perspective), try opposite perspective
+                if rebuilt is None or _looks_upside_down(rebuilt):
+                    alt_persp = "b" if perspective == "w" else "w"
+                    alt_res = self.recognizer.read_board_state(bgr, perspective=alt_persp, auto_select_theme=False)
+                    if alt_res is not None and alt_res.min_confidence >= 0.48:
+                        alt_borders = extract_border_lab_colors(bgr, perspective=alt_persp)
+                        alt_rebuilt = build_board_from_visual_fen(alt_res, alt_borders, perspective=alt_persp)
+                        if alt_rebuilt is not None and not _looks_upside_down(alt_rebuilt):
+                            self._commit_visual_fen(alt_res.board_fen)
+                            if self.verbose:
+                                print(f"[Watcher] Instant sync ({alt_persp}) -> FEN: {alt_rebuilt.fen()}", flush=True)
+                            return WatcherEvent(
+                                kind="resync_fen",
+                                board=alt_rebuilt,
+                                perspective=alt_persp,
+                                force_analyze=True,
+                            )
+
+                if rebuilt is not None and read_res is not None:
+                    self._commit_visual_fen(read_res.board_fen)
+                    if rebuilt.board_fen() == board.board_fen() and rebuilt.turn == board.turn:
+                        return WatcherEvent(
+                            kind="board_found",
+                            board=rebuilt,
+                            perspective=perspective,
+                            force_analyze=True,
+                        )
+                    if self.verbose:
+                        print(f"[Watcher] Instant sync -> FEN: {rebuilt.fen()}", flush=True)
+                    return WatcherEvent(
+                        kind="resync_fen",
+                        board=rebuilt,
+                        perspective=perspective,
+                        force_analyze=True,
+                    )
+
+        if self.verbose:
+            print("[Watcher] Board visible — resuming tracking", flush=True)
+        return WatcherEvent(kind="board_found", force_analyze=True)
+
     def process_frame_event(
         self,
         bgr: np.ndarray,
@@ -831,8 +956,9 @@ class MoveDetectorState:
         perspective: str = "w",
         valid_mask: Optional[np.ndarray] = None,
         now: Optional[float] = None,
+        force_sync: bool = False,
     ) -> Optional[WatcherEvent]:
-        """Process a captured board frame, enforcing 8x8 visibility and multi-theme selection."""
+        """Process a captured board frame, enforcing 8x8 visibility and immediate sync on board_found."""
         if bgr is None or bgr.size == 0 or bgr.shape[0] < 32 or bgr.shape[1] < 32:
             return self._handle_missing_board_frame()
 
@@ -842,11 +968,11 @@ class MoveDetectorState:
 
             self._missing_streak = 0
             if not self._board_visible:
-                self._board_visible = True
-                self.reset_reference()
-                if self.verbose:
-                    print("[Watcher] Board visible — resuming tracking", flush=True)
-                return WatcherEvent(kind="board_found")
+                # Board just appeared / returned -> read & sync immediately without waiting for a move!
+                return self.force_sync_frame(bgr, board, perspective=perspective, now=now)
+
+        if force_sync:
+            return self.force_sync_frame(bgr, board, perspective=perspective, now=now)
 
         ts = now if now is not None else time.monotonic()
 
@@ -855,10 +981,10 @@ class MoveDetectorState:
             matched_theme = self.recognizer.select_profile_for_board(bgr)
             if matched_theme is not None:
                 if self._last_theme_id is not None and matched_theme != self._last_theme_id:
-                    # User switched between Chess.com / Lichess themes -> re-anchor immediately
-                    self.reset_reference()
+                    # User switched between Chess.com / Lichess themes -> sync immediately
                     if self.verbose:
                         print(f"[Recognizer] Switched theme profile -> {matched_theme}", flush=True)
+                    return self.force_sync_frame(bgr, board, perspective=perspective, now=now)
                 self._last_theme_id = matched_theme
                 return self._process_visual_fen(bgr, board, perspective, ts)
 
@@ -1019,15 +1145,13 @@ class MoveDetectorState:
                         f"[Recognizer] Calibrated theme '{self._last_theme_id}' ({side_en})",
                         flush=True,
                     )
-                if board.ply() > 0 or start_persp != perspective:
-                    res = self.recognizer.read_board_state(bgr, perspective=perspective, auto_select_theme=False)
-                    self._stable_fen = board.board_fen()
-                    self._pending_fen = res.board_fen if res is not None else chess.Board().board_fen()
-                    self._pending_since = ts
-                    self._visual_streak = 1
-                    return None
                 self._commit_visual_fen(chess.Board().board_fen())
-                return None
+                return WatcherEvent(
+                    kind="new_game",
+                    board=chess.Board(),
+                    perspective=start_persp,
+                    force_analyze=True,
+                )
 
         curr_patches = extract_square_patches(bgr, perspective, self.inset, self.patch_size)
         curr_borders = extract_border_lab_colors(bgr, perspective)
@@ -1120,6 +1244,7 @@ class MoveWatcher:
         self._get_fallback_arrows = get_fallback_arrows
 
         self._lock = threading.Lock()
+        self._state_lock = threading.Lock()
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
@@ -1128,6 +1253,7 @@ class MoveWatcher:
         self._board: chess.Board = chess.Board()
         self._paused: bool = False
         self._pending_reset: bool = True
+        self._pending_force_sync: bool = False
         self._pending_visibility: Optional[bool] = None
 
         self._state = MoveDetectorState(
@@ -1160,19 +1286,67 @@ class MoveWatcher:
             self._paused = bool(paused)
             if was_paused and not self._paused:
                 self._pending_reset = True
+                self._pending_force_sync = True
 
     def set_region(
         self,
         region: Optional[BoardRegion],
         reset_reference: bool = True,
         initially_visible: Optional[bool] = None,
+        force_sync: bool = True,
     ) -> None:
         with self._lock:
             self._region = region
             if reset_reference:
                 self._pending_reset = True
+            if force_sync and region is not None:
+                self._pending_force_sync = True
             if initially_visible is not None:
                 self._pending_visibility = bool(initially_visible)
+
+    def request_force_sync(self) -> None:
+        """Schedule an immediate full-board read & sync on the next watcher poll."""
+        with self._lock:
+            self._pending_force_sync = True
+
+    def force_sync_frame(self, bgr: np.ndarray) -> Optional[WatcherEvent]:
+        """Synchronously read `bgr` and return the resulting sync event without waiting for a move."""
+        with self._lock:
+            perspective = self._perspective
+            board_snap = self._board.copy(stack=False)
+            self._pending_reset = False
+            self._pending_force_sync = False
+            self._pending_visibility = None
+
+        with self._state_lock:
+            event = self._state.force_sync_frame(bgr, board_snap, perspective=perspective)
+
+        if event is None:
+            return None
+
+        with self._lock:
+            if event.kind == "moves":
+                applied: List[chess.Move] = []
+                for mv in event.moves:
+                    if mv in self._board.legal_moves:
+                        self._board.push(mv)
+                        applied.append(mv)
+                    else:
+                        break
+                if not applied:
+                    return None
+                return WatcherEvent(kind="moves", moves=tuple(applied), force_analyze=event.force_analyze)
+            if event.kind == "new_game":
+                self._board = chess.Board()
+                if event.perspective in ("w", "b"):
+                    self._perspective = event.perspective
+                return event
+            if event.kind == "resync_fen" and event.board is not None:
+                self._board = event.board.copy(stack=False)
+                if event.perspective in ("w", "b"):
+                    self._perspective = event.perspective
+                return event
+            return event
 
     def set_perspective(self, perspective: str, reset_reference: bool = True) -> None:
         with self._lock:
@@ -1203,41 +1377,45 @@ class MoveWatcher:
                     board_snap = self._board.copy(stack=False)
                     need_reset = self._pending_reset
                     self._pending_reset = False
+                    need_force_sync = self._pending_force_sync
+                    self._pending_force_sync = False
                     pending_vis = self._pending_visibility
                     self._pending_visibility = None
 
-                if pending_vis is not None:
-                    self._state.set_board_visible(pending_vis)
+                with self._state_lock:
+                    if pending_vis is not None:
+                        self._state.set_board_visible(pending_vis)
 
-                if need_reset:
-                    self._state.reset_reference()
+                    if need_reset:
+                        self._state.reset_reference()
 
-                if not paused and region is not None:
-                    try:
-                        frame = self.detector.capture_board(region, sct=sct)
-                        valid_mask = None
-                        if self._get_fallback_arrows is not None and not self.recognizer.has_matching_profile(frame):
-                            arrows = self._get_fallback_arrows()
-                            if arrows:
-                                valid_mask = build_arrow_valid_mask(
-                                    board_shape=(frame.shape[0], frame.shape[1]),
-                                    region=region,
-                                    arrows=arrows,
-                                    perspective=perspective,
-                                    inset=self._state.inset,
-                                    patch_size=self._state.patch_size,
-                                )
+                    if not paused and region is not None:
+                        try:
+                            frame = self.detector.capture_board(region, sct=sct)
+                            valid_mask = None
+                            if self._get_fallback_arrows is not None and not self.recognizer.has_matching_profile(frame):
+                                arrows = self._get_fallback_arrows()
+                                if arrows:
+                                    valid_mask = build_arrow_valid_mask(
+                                        board_shape=(frame.shape[0], frame.shape[1]),
+                                        region=region,
+                                        arrows=arrows,
+                                        perspective=perspective,
+                                        inset=self._state.inset,
+                                        patch_size=self._state.patch_size,
+                                    )
 
-                        event = self._state.process_frame_event(
-                            bgr=frame,
-                            board=board_snap,
-                            perspective=perspective,
-                            valid_mask=valid_mask,
-                        )
-                        if event is not None:
-                            self._dispatch_event(event)
-                    except Exception:
-                        pass
+                            event = self._state.process_frame_event(
+                                bgr=frame,
+                                board=board_snap,
+                                perspective=perspective,
+                                valid_mask=valid_mask,
+                                force_sync=need_force_sync,
+                            )
+                            if event is not None:
+                                self._dispatch_event(event)
+                        except Exception:
+                            pass
 
                 elapsed = time.perf_counter() - t0
                 sleep_time = max(0.01, self.poll_interval - elapsed)
@@ -1246,7 +1424,7 @@ class MoveWatcher:
     def _dispatch_event(self, event: WatcherEvent) -> None:
         emitted: Optional[WatcherEvent] = None
         with self._lock:
-            if self._pending_reset and event.kind not in ("board_lost", "board_found"):
+            if self._pending_reset and not event.force_analyze and event.kind not in ("board_lost", "board_found"):
                 return
             if event.kind == "moves":
                 applied: List[chess.Move] = []
@@ -1257,7 +1435,7 @@ class MoveWatcher:
                     else:
                         break
                 if applied:
-                    emitted = WatcherEvent(kind="moves", moves=tuple(applied))
+                    emitted = WatcherEvent(kind="moves", moves=tuple(applied), force_analyze=event.force_analyze)
             elif event.kind == "new_game":
                 self._board = chess.Board()
                 if event.perspective in ("w", "b"):
@@ -1265,6 +1443,8 @@ class MoveWatcher:
                 emitted = event
             elif event.kind == "resync_fen" and event.board is not None:
                 self._board = event.board.copy(stack=False)
+                if event.perspective in ("w", "b"):
+                    self._perspective = event.perspective
                 emitted = event
             elif event.kind in ("board_lost", "board_found"):
                 emitted = event
