@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import chess
 import chess.engine
@@ -116,8 +117,15 @@ class MoveSuggestion:
         return "—"
 
 
+def _engine_popen_kwargs() -> Dict[str, Any]:
+    """Return platform-specific popen_uci kwargs (hides console window on Windows GUI builds)."""
+    if sys.platform == "win32":
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)}
+    return {}
+
+
 def _bundled_stockfish_candidates() -> List[str]:
-    """Return candidate Stockfish paths bundled inside a frozen PyInstaller / macOS .app package."""
+    """Return candidate Stockfish paths bundled inside a frozen PyInstaller / macOS .app / Windows .exe package."""
     candidates: List[str] = []
     names = ("stockfish.exe", "stockfish") if sys.platform == "win32" else ("stockfish",)
 
@@ -132,8 +140,9 @@ def _bundled_stockfish_candidates() -> List[str]:
         exe_dir = Path(sys.executable).resolve().parent
         contents_dir = exe_dir.parent
         for name in names:
-            candidates.append(str(contents_dir / "Resources" / "bin" / name))
-            candidates.append(str(contents_dir / "Frameworks" / "bin" / name))
+            if sys.platform == "darwin":
+                candidates.append(str(contents_dir / "Resources" / "bin" / name))
+                candidates.append(str(contents_dir / "Frameworks" / "bin" / name))
             candidates.append(str(exe_dir / "bin" / name))
             candidates.append(str(exe_dir / name))
 
@@ -230,7 +239,7 @@ def validate_stockfish_binary(path: str) -> Tuple[bool, str]:
 
     engine: Optional[chess.engine.SimpleEngine] = None
     try:
-        engine = chess.engine.SimpleEngine.popen_uci(expanded)
+        engine = chess.engine.SimpleEngine.popen_uci(expanded, **_engine_popen_kwargs())
         return (True, expanded)
     except Exception as exc:
         return (False, str(exc))
@@ -712,7 +721,7 @@ class StockfishEngine:
         )
 
     def _start_unlocked(self) -> None:
-        engine = chess.engine.SimpleEngine.popen_uci(self.path)
+        engine = chess.engine.SimpleEngine.popen_uci(self.path, **_engine_popen_kwargs())
         config: dict[str, int] = {}
         if "Threads" in engine.options:
             config["Threads"] = self._threads

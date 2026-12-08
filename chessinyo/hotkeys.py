@@ -40,6 +40,20 @@ MACOS_KEYCODE_ACTIONS: Dict[int, str] = {
     VK_P: "toggle_live",
 }
 
+# Windows RegisterHotKey constants (Ctrl+Shift+H/R/N/P)
+WIN_MOD_CONTROL: int = 0x0002
+WIN_MOD_SHIFT: int = 0x0004
+WIN_MOD_NOREPEAT: int = 0x4000
+WIN_WM_HOTKEY: int = 0x0312
+WIN_WM_QUIT: int = 0x0012
+
+WIN_HOTKEY_SPECS: Dict[int, tuple[int, str]] = {
+    1: (ord("H"), "toggle_arrows"),
+    2: (ord("R"), "redetect"),
+    3: (ord("N"), "new_game"),
+    4: (ord("P"), "toggle_live"),
+}
+
 
 def has_accessibility_permission() -> bool:
     """Return True if macOS Accessibility permission is granted (non-intrusive, never prompts)."""
@@ -105,6 +119,7 @@ class GlobalHotkeyManager(QObject):
         self._run_loop_ref: Optional[int] = None
         self._tap_ref: Optional[int] = None
         self._c_callback = None
+        self._win_thread_id: Optional[int] = None
         self._pynput_listener = None
 
     @property
@@ -124,6 +139,9 @@ class GlobalHotkeyManager(QObject):
 
         if sys.platform == "darwin":
             return self._start_macos_quartz()
+        if sys.platform == "win32":
+            if self._start_windows_hotkeys():
+                return True
         return self._start_pynput_fallback()
 
     def stop(self) -> None:
@@ -133,7 +151,10 @@ class GlobalHotkeyManager(QObject):
 
         if sys.platform == "darwin":
             self._stop_macos_quartz()
-        elif self._pynput_listener is not None:
+        elif sys.platform == "win32":
+            self._stop_windows_hotkeys()
+
+        if self._pynput_listener is not None:
             try:
                 self._pynput_listener.stop()
             except Exception:
@@ -307,6 +328,76 @@ class GlobalHotkeyManager(QObject):
             cf.CFRunLoopStop.argtypes = [ctypes.c_void_p]
             cf.CFRunLoopStop.restype = None
             cf.CFRunLoopStop(run_loop)
+        except Exception:
+            pass
+
+    def _start_windows_hotkeys(self) -> bool:
+        """Zero-dependency native Win32 RegisterHotKey listener for Ctrl+Shift+H/R/N/P."""
+        windll = getattr(ctypes, "windll", None)
+        if windll is None:
+            return False
+
+        ready = threading.Event()
+        started_ok = [False]
+
+        def _worker() -> None:
+            registered: list[int] = []
+            try:
+                from ctypes import wintypes
+
+                user32 = windll.user32
+                kernel32 = windll.kernel32
+                self._win_thread_id = int(kernel32.GetCurrentThreadId())
+
+                mods = WIN_MOD_CONTROL | WIN_MOD_SHIFT | WIN_MOD_NOREPEAT
+                for hk_id, (vk, _action) in WIN_HOTKEY_SPECS.items():
+                    if user32.RegisterHotKey(None, hk_id, mods, vk):
+                        registered.append(hk_id)
+
+                if not registered:
+                    self._active = False
+                    ready.set()
+                    return
+
+                started_ok[0] = True
+                self._active = True
+                ready.set()
+
+                msg = wintypes.MSG()
+                while not self._stop_event.is_set():
+                    ret = int(user32.GetMessageW(ctypes.byref(msg), None, 0, 0))
+                    if ret <= 0:
+                        break
+                    if msg.message == WIN_WM_HOTKEY:
+                        spec = WIN_HOTKEY_SPECS.get(int(msg.wParam))
+                        if spec is not None:
+                            self.dispatch_action(spec[1])
+            except Exception:
+                self._active = False
+                ready.set()
+            finally:
+                try:
+                    user32 = windll.user32
+                    for hk_id in registered:
+                        user32.UnregisterHotKey(None, hk_id)
+                except Exception:
+                    pass
+                self._win_thread_id = None
+                self._active = False
+
+        self._thread = threading.Thread(target=_worker, name="global-hotkeys-win", daemon=True)
+        self._thread.start()
+        ready.wait(timeout=1.5)
+        return started_ok[0]
+
+    def _stop_windows_hotkeys(self) -> None:
+        tid = self._win_thread_id
+        if not tid:
+            return
+        try:
+            windll = getattr(ctypes, "windll", None)
+            if windll is not None:
+                windll.user32.PostThreadMessageW(tid, WIN_WM_QUIT, 0, 0)
         except Exception:
             pass
 

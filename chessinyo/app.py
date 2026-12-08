@@ -11,7 +11,7 @@ from typing import Callable, List, Optional, Sequence
 
 import chess
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtGui import QDesktopServices, QIcon
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -1106,10 +1106,27 @@ def _collect_qt_screens(app: QApplication) -> List[ScreenInfo]:
     ]
 
 
+def _find_app_icon_path() -> Optional[Path]:
+    """Locate bundled or workspace assets/icon.png for Qt window/dock/taskbar icon."""
+    candidates: List[Path] = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass) / "assets" / "icon.png")
+    candidates.append(Path(__file__).resolve().parent.parent / "assets" / "icon.png")
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
 def main() -> int:
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("Chessinyo")
+
+    icon_path = _find_app_icon_path()
+    if icon_path is not None:
+        app.setWindowIcon(QIcon(str(icon_path)))
 
     qt_screens = _collect_qt_screens(app)
     primary = app.primaryScreen()
