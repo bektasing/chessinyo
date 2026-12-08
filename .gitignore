@@ -48,6 +48,11 @@ env/
 .project
 .pydevproject
 
+# Packaging / Distribution
+build/
+dist/
+*.dmg
+
 # Local Debug / Logs & Personal Calibration
 *.log
 debug_captures/
