@@ -75,6 +75,24 @@ fi
 
 echo "[3/4] Verified bundled Stockfish: $BUNDLED_SF"
 
+# Verify bundled gambits.json exists inside Chessinyo.app (and raw .pgn files are excluded)
+BUNDLED_GAMBITS=""
+for cand in \
+    "$APP_BUNDLE/Contents/Resources/assets/gambits/gambits.json" \
+    "$APP_BUNDLE/Contents/Frameworks/assets/gambits/gambits.json" \
+    "$APP_BUNDLE/Contents/MacOS/assets/gambits/gambits.json"; do
+    if [ -f "$cand" ]; then
+        BUNDLED_GAMBITS="$cand"
+        break
+    fi
+done
+
+if [ -z "$BUNDLED_GAMBITS" ]; then
+    echo "[Error] Bundled gambits.json missing inside $APP_BUNDLE" >&2
+    exit 1
+fi
+echo "      Verified bundled gambits.json: $BUNDLED_GAMBITS"
+
 # 4. Create drag-and-drop DMG via hdiutil
 STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/chessinyo-dmg.XXXXXX")"
 trap 'rm -rf "$STAGING_DIR"' EXIT

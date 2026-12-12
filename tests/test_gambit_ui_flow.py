@@ -233,11 +233,15 @@ class TestControlPanelGambitTab(unittest.TestCase):
         self.assertEqual(emitted[-1], "alien_gambit")
         self.assertEqual(self.panel._gambit_buttons["alien_gambit"].objectName(), "gambitBtnLocked")
 
-        # Update with Win note and verify EN -> TR live re-translation
+        # Update with Win note and verify EN -> TR live re-translation (zero hardcoded English)
         self.panel.set_locked_gambit_state("alien_gambit", in_book=True, note="Win 64% (1.2k games)")
         _pump_events()
         self.assertIn("Alien Gambit • In Book", self.panel.gambit_status_text)
         self.assertIn("Win 64%", self.panel.gambit_status_text)
+        self.assertEqual(
+            self.panel._gambit_status_label.toolTip(),
+            "Alien Gambit • In Book · Win 64% (1.2k games)",
+        )
 
         self.panel.set_language("tr")
         _pump_events()
@@ -246,19 +250,27 @@ class TestControlPanelGambitTab(unittest.TestCase):
         self.assertEqual(self.panel._black_group_header.text(), "SİYAH")
         self.assertEqual(self.panel._gambit_clear_btn.text(), "Temizle")
         self.assertIn("Alien Gambiti • Kitap", self.panel.gambit_status_text)
-        self.assertIn("Win 64%", self.panel.gambit_status_text)
+        self.assertIn("Kazanma %64", self.panel.gambit_status_text)
+        self.assertNotIn("Win ", self.panel.gambit_status_text)
+        self.assertEqual(
+            self.panel._gambit_status_label.toolTip(),
+            "Alien Gambiti • Kitap · Kazanma %64 (1.2k oyun)",
+        )
 
-        # Out-of-book status in TR and EN
-        self.panel.set_locked_gambit_state("alien_gambit", in_book=False, note="")
+        # Out-of-book status in TR and EN (including longest gambit name elision check)
+        self.panel.set_locked_gambit_state("blackburne_shilling", in_book=False, note="")
         _pump_events()
         self.assertIn("Kitap bitti (Agresif Motor)", self.panel.gambit_status_text)
-        self.assertEqual(self.panel._gambit_buttons["alien_gambit"].objectName(), "gambitBtnLockedOut")
+        self.assertEqual(self.panel._gambit_buttons["blackburne_shilling"].objectName(), "gambitBtnLockedOut")
+        self.assertLessEqual(self.panel.width(), ControlPanel.PANEL_WIDTH)
 
         self.panel.set_language("en")
         _pump_events()
         self.assertIn("Out of Book (Aggressive Engine)", self.panel.gambit_status_text)
+        self.assertLessEqual(self.panel.width(), ControlPanel.PANEL_WIDTH)
 
-        # Mini Bar collapsed shows slim locked strip safely
+        # Mini Bar collapsed shows slim locked strip safely without position drift
+        pos_before = self.panel.pos()
         self.panel.set_drawer_open(False)
         _pump_events()
         self.assertTrue(self.panel._mini_gambit_bar.isVisible())
@@ -266,6 +278,7 @@ class TestControlPanelGambitTab(unittest.TestCase):
             self.panel.height(),
             ControlPanel.MINI_BAR_HEIGHT + ControlPanel.MINI_GAMBIT_BAR_HEIGHT,
         )
+        self.assertEqual(self.panel.pos(), pos_before)
 
         # Clear button unlocks cleanly
         self.panel._gambit_clear_btn.click()
@@ -274,6 +287,46 @@ class TestControlPanelGambitTab(unittest.TestCase):
         self.assertEqual(emitted[-1], None)
         self.assertFalse(self.panel._mini_gambit_bar.isVisible())
         self.assertEqual(self.panel.height(), ControlPanel.MINI_BAR_HEIGHT)
+        self.assertEqual(self.panel.pos(), pos_before)
+
+    def test_drawer_tab_switch_never_bloats_settings_height(self) -> None:
+        self.panel.set_drawer_open(True)
+        self.panel.set_drawer_tab("settings")
+        _pump_events()
+        settings_h_before = self.panel.height()
+
+        self.panel.set_drawer_tab("gambits")
+        _pump_events()
+        gambits_h = self.panel.height()
+        self.assertGreater(gambits_h, settings_h_before)
+
+        self.panel.set_drawer_tab("settings")
+        _pump_events()
+        settings_h_after = self.panel.height()
+        self.assertEqual(settings_h_after, settings_h_before)
+
+    def test_corrupt_gambits_json_graceful_empty_fallback(self) -> None:
+        from chessinyo import gambit_book
+
+        real_json = Path(__file__).resolve().parent.parent / "assets" / "gambits" / "gambits.json"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            corrupt = Path(tmpdir) / "gambits.json"
+            corrupt.write_text("{corrupt json!!!", encoding="utf-8")
+            try:
+                gambit_book.reload_gambits(corrupt)
+                self.assertEqual(gambit_book.list_gambits(), [])
+                empty_panel = ControlPanel(language="en")
+                try:
+                    empty_panel.show()
+                    empty_panel.set_drawer_open(True)
+                    empty_panel.set_drawer_tab("gambits")
+                    _pump_events()
+                    self.assertTrue(empty_panel._gambit_empty_label.isVisible())
+                    self.assertFalse(empty_panel._white_group_header.isVisible())
+                finally:
+                    empty_panel.close()
+            finally:
+                gambit_book.reload_gambits(real_json)
 
 
 class TestHybridBookAndAggressiveEngineFlow(unittest.TestCase):
@@ -392,6 +445,145 @@ class TestHybridBookAndAggressiveEngineFlow(unittest.TestCase):
         self.controller._on_watcher_event(WatcherEvent(kind="board_lost"))
         _pump_events()
         self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+    def test_stale_stockfish_result_cannot_overwrite_golden_book_arrow(self) -> None:
+        """Race-condition guard: slow earlier Stockfish job must never overwrite instant golden arrow."""
+        started = threading.Event()
+        release = threading.Event()
+        orig_analyze = self.stub_engine.analyze
+
+        def _slow_first_analyze(board, **kwargs):
+            started.set()
+            release.wait(timeout=3.0)
+            return orig_analyze(board, **kwargs)
+
+        self.stub_engine.analyze = _slow_first_analyze  # type: ignore[method-assign]
+
+        # 1. Trigger a normal Stockfish job on startpos (request_id = 1) that blocks inside worker
+        with self.controller._state_lock:
+            self.controller.board = chess.Board()
+        self.controller.schedule_analysis()
+        self.assertTrue(started.wait(timeout=2.0), "Worker thread did not start slow analyze()")
+
+        # 2. While worker is still running, transition to 1. e4 c6 and lock Alien Gambit -> instant golden d2d4
+        with self.controller._state_lock:
+            self.controller.board = _board_from_sans("e4", "c6")
+        self.controller.on_gambit_lock_changed("alien_gambit")
+        _pump_events()
+
+        golden = self.overlay.get_visible_arrows()
+        self.assertEqual(len(golden), 1)
+        self.assertEqual(golden[0].uci, "d2d4")
+        self.assertEqual(golden[0].kind, "gambit_book")
+        self.assertTrue(golden[0].is_gambit_book)
+
+        # 3. Release the stale worker so it finishes and emits _analysis_finished(stale_id)
+        release.set()
+        time.sleep(0.08)
+        _pump_events(cycles=10)
+
+        # Golden book arrow MUST still be intact (not overwritten by stale Stockfish result)
+        after_stale = self.overlay.get_visible_arrows()
+        self.assertEqual(len(after_stale), 1)
+        self.assertEqual(after_stale[0].uci, "d2d4")
+        self.assertEqual(after_stale[0].kind, "gambit_book")
+        self.assertTrue(after_stale[0].is_gambit_book)
+
+    def test_side_mismatch_rejected_and_auto_cleared_on_flip(self) -> None:
+        # Playing White with visible board: locking a Black gambit is rejected
+        self.controller.on_gambit_lock_changed("stafford_gambit")
+        _pump_events()
+        self.assertIsNone(self.controller.locked_gambit_id)
+        self.assertIsNone(self.panel.locked_gambit_id)
+
+        # Lock a White gambit, then flip side to Black -> auto-clears lock
+        self.controller.on_gambit_lock_changed("alien_gambit")
+        _pump_events()
+        self.assertEqual(self.controller.locked_gambit_id, "alien_gambit")
+
+        self.controller.on_perspective_changed("b")
+        _pump_events()
+        self.assertIsNone(self.controller.locked_gambit_id)
+        self.assertIsNone(self.panel.locked_gambit_id)
+
+        # Pre-lock Black gambit when no board is calibrated, then board_found as White -> auto-clears
+        with self.controller._state_lock:
+            self.controller.region = None
+            self.controller.board_visible = False
+        self.controller.on_gambit_lock_changed("stafford_gambit")
+        _pump_events()
+        self.assertEqual(self.controller.locked_gambit_id, "stafford_gambit")
+
+        with self.controller._state_lock:
+            self.controller.region = self.region
+        self.controller._on_watcher_event(
+            WatcherEvent(kind="board_found", board=chess.Board(), perspective="w", force_analyze=True)
+        )
+        _pump_events()
+        self.assertIsNone(self.controller.locked_gambit_id)
+
+    def test_user_self_deviation_and_temporary_board_lost_preserve_out_of_book(self) -> None:
+        # Lock Alien Gambit on 1. e4 c6, then USER deviates with 2. Nf3 instead of 2. d4
+        with self.controller._state_lock:
+            self.controller.board = _board_from_sans("e4", "c6")
+        self.controller.on_gambit_lock_changed("alien_gambit")
+        _pump_events()
+        self.assertIn("In Book", self.panel.gambit_status_text)
+
+        # User plays 2. Nf3 (self-deviation) -> opponent's turn -> immediately Out of Book
+        self.controller._on_watcher_event(WatcherEvent(kind="moves", moves=(chess.Move.from_uci("g1f3"),)))
+        _pump_events()
+        self.assertIn("Out of Book (Aggressive Engine)", self.panel.gambit_status_text)
+        self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+        # Opponent replies 2... d5 -> White's turn -> falls back to Aggressive Stockfish
+        self.stub_engine.reset_calls()
+        self.controller._on_watcher_event(WatcherEvent(kind="moves", moves=(chess.Move.from_uci("d7d5"),)))
+        self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+        time.sleep(0.05)
+        _pump_events()
+        self.assertEqual(self.stub_engine.calls[0]["play_style"], "aggressive")
+        self.assertFalse(self.overlay.get_visible_arrows()[0].is_gambit_book)
+
+        # Temporary board_lost mid-game preserves Out of Book status (does NOT revert to golden In Book)
+        self.controller._on_watcher_event(WatcherEvent(kind="board_lost"))
+        _pump_events()
+        self.assertIn("Out of Book (Aggressive Engine)", self.panel.gambit_status_text)
+
+    def test_e2e_alien_ng5_h6_nxf7_and_stafford_black_golden_flows(self) -> None:
+        # Alien Gambit: 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Ng5 h6 -> instant golden Nxf7
+        b_alien = _board_from_sans("e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Nf6", "Ng5")
+        with self.controller._state_lock:
+            self.controller.perspective = "w"
+            self.controller.board = b_alien.copy(stack=False)
+        self.controller.on_gambit_lock_changed("alien_gambit")
+        _pump_events()
+
+        self.stub_engine.reset_calls()
+        self.controller._on_watcher_event(WatcherEvent(kind="moves", moves=(chess.Move.from_uci("h7h6"),)))
+        _pump_events()
+        self.assertEqual(len(self.stub_engine.calls), 0)
+        arrows = self.overlay.get_visible_arrows()
+        self.assertEqual(len(arrows), 1)
+        self.assertEqual(arrows[0].uci, "g5f7")
+        self.assertTrue(arrows[0].is_gambit_book)
+
+        # Stafford Gambit (Black): 1. e4 e5 2. Nf3 Nf6 3. Nxe5 -> instant golden Nc6
+        b_stafford = _board_from_sans("e4", "e5", "Nf3", "Nf6", "Nxe5")
+        with self.controller._state_lock:
+            self.controller.perspective = "b"
+            self.controller.board = b_stafford.copy(stack=False)
+            self.controller.locked_gambit_id = None
+        self.stub_engine.reset_calls()
+        self.controller.on_gambit_lock_changed("stafford_gambit")
+        _pump_events()
+
+        self.assertEqual(len(self.stub_engine.calls), 0)
+        s_arrows = self.overlay.get_visible_arrows()
+        self.assertEqual(len(s_arrows), 1)
+        self.assertEqual(s_arrows[0].uci, "b8c6")
+        self.assertEqual(s_arrows[0].kind, "gambit_book")
+        self.assertTrue(s_arrows[0].is_gambit_book)
 
     def test_stockfish_engine_analyze_hybrid_book_and_aggressive_fallback(self) -> None:
         engine = StockfishEngine(stockfish_path="/fake/stockfish", play_style="normal")

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Optional, Sequence
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import chess
 from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QColor, QFont, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QApplication,
     QFrame,
@@ -276,17 +277,41 @@ QPushButton#gambitBtnLockedOut:hover {
 """
 
 
-def _compact_gambit_note(note: str) -> str:
-    """Return a concise single-line summary for win-rate notes (e.g. 'Win 64%')."""
+_WIN_NOTE_RE = re.compile(
+    r"^Win\s+(\d+)%(?:\s*\(([^)]+?)\s+games?\))?$",
+    re.IGNORECASE,
+)
+
+
+def _format_localized_gambit_note(note: str, lang: str) -> Tuple[str, str]:
+    """Return ``(short_note, full_note)`` localized for EN/TR without hardcoded English."""
     text = (note or "").strip()
     if not text:
-        return ""
+        return ("", "")
+
     lower = text.lower()
-    if lower in ("main line", "gambit sideline"):
-        return ""
-    if text.startswith("Win ") and "(" in text:
-        return text.split("(", 1)[0].strip()
-    return text
+    if lower == "main line":
+        return ("", tr("gambit_note_main_line", lang))
+    if lower == "gambit sideline":
+        return ("", tr("gambit_note_sideline", lang))
+
+    match = _WIN_NOTE_RE.match(text)
+    if match:
+        pct = match.group(1)
+        games = match.group(2)
+        short = tr("gambit_note_win_short", lang, pct=pct)
+        full = tr("gambit_note_win_full", lang, pct=pct, games=games) if games else short
+        return (short, full)
+
+    return (text, text)
+
+
+def _elide_single_line(label: QLabel, text: str, max_width: int) -> str:
+    """Elide single-line label text cleanly with an ellipsis so it never overflows."""
+    if max_width <= 20:
+        return text
+    fm = QFontMetrics(label.font())
+    return fm.elidedText(text, Qt.TextElideMode.ElideRight, max_width)
 
 
 class BoardCalibrationOverlay(QWidget):
@@ -562,6 +587,7 @@ class ControlPanel(QWidget):
         self._locked_gambit_id: Optional[str] = None
         self._locked_in_book: bool = True
         self._locked_note: str = ""
+        self._gambit_status_full_text: str = ""
 
         # Structured status state so instant EN/TR switching re-translates status seamlessly
         self._status_key: Optional[str] = "status_no_board"
@@ -599,7 +625,7 @@ class ControlPanel(QWidget):
 
     @property
     def gambit_status_text(self) -> str:
-        return self._gambit_status_label.text()
+        return self._gambit_status_full_text or self._gambit_status_label.text()
 
     @property
     def language(self) -> str:
@@ -634,11 +660,11 @@ class ControlPanel(QWidget):
         card_layout.setContentsMargins(0, 0, 0, 0)
         card_layout.setSpacing(0)
 
-        # --- 1. Single-row Mini Bar (~42px height): [● Status] · [Live] · [Arrows] · [⚙] · [×] ---
+        # --- 1. Single-row Mini Bar (~42px total height incl. 2px card border) ---
         self._mini_bar = QWidget(self._card)
-        self._mini_bar.setFixedHeight(self.MINI_BAR_HEIGHT)
+        self._mini_bar.setFixedHeight(self.MINI_BAR_HEIGHT - 2)
         bar_row = QHBoxLayout(self._mini_bar)
-        bar_row.setContentsMargins(10, 6, 8, 6)
+        bar_row.setContentsMargins(10, 5, 8, 5)
         bar_row.setSpacing(6)
 
         self._accent_dot = QLabel("●")
@@ -688,7 +714,8 @@ class ControlPanel(QWidget):
         mini_gambit_row.setSpacing(6)
 
         self._mini_gambit_label = QLabel("")
-        self._mini_gambit_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self._mini_gambit_label.setMinimumWidth(0)
+        self._mini_gambit_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._mini_gambit_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         mini_gambit_row.addWidget(self._mini_gambit_label, stretch=1)
 
@@ -827,7 +854,8 @@ class ControlPanel(QWidget):
         gstatus_row.setSpacing(6)
 
         self._gambit_status_label = QLabel("")
-        self._gambit_status_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self._gambit_status_label.setMinimumWidth(0)
+        self._gambit_status_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._gambit_status_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         gstatus_row.addWidget(self._gambit_status_label, stretch=1)
 
@@ -840,9 +868,17 @@ class ControlPanel(QWidget):
 
         gambits_layout.addWidget(self._gambit_status_frame)
 
+        # Empty-book fallback label (shown only if gambits.json is missing or empty)
+        self._gambit_empty_label = QLabel("")
+        self._gambit_empty_label.setObjectName("permNote")
+        self._gambit_empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._gambit_empty_label.setVisible(not bool(self._gambits_catalog))
+        gambits_layout.addWidget(self._gambit_empty_label)
+
         # White Gambits group (5)
         self._white_group_header = QLabel("")
         self._white_group_header.setObjectName("gambitGroupHeader")
+        self._white_group_header.setVisible(bool(self._gambits_catalog))
         gambits_layout.addWidget(self._white_group_header)
 
         for item in self._gambits_catalog:
@@ -860,6 +896,7 @@ class ControlPanel(QWidget):
         # Black Gambits group (5)
         self._black_group_header = QLabel("")
         self._black_group_header.setObjectName("gambitGroupHeader")
+        self._black_group_header.setVisible(bool(self._gambits_catalog))
         gambits_layout.addWidget(self._black_group_header)
 
         for item in self._gambits_catalog:
@@ -907,12 +944,24 @@ class ControlPanel(QWidget):
         self.move(x, y)
 
     def _sync_window_size(self) -> None:
-        show_mini_gambit = (not self._drawer_open) and (self._locked_gambit_id is not None)
+        has_valid_lock = bool(
+            self._locked_gambit_id and self._locked_gambit_id in self._gambit_statuses
+        )
+        show_mini_gambit = (not self._drawer_open) and has_valid_lock
         self._mini_gambit_bar.setVisible(show_mini_gambit)
-        if self._card.layout() is not None:
-            self._card.layout().activate()
+
+        # Invalidate nested layouts bottom-up so switching Gambits -> Settings never retains stale height.
+        for widget in (self._settings_page, self._gambits_page, self._drawer, self._card):
+            lay = widget.layout()
+            if lay is not None:
+                lay.invalidate()
+                lay.activate()
+            widget.updateGeometry()
+
         if self._drawer_open:
-            target_h = self._card.sizeHint().height()
+            drawer_h = self._drawer.sizeHint().height()
+            divider_h = 1 if self._divider.isVisible() else 0
+            target_h = self.MINI_BAR_HEIGHT + divider_h + drawer_h
         else:
             target_h = self.MINI_BAR_HEIGHT + (self.MINI_GAMBIT_BAR_HEIGHT if show_mini_gambit else 0)
         self.setFixedSize(self.PANEL_WIDTH, max(self.MINI_BAR_HEIGHT, target_h))
@@ -1017,6 +1066,7 @@ class ControlPanel(QWidget):
         self._tab_buttons["gambits"].setText(tr("tab_gambits", self._lang))
         self._white_group_header.setText(tr("gambit_group_white", self._lang))
         self._black_group_header.setText(tr("gambit_group_black", self._lang))
+        self._gambit_empty_label.setText(tr("gambit_empty_book", self._lang))
         self._gambit_clear_btn.setText(tr("gambit_clear", self._lang))
         self._gambit_clear_btn.setToolTip(tr("gambit_clear_tip", self._lang))
         self._mini_gambit_clear.setToolTip(tr("gambit_clear_tip", self._lang))
@@ -1089,31 +1139,32 @@ class ControlPanel(QWidget):
                 btn.setToolTip(tr("gambit_tip_unavailable", self._lang, desc=desc, eco=eco))
             self._repolish(btn)
 
-        # Update top Gambits status banner & Mini Bar locked strip
+        # Update top Gambits status banner & Mini Bar locked strip (localized + cleanly elided)
         if self._locked_gambit_id is None or self._locked_gambit_id not in self._gambit_statuses:
             status_text = tr("gambit_status_none", self._lang)
+            self._gambit_status_full_text = status_text
             self._gambit_status_frame.setObjectName("gambitStatusNone")
-            self._gambit_status_label.setText(status_text)
-            self._gambit_status_label.setToolTip(status_text)
             self._gambit_status_label.setStyleSheet("color: #71717a; font-size: 10px; font-weight: 500;")
+            self._gambit_status_label.setText(_elide_single_line(self._gambit_status_label, status_text, 296))
+            self._gambit_status_label.setToolTip(status_text)
             self._gambit_clear_btn.setVisible(False)
         else:
             locked_info = self._gambit_statuses[self._locked_gambit_id]
             locked_name = self._gambit_display_name(locked_info)
             if self._locked_in_book:
-                compact_note = _compact_gambit_note(self._locked_note)
-                if compact_note:
+                short_note, full_note = _format_localized_gambit_note(self._locked_note, self._lang)
+                if short_note:
                     status_text = tr(
                         "gambit_status_in_book_note",
                         self._lang,
                         name=locked_name,
-                        note=compact_note,
+                        note=short_note,
                     )
                 else:
                     status_text = tr("gambit_status_in_book", self._lang, name=locked_name)
                 full_tip = (
-                    f"{status_text} ({self._locked_note})"
-                    if self._locked_note and self._locked_note != compact_note
+                    tr("gambit_status_in_book_note", self._lang, name=locked_name, note=full_note)
+                    if full_note
                     else status_text
                 )
                 self._gambit_status_frame.setObjectName("gambitStatusBook")
@@ -1126,18 +1177,26 @@ class ControlPanel(QWidget):
                 self._mini_gambit_bar.setObjectName("miniGambitBarOut")
                 text_color = "#fdba74"
 
-            self._gambit_status_label.setText(status_text)
-            self._gambit_status_label.setToolTip(full_tip)
+            self._gambit_status_full_text = status_text
             self._gambit_status_label.setStyleSheet(
                 f"color: {text_color}; font-size: 10px; font-weight: 600;"
             )
+            clear_w = max(46, self._gambit_clear_btn.sizeHint().width())
+            drawer_label_max_w = self.PANEL_WIDTH - 46 - clear_w
+            self._gambit_status_label.setText(
+                _elide_single_line(self._gambit_status_label, status_text, drawer_label_max_w)
+            )
+            self._gambit_status_label.setToolTip(full_tip)
             self._gambit_clear_btn.setVisible(True)
 
-            self._mini_gambit_label.setText(status_text)
-            self._mini_gambit_label.setToolTip(full_tip)
             self._mini_gambit_label.setStyleSheet(
                 f"color: {text_color}; font-size: 10px; font-weight: 600;"
             )
+            mini_label_max_w = self.PANEL_WIDTH - 52
+            self._mini_gambit_label.setText(
+                _elide_single_line(self._mini_gambit_label, status_text, mini_label_max_w)
+            )
+            self._mini_gambit_label.setToolTip(full_tip)
             self._repolish(self._mini_gambit_bar)
 
         self._repolish(self._gambit_status_frame)
@@ -1279,9 +1338,18 @@ class ControlPanel(QWidget):
 
     @pyqtSlot(object, bool, str)
     def _apply_locked_gambit(self, gambit_id: object, in_book: bool, note: str) -> None:
-        self._locked_gambit_id = str(gambit_id) if gambit_id else None
-        self._locked_in_book = bool(in_book)
-        self._locked_note = str(note or "")
+        new_id = str(gambit_id) if gambit_id else None
+        new_in_book = bool(in_book)
+        new_note = str(note or "")
+        if (
+            new_id == self._locked_gambit_id
+            and new_in_book == self._locked_in_book
+            and new_note == self._locked_note
+        ):
+            return
+        self._locked_gambit_id = new_id
+        self._locked_in_book = new_in_book
+        self._locked_note = new_note
         self._refresh_gambit_widgets()
 
     @pyqtSlot(str)

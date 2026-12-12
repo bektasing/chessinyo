@@ -65,7 +65,11 @@ hiddenimports = (
 )
 
 binaries = collect_dynamic_libs("cv2") + [(stockfish_binary, "bin")]
-datas = [("assets/icon.png", "assets")] if os.path.isfile("assets/icon.png") else []
+datas = []
+if os.path.isfile("assets/icon.png"):
+    datas.append(("assets/icon.png", "assets"))
+if os.path.isfile("assets/gambits/gambits.json"):
+    datas.append(("assets/gambits/gambits.json", "assets/gambits"))
 icon_icns = "assets/icon.icns" if os.path.isfile("assets/icon.icns") else None
 icon_ico = "assets/icon.ico" if os.path.isfile("assets/icon.ico") else None
 

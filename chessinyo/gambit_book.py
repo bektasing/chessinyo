@@ -131,6 +131,7 @@ def resolve_gambits_json_path() -> Optional[Path]:
         exe_dir = Path(sys.executable).resolve().parent
         candidates.append(exe_dir / "assets" / "gambits" / "gambits.json")
         candidates.append(exe_dir.parent / "Resources" / "assets" / "gambits" / "gambits.json")
+        candidates.append(exe_dir.parent / "Frameworks" / "assets" / "gambits" / "gambits.json")
 
     repo_root = Path(__file__).resolve().parent.parent
     candidates.append(repo_root / "assets" / "gambits" / "gambits.json")
@@ -165,42 +166,60 @@ _IS_LOADED: bool = False
 
 
 def reload_gambits(json_path: Optional[Path] = None) -> None:
-    """Load (or reload) the offline gambit database from ``gambits.json``."""
+    """Load (or reload) the offline gambit database from ``gambits.json`` with graceful fallback."""
     global _LOADED_GAMBITS, _GAMBITS_BY_ID, _UNIQUE_DEEP_BOOK, _IS_LOADED
 
     target = json_path if json_path is not None else resolve_gambits_json_path()
     loaded: List[_LoadedGambit] = []
 
     if target is not None and target.is_file():
-        raw = json.loads(target.read_text(encoding="utf-8"))
-        for item in raw.get("gambits", []):
-            side = _normalize_side(item.get("side"))
-            if side is None:
-                continue
-            moves_map: Dict[str, Dict[str, str]] = {}
-            for fen_key, move_info in (item.get("moves") or {}).items():
-                if not isinstance(move_info, dict) or not move_info.get("uci"):
+        try:
+            raw = json.loads(target.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            print(f"[GambitBook] Warning: could not read {target}: {exc}", file=sys.stderr)
+            raw = None
+
+        raw_gambits = raw.get("gambits", []) if isinstance(raw, dict) else []
+        if isinstance(raw_gambits, list):
+            for item in raw_gambits:
+                if not isinstance(item, dict) or not item.get("id"):
                     continue
-                moves_map[str(fen_key)] = {
-                    "uci": str(move_info["uci"]),
-                    "san": str(move_info.get("san", "")),
-                    "note": str(move_info.get("note", "")),
-                }
-            reachable = frozenset(str(f) for f in (item.get("reachable_fens") or ())) | frozenset(moves_map.keys())
-            loaded.append(
-                _LoadedGambit(
-                    id=str(item["id"]),
-                    name_en=str(item.get("name_en", item["id"])),
-                    name_tr=str(item.get("name_tr", item.get("name_en", item["id"]))),
-                    side=side,
-                    eco=str(item.get("eco", "")),
-                    desc_en=str(item.get("desc_en", "")),
-                    desc_tr=str(item.get("desc_tr", "")),
-                    seed_line=str(item.get("seed_line", "")),
-                    moves=moves_map,
-                    reachable_fens=reachable,
+                try:
+                    side = _normalize_side(item.get("side"))
+                except ValueError:
+                    continue
+                if side is None:
+                    continue
+
+                raw_moves = item.get("moves")
+                moves_map: Dict[str, Dict[str, str]] = {}
+                if isinstance(raw_moves, dict):
+                    for fen_key, move_info in raw_moves.items():
+                        if not isinstance(move_info, dict) or not move_info.get("uci"):
+                            continue
+                        moves_map[str(fen_key)] = {
+                            "uci": str(move_info["uci"]),
+                            "san": str(move_info.get("san", "")),
+                            "note": str(move_info.get("note", "")),
+                        }
+
+                raw_reachable = item.get("reachable_fens")
+                reachable_seq = raw_reachable if isinstance(raw_reachable, (list, tuple, set)) else ()
+                reachable = frozenset(str(f) for f in reachable_seq) | frozenset(moves_map.keys())
+                loaded.append(
+                    _LoadedGambit(
+                        id=str(item["id"]),
+                        name_en=str(item.get("name_en", item["id"])),
+                        name_tr=str(item.get("name_tr", item.get("name_en", item["id"]))),
+                        side=side,
+                        eco=str(item.get("eco", "")),
+                        desc_en=str(item.get("desc_en", "")),
+                        desc_tr=str(item.get("desc_tr", "")),
+                        seed_line=str(item.get("seed_line", "")),
+                        moves=moves_map,
+                        reachable_fens=reachable,
+                    )
                 )
-            )
 
     # Build a disambiguated deep-book index for legacy Aggressive Mode fallback:
     # only include positions that uniquely belong to a single gambit (and skip startpos)
@@ -233,6 +252,13 @@ def list_gambits() -> List[Dict[str, Any]]:
     """Return metadata dictionaries for all gambits in the offline database."""
     _ensure_loaded()
     return [g.to_metadata_dict() for g in _LOADED_GAMBITS]
+
+
+def get_gambit_side(gambit_id: str) -> Optional[str]:
+    """Return ``'white'`` or ``'black'`` for ``gambit_id``, or ``None`` if unknown."""
+    _ensure_loaded()
+    gambit = _GAMBITS_BY_ID.get(gambit_id)
+    return gambit.side if gambit is not None else None
 
 
 def get_gambit_statuses(

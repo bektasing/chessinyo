@@ -47,7 +47,7 @@ from .engine import (
     try_find_stockfish_path,
     validate_stockfish_binary,
 )
-from .gambit_book import get_gambit_move, get_gambit_statuses
+from .gambit_book import get_gambit_move, get_gambit_side, get_gambit_statuses, normalize_fen
 from .hotkeys import GlobalHotkeyManager, has_accessibility_permission
 from .i18n import DEFAULT_LANGUAGE, normalize_language, tr
 from .move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher, WatcherEvent
@@ -299,6 +299,8 @@ class AppController(QObject):
 
     _auto_detect_finished = pyqtSignal(object, bool)  # Optional[BoardRegion], user_triggered
     _watcher_event_received = pyqtSignal(object)      # WatcherEvent
+    _analysis_finished = pyqtSignal(int, object, object)  # request_id, cache_key, list[MoveSuggestion]
+    _analysis_failed = pyqtSignal(int, str)               # request_id, error_text
 
     def __init__(
         self,
@@ -338,7 +340,7 @@ class AppController(QObject):
         self.region: Optional[BoardRegion] = None
         self.board_visible: bool = False
         self.last_suggestions: List[MoveSuggestion] = []
-        self._last_suggestions_fen: Optional[str] = None
+        self._last_suggestions_key: Optional[tuple] = None
         self.locked_gambit_id: Optional[str] = None
         self._locked_gambit_in_book: bool = True
         self._locked_gambit_note: str = ""
@@ -346,7 +348,7 @@ class AppController(QObject):
         self._state_lock = threading.Lock()
         self._analysis_cond = threading.Condition(self._state_lock)
         self._analysis_seq: int = 0
-        self._pending_analysis: Optional[tuple[int, chess.Board, Optional[str]]] = None
+        self._pending_analysis: Optional[tuple[int, chess.Board, Optional[str], tuple]] = None
         self._detecting: bool = False
         self._shutting_down: bool = False
         self._stop_event = threading.Event()
@@ -394,6 +396,30 @@ class AppController(QObject):
     def _side_name_for_perspective(perspective: str) -> str:
         return "white" if perspective == "w" else "black"
 
+    def _current_analysis_cache_key_unlocked(self, board: Optional[chess.Board] = None) -> tuple:
+        target = board if board is not None else self.board
+        return (
+            normalize_fen(target),
+            self.play_style,
+            self.speed_profile,
+            self.locked_gambit_id,
+        )
+
+    def _clear_locked_gambit_if_side_mismatch_unlocked(self) -> bool:
+        """Clear locked_gambit_id if its color does not match current perspective. Caller holds _state_lock."""
+        if self.locked_gambit_id is None:
+            return False
+        gambit_side = get_gambit_side(self.locked_gambit_id)
+        player_side = self._side_name_for_perspective(self.perspective)
+        if gambit_side is None or gambit_side != player_side:
+            self.locked_gambit_id = None
+            self._locked_gambit_in_book = True
+            self._locked_gambit_note = ""
+            self.last_suggestions = []
+            self._last_suggestions_key = None
+            return True
+        return False
+
     def _connect_signals(self) -> None:
         self.panel.auto_detect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
         self.panel.manual_select_requested.connect(self.start_manual_calibration)
@@ -417,6 +443,8 @@ class AppController(QObject):
 
         self._auto_detect_finished.connect(self._on_auto_detect_finished)
         self._watcher_event_received.connect(self._on_watcher_event)
+        self._analysis_finished.connect(self._on_analysis_finished)
+        self._analysis_failed.connect(self._on_analysis_failed)
 
     def _persist_config(self) -> None:
         with self._state_lock:
@@ -579,11 +607,12 @@ class AppController(QObject):
                 ):
                     self.board = event.board.copy(stack=False)
                     self.last_suggestions = []
-                    self._last_suggestions_fen = None
+                    self._last_suggestions_key = None
+                self._clear_locked_gambit_if_side_mismatch_unlocked()
                 board_snap = self.board.copy(stack=False)
                 same_pos_cached = (
                     bool(self.last_suggestions)
-                    and self._last_suggestions_fen == board_snap.board_fen()
+                    and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
                 )
                 users_turn = board_snap.turn == self._color_for_perspective(self.perspective)
                 new_persp = self.perspective
@@ -614,7 +643,7 @@ class AppController(QObject):
                 if applied == 0:
                     return
                 self.last_suggestions = []
-                self._last_suggestions_fen = None
+                self._last_suggestions_key = None
             self.panel.set_board_status(True)
             self._update_game_info()
             self.schedule_analysis()
@@ -624,11 +653,14 @@ class AppController(QObject):
             new_persp = event.perspective if event.perspective in ("w", "b") else self.perspective
             with self._state_lock:
                 was_hidden = not self.board_visible
+                had_prior_game = (
+                    self.board.ply() > 0 or self.board.board_fen() != chess.STARTING_BOARD_FEN
+                )
                 self.board_visible = True
                 if (
                     not was_hidden
                     and not event.force_analyze
-                    and self.board.ply() == 0
+                    and not had_prior_game
                     and self.perspective == new_persp
                     and self.locked_gambit_id is None
                 ):
@@ -636,10 +668,14 @@ class AppController(QObject):
                 self.board = chess.Board()
                 self.perspective = new_persp
                 self.last_suggestions = []
-                self._last_suggestions_fen = None
-                self.locked_gambit_id = None
-                self._locked_gambit_in_book = True
-                self._locked_gambit_note = ""
+                self._last_suggestions_key = None
+                if had_prior_game:
+                    self.locked_gambit_id = None
+                    self._locked_gambit_in_book = True
+                    self._locked_gambit_note = ""
+                else:
+                    # Preserve a pre-locked gambit at startpos if it matches the detected side
+                    self._clear_locked_gambit_if_side_mismatch_unlocked()
                 region = self.region
 
             self.panel.set_board_status(True)
@@ -673,11 +709,13 @@ class AppController(QObject):
                 )
                 self.board = event.board.copy(stack=False)
                 self.last_suggestions = []
-                self._last_suggestions_fen = None
+                self._last_suggestions_key = None
                 if returning_to_start:
                     self.locked_gambit_id = None
                     self._locked_gambit_in_book = True
                     self._locked_gambit_note = ""
+                else:
+                    self._clear_locked_gambit_if_side_mismatch_unlocked()
                 new_persp = self.perspective
                 region = self.region
             self.panel.set_board_status(True)
@@ -813,11 +851,12 @@ class AppController(QObject):
                 self.watcher.start()
 
         with self._state_lock:
+            self._clear_locked_gambit_if_side_mismatch_unlocked()
             perspective = self.perspective
             board_snap = self.board.copy(stack=False)
             same_pos_cached = (
                 bool(self.last_suggestions)
-                and self._last_suggestions_fen == board_snap.board_fen()
+                and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
             )
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
@@ -837,12 +876,13 @@ class AppController(QObject):
     def on_perspective_changed(self, perspective: str) -> None:
         with self._state_lock:
             self.perspective = perspective
+            self._clear_locked_gambit_if_side_mismatch_unlocked()
             region = self.region
             visible = self.board_visible
             board_snap = self.board.copy(stack=False)
             same_pos_cached = (
                 bool(self.last_suggestions)
-                and self._last_suggestions_fen == board_snap.board_fen()
+                and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
             )
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
@@ -878,7 +918,7 @@ class AppController(QObject):
         with self._state_lock:
             self.play_style = norm
             self.last_suggestions = []
-            self._last_suggestions_fen = None
+            self._last_suggestions_key = None
             has_region = self.region is not None
             visible = self.board_visible
             users_turn = self.board.turn == self._color_for_perspective(self.perspective)
@@ -892,6 +932,8 @@ class AppController(QObject):
         norm = normalize_speed_profile(profile)
         with self._state_lock:
             self.speed_profile = norm
+            self.last_suggestions = []
+            self._last_suggestions_key = None
             has_region = self.region is not None
             visible = self.board_visible
             users_turn = self.board.turn == self._color_for_perspective(self.perspective)
@@ -927,7 +969,7 @@ class AppController(QObject):
         with self._state_lock:
             self.board.reset()
             self.last_suggestions = []
-            self._last_suggestions_fen = None
+            self._last_suggestions_key = None
             self.locked_gambit_id = None
             self._locked_gambit_in_book = True
             self._locked_gambit_note = ""
@@ -941,11 +983,19 @@ class AppController(QObject):
     def on_gambit_lock_changed(self, gambit_id: object) -> None:
         cleaned = str(gambit_id) if gambit_id else None
         with self._state_lock:
+            if cleaned is not None:
+                gambit_side = get_gambit_side(cleaned)
+                if gambit_side is None:
+                    cleaned = None
+                elif self.region is not None and self.board_visible:
+                    player_side = self._side_name_for_perspective(self.perspective)
+                    if gambit_side != player_side:
+                        cleaned = None
             self.locked_gambit_id = cleaned
             self._locked_gambit_in_book = True
             self._locked_gambit_note = ""
             self.last_suggestions = []
-            self._last_suggestions_fen = None
+            self._last_suggestions_key = None
 
         self._refresh_gambit_ui()
         self.schedule_analysis()
@@ -958,7 +1008,7 @@ class AppController(QObject):
                 return
             self.board.pop()
             self.last_suggestions = []
-            self._last_suggestions_fen = None
+            self._last_suggestions_key = None
             board_snap = self.board.copy(stack=False)
 
         self.watcher.sync_board(board_snap, reset_reference=True)
@@ -972,7 +1022,7 @@ class AppController(QObject):
                 move = parse_user_move(self.board, raw_move)
                 self.board.push(move)
                 self.last_suggestions = []
-                self._last_suggestions_fen = None
+                self._last_suggestions_key = None
                 board_snap = self.board.copy(stack=False)
             except ValueError as exc:
                 self.panel.set_game_info(
@@ -1015,7 +1065,7 @@ class AppController(QObject):
             if board_snapshot.is_game_over():
                 self._pending_analysis = None
                 self.last_suggestions = []
-                self._last_suggestions_fen = None
+                self._last_suggestions_key = None
                 game_result = board_snapshot.result()
                 self.overlay.clear_arrows()
                 self.panel.set_status_key("status_game_over", is_error=False, result=game_result)
@@ -1026,13 +1076,15 @@ class AppController(QObject):
                 self.overlay.clear_arrows()
                 return
 
+            cache_key = self._current_analysis_cache_key_unlocked(board_snapshot)
+
             # Hybrid Locked Gambit Flow: instant golden book arrow without waiting for Stockfish
             if locked_id is not None:
                 book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
                 if book_sugg is not None:
                     self._pending_analysis = None
                     self.last_suggestions = [book_sugg]
-                    self._last_suggestions_fen = board_snapshot.board_fen()
+                    self._last_suggestions_key = cache_key
                     self._locked_gambit_in_book = True
                     self._locked_gambit_note = book_sugg.tag
                     instant_book_payload = (locked_id, book_sugg, region, perspective)
@@ -1040,11 +1092,11 @@ class AppController(QObject):
                     self._locked_gambit_in_book = False
                     self._locked_gambit_note = ""
                     out_of_book_gambit = locked_id
-                    self._pending_analysis = (request_id, board_snapshot, locked_id)
+                    self._pending_analysis = (request_id, board_snapshot, locked_id, cache_key)
                     self._analysis_cond.notify()
             else:
                 # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
-                self._pending_analysis = (request_id, board_snapshot, None)
+                self._pending_analysis = (request_id, board_snapshot, None, cache_key)
                 self._analysis_cond.notify()
 
         if instant_book_payload is not None:
@@ -1069,17 +1121,18 @@ class AppController(QObject):
                 self._pending_analysis = None
                 if item is None:
                     continue
-                request_id, board_snapshot, locked_id = item
+                request_id, board_snapshot, locked_id, cache_key = item
                 if request_id != self._analysis_seq:
                     continue
 
-            self._run_analysis_job(request_id, board_snapshot, locked_id)
+            self._run_analysis_job(request_id, board_snapshot, locked_id, cache_key)
 
     def _run_analysis_job(
         self,
         request_id: int,
         board_snapshot: chess.Board,
         locked_gambit_id: Optional[str] = None,
+        cache_key: Optional[tuple] = None,
     ) -> None:
         with self._state_lock:
             if request_id != self._analysis_seq or self._stop_event.is_set():
@@ -1095,11 +1148,25 @@ class AppController(QObject):
             with self._state_lock:
                 stale = request_id != self._analysis_seq or self._stop_event.is_set()
             if not stale:
-                self.panel.set_status_key("status_engine_error", is_error=True, error=str(exc))
+                self._analysis_failed.emit(request_id, str(exc))
             return
 
         with self._state_lock:
             if request_id != self._analysis_seq or self._stop_event.is_set():
+                return
+
+        # Deliver strictly via GUI-thread queued signal so generation ID check is serialized
+        # with golden book arrows, board_lost, and perspective/move changes (zero race window).
+        self._analysis_finished.emit(request_id, cache_key, list(suggestions))
+
+    @pyqtSlot(int, object, object)
+    def _on_analysis_finished(self, request_id: int, cache_key: object, suggestions_obj: object) -> None:
+        if self._shutting_down or self._stop_event.is_set():
+            return
+        suggestions = list(suggestions_obj) if isinstance(suggestions_obj, list) else []
+
+        with self._state_lock:
+            if request_id != self._analysis_seq:
                 return
             if not self.board_visible or self.region is None:
                 self.overlay.clear_arrows()
@@ -1108,8 +1175,10 @@ class AppController(QObject):
             if self.board.turn != user_color:
                 self.overlay.clear_arrows()
                 return
+            if cache_key is not None and cache_key != self._current_analysis_cache_key_unlocked():
+                return
             self.last_suggestions = suggestions
-            self._last_suggestions_fen = board_snapshot.board_fen()
+            self._last_suggestions_key = self._current_analysis_cache_key_unlocked()
             region = self.region
             perspective = self.perspective
 
@@ -1119,8 +1188,19 @@ class AppController(QObject):
         else:
             self.overlay.clear_arrows()
 
-    def _refresh_overlay_from_cache(self) -> None:
+    @pyqtSlot(int, str)
+    def _on_analysis_failed(self, request_id: int, error_text: str) -> None:
+        if self._shutting_down or self._stop_event.is_set():
+            return
         with self._state_lock:
+            if request_id != self._analysis_seq:
+                return
+        self.panel.set_status_key("status_engine_error", is_error=True, error=error_text)
+
+    def _refresh_overlay_from_cache(self) -> None:
+        with self._analysis_cond:
+            self._analysis_seq += 1
+            self._pending_analysis = None
             region = self.region
             visible = self.board_visible
             perspective = self.perspective
@@ -1141,8 +1221,11 @@ class AppController(QObject):
             has_region = self.region is not None
             visible = self.board_visible
             locked_id = self.locked_gambit_id
+            prev_in_book = self._locked_gambit_in_book
+            prev_note = self._locked_gambit_note
 
-        if not has_region or not visible:
+        if not has_region:
+            # No board calibrated yet: keep all gambits lit/selectable
             statuses = get_gambit_statuses(chess.Board(), player_side=None)
             self.panel.set_gambit_statuses(statuses)
             if locked_id is not None:
@@ -1152,6 +1235,17 @@ class AppController(QObject):
             return
 
         player_side = self._side_name_for_perspective(perspective)
+        if not visible:
+            # Temporary board_lost during an active game: keep side filter and preserve book/out-of-book state
+            statuses = get_gambit_statuses(board_snap, player_side=player_side)
+            self.panel.set_gambit_statuses(statuses)
+            self.panel.set_locked_gambit_state(
+                locked_id,
+                in_book=prev_in_book if locked_id is not None else True,
+                note=prev_note if locked_id is not None else "",
+            )
+            return
+
         statuses = get_gambit_statuses(board_snap, player_side=player_side)
         self.panel.set_gambit_statuses(statuses)
 
