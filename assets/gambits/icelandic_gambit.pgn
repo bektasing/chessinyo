@@ -1,0 +1,32 @@
+[Event "Chessinyo Gambit Book: Icelandic Gambit"]
+[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "Human Repertoire"]
+[Black "Icelandic Gambit"]
+[Result "*"]
+[ECO "B01"]
+[Opening "Icelandic Gambit"]
+
+1. e4 d5 { Main line } 2. exd5 Nf6 { Main line } 3. c4 e6 { Main line } 4. dxe6
+( 4. Nc3 exd5 { Win 53% (170.6k games) } 5. cxd5 ( 5. Nxd5 Nxd5
+{ Win 57% (12.1k games) } 6. cxd5 Qxd5 { Win 56% (11.8k games) } ) 5... Nxd5
+{ Win 53% (155.7k games) } 6. Nxd5 ( 6. Bc4 Nb6 { Win 53% (1.7k games) } 7. Bb3
+( 7. Bxf7+ Kxf7 { Win 55% (126 games) } ) ( 7. Qe2+ Qe7 { Win 57% (30 games) }
+) 7... c5 { Win 59% (51 games) } ) ( 6. Nf3 Be6 { Win 52% (3.7k games) } 7.
+Nxd5 ( 7. Bc4 Nxc3 { Win 72% (1.6k games) } ) ( 7. d4 a6 { Win 55% (78 games) }
+) 7... Bxd5 { Win 56% (1.4k games) } ) 6... Qxd5 { Win 56% (71.7k games) } 7.
+Nf3 ( 7. d4 Nc6 { Win 59% (8.5k games) } ) ( 7. Qe2+ Be6
+{ Win 60% (3.4k games) } ) 7... Nc6 { Win 59% (7.7k games) } ) 4... Nc6
+{ Win 58% (10.4k games) } 5. exf7+ ( 5. Nf3 Bc5 { Win 52% (240 games) } 6.
+exf7+ ( 6. Be2 Nd4 { Win 59% (29 games) } 7. exf7+ Kxf7 { Win 64% (14 games) }
+) ( 6. Nc3 Bxe6 { Win 55% (98 games) } 7. Be2 ( 7. d3 Qe7
+{ Win 57% (1.1k games) } ) ( 7. a3 Bxf2+ { Win 74% (19 games) } ) 7... Qd7
+{ Win 57% (534 games) } ) 6... Kxf7 { Win 52% (662 games) } 7. Be2 ( 7. Nc3 ) (
+7. d3 Ng4 { Win 71% (31 games) } ) 7... Bxf2+ { Win 56% (72 games) } ) 5...
+Kxf7 { Win 60% (8.3k games) } 6. Nf3 ( 6. Nc3 Bc5 { Win 58% (724 games) } 7.
+Nf3 ( 7. d3 Qd4 { Win 53% (30 games) } ) ( 7. Be2 Qd4 { Win 75% (32 games) } )
+7... Nd4 { Win 71% (149 games) } ) ( 6. Qb3 Nd4 { Win 77% (253 games) } 7. Qc3
+( 7. Qd3 Bf5 { Win 88% (75 games) } ) ( 7. Qd1 Bf5 { Win 50% (14 games) } )
+7... Bb4 { Win 92% (75 games) } ) 6... Bg4 { Win 65% (2.1k games) } 7. Be2 ( 7.
+h3 Bxf3 { Win 67% (180 games) } ) 7... Bxf3 { Win 72% (1.3k games) } *

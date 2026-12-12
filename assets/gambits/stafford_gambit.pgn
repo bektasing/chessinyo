@@ -1,0 +1,54 @@
+[Event "Chessinyo Gambit Book: Stafford Gambit"]
+[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "Human Repertoire"]
+[Black "Stafford Gambit"]
+[Result "*"]
+[ECO "C42"]
+[Opening "Stafford Gambit"]
+
+1. e4 e5 { Main line } 2. Nf3 Nf6 { Main line } 3. Nxe5 Nc6 { Main line } 4.
+Nxc6 ( 4. Nf3 Bc5 { Win 47% (248k games) } 5. d4 ( 5. Nc3 d5
+{ Win 48% (15.1k games) } 6. exd5 ( 6. e5 Ne4 { Win 55% (1.5k games) } 7. d4 (
+7. Nxe4 dxe4 { Win 62% (578 games) } ) ( 7. Bb5 Nxf2 { Win 75% (59 games) } )
+7... Bb4 { Win 55% (166 games) } ) ( 6. d4 dxe4 { Win 53% (749 games) } 7. dxc5
+Qxd1+ { Win 58% (247 games) } ) 6... Ne7 { Win 53% (38 games) } 7. d4 Bb6
+{ Win 75% (8 games) } ) ( 5. d3 Ng4 { Win 52% (21.1k games) } 6. d4 ( 6. Be3
+Nxe3 { Win 55% (3.9k games) } 7. fxe3 Bxe3 { Win 55% (3.7k games) } ) 6... Nxd4
+{ Win 57% (3.2k games) } 7. Nxd4 Nxf2 { Win 66% (523 games) } ) ( 5. Bc4 Nxe4
+{ Win 52% (10.7k games) } 6. O-O ( 6. Qe2 O-O { Win 64% (639 games) } 7. O-O (
+7. Qxe4 Re8 { Win 80% (342 games) } ) ( 7. d3 Nxf2 { Win 73% (44 games) } )
+7... Nf6 { Win 59% (39 games) } ) ( 6. d4 Nxf2 { Win 53% (79 games) } 7. Kxf2
+Nxd4 { Win 60% (93 games) } ) 6... d5 { Win 52% (3k games) } 7. Bb3 ( 7. Bb5
+Bxf2+ { Win 65% (20 games) } ) ( 7. Bd3 Nf6 { Win 76% (25 games) } ) 7... Nxf2
+{ Win 62% (71 games) } ) 5... Bb6 { Win 44% (44.8k games) } 6. e5 ( 6. Nc3 d5
+{ Win 45% (2.1k games) } 7. e5 ( 7. exd5 Nxd5 { Win 41% (424 games) } ) ( 7.
+Bg5 Bg4 { Win 56% (18 games) } ) 7... Nh5 { Win 56% (16 games) } ) ( 6. Bg5 Qe7
+{ Win 50% (157 games) } 7. e5 ( 7. Nc3 O-O { Win 55% (29 games) } ) 7... h6
+{ Win 63% (123 games) } ) 6... Ng4 { Win 43% (4.5k games) } 7. h3 ( 7. c3 h6
+{ Win 63% (19 games) } ) ( 7. Bc4 Nxf2 { Win 62% (16 games) } ) 7... Nxf2
+{ Win 46% (1k games) } ) 4... dxc6 { Win 53% (7.2M games) } 5. d3 ( 5. Nc3 Bc5
+{ Win 57% (2M games) } 6. Bc4 ( 6. h3 Be6 { Win 49% (23.2k games) } 7. d3 ( 7.
+Be2 Qd6 { Win 64% (357 games) } ) ( 7. e5 Bxf2+ { Win 61% (44 games) } ) 7...
+Qd6 { Win 50% (2.3k games) } ) ( 6. d3 Ng4 { Win 60% (412.2k games) } 7. Be3 (
+7. d4 Bxd4 { Win 69% (41.2k games) } ) 7... Nxe3 { Win 59% (144k games) } )
+6... Ng4 { Win 74% (449.9k games) } 7. O-O ( 7. d4 Qh4 { Win 65% (1.3k games) }
+) ( 7. Qf3 Ne5 { Win 62% (3.4k games) } ) 7... Qh4 { Win 83% (272.2k games) } )
+( 5. e5 Ne4 { Win 50% (387.5k games) } 6. d4 ( 6. d3 Bc5
+{ Win 82% (49.6k games) } 7. dxe4 ( 7. Be3 Bxe3 { Win 73% (7.9k games) } ) 7...
+Bxf2+ { Win 88% (36.8k games) } ) ( 6. Qe2 Nc5 { Win 52% (3.7k games) } 7. d4 (
+7. Nc3 Bf5 { Win 52% (153 games) } ) ( 7. b4 Ne6 { Win 58% (290 games) } ) 7...
+Qxd4 { Win 71% (291 games) } ) 6... Bc5 { Win 47% (5.7k games) } 7. dxc5 ( 7.
+c3 Be7 { Win 40% (248 games) } ) ( 7. Be3 Be7 { Win 48% (31 games) } ) 7...
+Qxd1+ { Win 63% (2.1k games) } ) ( 5. Bc4 Bc5 { Win 60% (311.1k games) } 6. O-O
+( 6. d3 Ng4 { Win 69% (38.6k games) } 7. O-O ( 7. Be3 Qd6
+{ Win 71% (31 games) } ) ( 7. Qf3 O-O { Win 56% (688 games) } ) 7... Qh4
+{ Win 82% (25k games) } ) ( 6. Nc3 ) 6... Ng4 { Win 65% (57.6k games) } 7. Qf3
+( 7. d4 Qd6 { Win 81% (221 games) } ) ( 7. h3 h5 { Win 72% (6.7k games) } )
+7... Qd6 { Win 71% (423 games) } ) 5... Bc5 { Win 53% (2.2M games) } 6. Be2 (
+6. h3 Bxf2+ { Win 64% (35k games) } 7. Kxf2 Nxe4+ { Win 66% (32.4k games) } ) (
+6. Bg5 Nxe4 { Win 91% (165.1k games) } 7. Bxd8 ( 7. dxe4 Bxf2+
+{ Win 88% (21.6k games) } ) 7... Bxf2+ { Win 100% (111k games) } ) 6... h5
+{ Win 52% (445.5k games) } 7. c3 ( 7. O-O Ng4 { Win 70% (80.2k games) } ) ( 7.
+h3 Qd4 { Win 60% (40.2k games) } ) 7... Bb6 { Win 49% (15.4k games) } *

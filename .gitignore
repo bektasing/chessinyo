@@ -58,3 +58,4 @@ dist/
 debug_captures/
 config.json
 templates.npz
+.cache/

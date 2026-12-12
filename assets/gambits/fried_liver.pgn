@@ -1,0 +1,33 @@
+[Event "Chessinyo Gambit Book: Fried Liver Attack"]
+[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Date "2026.12.12"]
+[Round "-"]
+[White "Fried Liver Attack"]
+[Black "Human Repertoire"]
+[Result "*"]
+[ECO "C57"]
+[Opening "Fried Liver Attack"]
+
+1. e4 { Main line } 1... e5 2. Nf3 { Main line } 2... Nc6 3. Bc4 { Main line }
+3... Nf6 4. Ng5 { Main line } 4... d5 5. exd5 { Main line } 5... Nxd5 6. Nxf7
+{ Main line } 6... Kxf7 7. Qf3+ { Win 70% (4.1M games) } 7... Ke8 ( 7... Ke6 8.
+Nc3 { Win 59% (1M games) } 8... Nd4 ( 8... Nb4 9. Qe4 { Win 62% (30.9k games) }
+9... c6 10. a3 { Win 63% (16.4k games) } ) ( 8... Ne7 9. d4
+{ Win 63% (43.4k games) } 9... c6 ( 9... exd4 10. Bf4 { Win 86% (255 games) } )
+( 9... Qd6 10. O-O { Win 68% (4.2k games) } ) 10. dxe5 { Win 60% (9.3k games) }
+) 9. Bxd5+ { Win 64% (282.6k games) } 9... Kd6 ( 9... Ke7 10. Qf7+
+{ Win 86% (49.7k games) } ) ( 9... Qxd5 10. Qxd5+ { Win 92% (50.6k games) } )
+10. Qf7 { Win 73% (9.4k games) } ) ( 7... Qf6 8. Bxd5+
+{ Win 56% (660.2k games) } 8... Be6 ( 8... Ke7 9. Qg3 { Win 67% (2.9k games) }
+9... Nd4 ( 9... Be6 10. Bxc6 { Win 84% (143 games) } ) ( 9... Nb4 10. d4
+{ Win 91% (35 games) } ) 10. d3 { Win 72% (685 games) } ) ( 8... Ke8 ) 9. Bxc6
+{ Win 64% (145.1k games) } 9... bxc6 ( 9... Qxf3 10. Bxf3
+{ Win 85% (28.9k games) } ) 10. Qxc6 { Win 59% (104.3k games) } ) ( 7... Kg8 8.
+Qxd5+ { Win 100% (73.7k games) } 8... Qxd5 ( 8... Be6 9. Qxe6#
+{ Win 100% (7.5k games) } ) 9. Bxd5+ { Win 100% (60.9k games) } 9... Be6 10.
+Bxe6# { Win 100% (50.4k games) } ) 8. Bxd5 { Win 83% (1.4M games) } 8... Nd4 (
+8... Qe7 9. Bxc6+ { Win 84% (146k games) } 9... bxc6 ( 9... Bd7 10. Bxd7+
+{ Win 81% (8.4k games) } ) 10. Qxc6+ { Win 85% (115.1k games) } ) ( 8... Qf6 9.
+Bxc6+ { Win 56% (166.4k games) } 9... bxc6 ( 9... Qxc6 10. Qxc6+
+{ Win 62% (34.7k games) } ) ( 9... Bd7 10. Qxf6 { Win 84% (524 games) } ) 10.
+Qe2 { Win 66% (1.9k games) } ) 9. Qf7# { Win 100% (372.6k games) } *
