@@ -625,6 +625,7 @@ class StockfishEngine:
         self._threads = max(1, int(threads)) if threads is not None else min(DEFAULT_THREADS, max(1, cpu_count))
         self._hash_mb = max(16, int(hash_mb))
         self._lock = threading.Lock()
+        self._config_lock = threading.Lock()
         self._engine: Optional[chess.engine.SimpleEngine] = None
 
     @property
@@ -681,9 +682,9 @@ class StockfishEngine:
         return norm
 
     def set_human_mode(self, enabled: bool) -> bool:
-        """Thread-safely toggle Human Mode natural move selection."""
+        """Thread-safely toggle Human Mode without blocking behind an active Stockfish search."""
         flag = bool(enabled)
-        with self._lock:
+        with self._config_lock:
             self.human_mode = flag
         return flag
 
@@ -748,7 +749,11 @@ class StockfishEngine:
                 active_style = "aggressive"
             else:
                 active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
-            eff_human_mode = bool(human_mode) if human_mode is not None else self.human_mode
+            if human_mode is not None:
+                eff_human_mode = bool(human_mode)
+            else:
+                with self._config_lock:
+                    eff_human_mode = self.human_mode
             eff_time = time_limit if time_limit is not None else self.time_limit
             display_count = min(multipv or self.multipv, legal_count)
             is_fast = (self.speed_profile == "fast" and time_limit is None) or (eff_time <= 0.18)

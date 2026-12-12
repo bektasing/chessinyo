@@ -16,6 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import chess
 import chess.engine
+from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import QApplication
 
 from chessinyo.app import (
@@ -45,6 +46,7 @@ from chessinyo.engine import (
     filter_human_candidates,
     score_move_naturalness,
     select_human_candidate,
+    try_find_stockfish_path,
 )
 from chessinyo.move_watcher import WatcherEvent
 from chessinyo.overlay import ArrowOverlay
@@ -277,6 +279,49 @@ class TestHumanModeEngine(unittest.TestCase):
         self.assertNotEqual(suggestions[0].uci, "a2a3")
         self.assertEqual(suggestions[0].close_candidate_count, 3)
 
+    def test_multipv_resets_cleanly_when_human_mode_turned_off_and_nonblocking_toggle(self) -> None:
+        # 1. Mock UCI verification: Human ON (MultiPV=4) -> Human OFF (MultiPV=1, zero leak)
+        engine = StockfishEngine(stockfish_path="/fake/stockfish", multipv=1, play_style="normal")
+        mock_uci = MagicMock()
+        board = chess.Board()
+        mock_uci.analyse.return_value = [
+            {"multipv": 1, "pv": [chess.Move.from_uci("e2e4")], "score": chess.engine.PovScore(chess.engine.Cp(30), chess.WHITE)},
+        ]
+        engine._engine = mock_uci
+
+        engine.set_human_mode(True)
+        engine.analyze(board)
+        self.assertEqual(mock_uci.analyse.call_args.kwargs["multipv"], HUMAN_MODE_MULTIPV)
+
+        engine.set_human_mode(False)
+        engine.analyze(board)
+        self.assertEqual(mock_uci.analyse.call_args.kwargs["multipv"], 1)
+
+        # 2. set_human_mode must NOT block behind an active Stockfish search holding _lock
+        with engine._lock:
+            done = threading.Event()
+
+            def _toggle() -> None:
+                engine.set_human_mode(True)
+                done.set()
+
+            t = threading.Thread(target=_toggle)
+            t.start()
+            self.assertTrue(done.wait(timeout=0.5), "set_human_mode blocked on engine._lock!")
+            t.join(timeout=0.5)
+
+        # 3. Real Stockfish UCI check (if installed on host): MultiPV resets from 4 back to 1
+        sf_path = try_find_stockfish_path(search_system=True)
+        if sf_path is not None:
+            with StockfishEngine(stockfish_path=sf_path, multipv=1, play_style="normal") as real_eng:
+                real_eng.set_human_mode(True)
+                real_eng.analyze(board, time_limit=0.05)
+                self.assertEqual(real_eng._engine.protocol.config.get("MultiPV"), HUMAN_MODE_MULTIPV)
+
+                real_eng.set_human_mode(False)
+                real_eng.analyze(board, time_limit=0.05)
+                self.assertEqual(real_eng._engine.protocol.config.get("MultiPV"), 1)
+
 
 class TestHumanModeUIAndConfig(unittest.TestCase):
     """Verify Settings tab Human Mode toggle, EN/TR switching, and config persistence."""
@@ -309,7 +354,7 @@ class TestHumanModeUIAndConfig(unittest.TestCase):
         self.assertTrue(self.panel.human_mode)
         self.assertTrue(self.panel._human_mode_btn.isChecked())
         self.assertEqual(emitted, [True])
-        self.assertEqual(self.panel._human_mode_btn.objectName(), "pillOn")
+        self.assertEqual(self.panel._human_mode_btn.objectName(), "humanPillOn")
         self.assertEqual(self.panel._human_mode_btn.text(), "ON")
 
         # Instant EN -> TR translation updates title, description/tooltip, and ON label
@@ -328,8 +373,41 @@ class TestHumanModeUIAndConfig(unittest.TestCase):
         _pump_events()
         self.assertFalse(self.panel.human_mode)
         self.assertEqual(emitted, [True, False])
-        self.assertEqual(self.panel._human_mode_btn.objectName(), "pillOff")
+        self.assertEqual(self.panel._human_mode_btn.objectName(), "humanPillOff")
         self.assertEqual(self.panel._human_mode_btn.text(), "KAPALI")
+
+    def test_settings_human_mode_row_fits_342px_without_clipping_en_tr(self) -> None:
+        self.panel.set_drawer_open(True)
+        self.panel.set_drawer_tab("settings")
+        _pump_events()
+
+        btn_widths: set[int] = set()
+        for lang, expected_desc in (
+            ("en", "Natural move selection & human-like arrow delay"),
+            ("tr", "Doğal hamle seçimi ve insansı ok gecikmesi"),
+        ):
+            self.panel.set_language(lang)
+            for enabled in (False, True):
+                self.panel.set_human_mode(enabled)
+                _pump_events()
+                self.assertEqual(self.panel.width(), ControlPanel.PANEL_WIDTH)
+                self.assertEqual(self.panel._human_mode_desc.text(), expected_desc)
+                self.assertNotIn("…", self.panel._human_mode_desc.text())
+
+                fm_desc = QFontMetrics(self.panel._human_mode_desc.font())
+                fm_btn = QFontMetrics(self.panel._human_mode_btn.font())
+                self.assertLessEqual(
+                    fm_desc.horizontalAdvance(expected_desc),
+                    self.panel._human_mode_desc.width(),
+                )
+                self.assertLessEqual(
+                    fm_btn.horizontalAdvance(self.panel._human_mode_btn.text()) + 12,
+                    self.panel._human_mode_btn.width(),
+                )
+                btn_widths.add(self.panel._human_mode_btn.width())
+
+        # Fixed toggle button width prevents horizontal shift between ON/OFF and AÇIK/KAPALI
+        self.assertEqual(len(btn_widths), 1)
 
     def test_config_persists_human_mode_and_defaults_false(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -619,6 +697,151 @@ class TestHumanModeAppFlow(unittest.TestCase):
         self.assertEqual(len(arrows), 1)
         self.assertEqual(arrows[0].uci, "d2d4")
         self.assertTrue(arrows[0].is_gambit_book)
+
+    def test_cache_hit_draws_immediately_without_rewaiting_or_overlapping_timers(self) -> None:
+        scheduled: list[tuple[int, object]] = []
+
+        def _capture_timer(ms: int, callback) -> None:
+            scheduled.append((ms, callback))
+
+        # 1. Initial Human Mode analysis & commit on startpos -> caches e2e4
+        self.stub_engine.next_move_uci = "e2e4"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_human_mode_changed(True)
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+        self.assertEqual(len(scheduled), 1)
+        scheduled[0][1]()
+        _pump_events()
+        self.assertEqual(self.overlay.get_visible_arrows()[0].uci, "e2e4")
+
+        # 2. Board scrolled away (board_lost) and back (board_found) -> instant redraw, 0 timer, 0 Stockfish
+        scheduled.clear()
+        self.stub_engine.reset_calls()
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller._on_watcher_event(WatcherEvent(kind="board_lost"))
+            _pump_events()
+            self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+            self.controller._on_watcher_event(
+                WatcherEvent(kind="board_found", board=chess.Board(), perspective="w", force_analyze=False)
+            )
+            _pump_events()
+
+        self.assertEqual(len(scheduled), 0)
+        self.assertEqual(len(self.stub_engine.calls), 0)
+        self.assertEqual(self.overlay.get_visible_arrows()[0].uci, "e2e4")
+
+        # 3. Toggle Human Mode OFF (instant full-strength d2d4), then toggle back ON on same position -> instant cached e2e4
+        self.stub_engine.reset_calls()
+        self.stub_engine.next_move_uci = "d2d4"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_human_mode_changed(False)
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+            self.assertEqual(self.overlay.get_visible_arrows()[0].uci, "d2d4")
+            self.assertFalse(self.stub_engine.calls[-1]["human_mode"])
+
+            self.stub_engine.reset_calls()
+            self.stub_engine.next_move_uci = "g1f3"
+            self.controller.on_human_mode_changed(True)
+            _pump_events()
+
+        self.assertEqual(len(scheduled), 0)
+        self.assertEqual(len(self.stub_engine.calls), 0)
+        self.assertEqual(self.overlay.get_visible_arrows()[0].uci, "e2e4")
+
+        # 4. New game clears Human Mode cache -> fresh analysis + delay runs again
+        self.stub_engine.reset_calls()
+        self.stub_engine.next_move_uci = "g1f3"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_new_game()
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+        self.assertEqual(len(scheduled), 1)
+        self.assertEqual(len(self.stub_engine.calls), 1)
+
+    def test_race_guards_on_new_game_perspective_flip_and_gambit_toggle(self) -> None:
+        scheduled: list[tuple[int, object]] = []
+
+        def _capture_timer(ms: int, callback) -> None:
+            scheduled.append((ms, callback))
+
+        # A. Perspective flip during pending Human Mode delay -> stale callback ignored
+        self.stub_engine.next_move_uci = "e2e4"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_human_mode_changed(True)
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+        self.assertEqual(len(scheduled), 1)
+        _, flip_stale_cb = scheduled[0]
+
+        self.controller.on_perspective_changed("b")
+        _pump_events()
+        flip_stale_cb()
+        _pump_events()
+        self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+        # B. New game during pending Human Mode delay -> old mid-game callback ignored
+        scheduled.clear()
+        self.stub_engine.reset_calls()
+        self.controller.on_perspective_changed("w")
+        with self.controller._state_lock:
+            self.controller.board = _board_from_sans("e4", "e5")
+        self.stub_engine.next_move_uci = "g1f3"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.schedule_analysis()
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+        self.assertEqual(len(scheduled), 1)
+        _, new_game_stale_cb = scheduled[0]
+
+        scheduled.clear()
+        self.stub_engine.reset_calls()
+        self.stub_engine.next_move_uci = "d2d4"
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_new_game()
+            self.assertTrue(self.stub_engine.wait_for_call(timeout=2.0))
+            time.sleep(0.04)
+            _pump_events()
+
+        # Fire stale mid-game callback -> must NOT draw g1f3 on the new game's startpos
+        new_game_stale_cb()
+        _pump_events()
+        self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+        # C. Locked gambit in book: Human Mode ON schedules short delay -> turning OFF draws golden book arrow IMMEDIATELY
+        scheduled.clear()
+        with self.controller._state_lock:
+            self.controller.board = _board_from_sans("e4", "c6")
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_gambit_lock_changed("alien_gambit")
+            _pump_events()
+        self.assertEqual(len(scheduled), 1)
+        _, book_stale_cb = scheduled[0]
+        self.assertEqual(self.overlay.get_visible_arrows(), [])
+
+        # Toggle Human Mode OFF while book timer is pending -> golden d2d4 draws immediately with 0 delay
+        scheduled.clear()
+        with patch("chessinyo.app.QTimer.singleShot", side_effect=_capture_timer):
+            self.controller.on_human_mode_changed(False)
+            _pump_events()
+        self.assertEqual(len(scheduled), 0)
+        arrows_off = self.overlay.get_visible_arrows()
+        self.assertEqual(len(arrows_off), 1)
+        self.assertEqual(arrows_off[0].uci, "d2d4")
+        self.assertTrue(arrows_off[0].is_gambit_book)
+
+        # Stale book timer firing after Human Mode OFF causes no error and leaves golden arrow intact
+        book_stale_cb()
+        _pump_events()
+        self.assertEqual(self.overlay.get_visible_arrows()[0].uci, "d2d4")
+        self.assertTrue(self.overlay.get_visible_arrows()[0].is_gambit_book)
 
 
 if __name__ == "__main__":

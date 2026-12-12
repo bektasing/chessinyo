@@ -426,6 +426,7 @@ class AppController(QObject):
         self.board_visible: bool = False
         self.last_suggestions: List[MoveSuggestion] = []
         self._last_suggestions_key: Optional[tuple] = None
+        self._human_position_cache: dict[tuple, List[MoveSuggestion]] = {}
         self.locked_gambit_id: Optional[str] = None
         self._locked_gambit_in_book: bool = True
         self._locked_gambit_note: str = ""
@@ -490,6 +491,25 @@ class AppController(QObject):
             self.locked_gambit_id,
             self.human_mode,
         )
+
+    def _store_human_cache_unlocked(self, cache_key: tuple, suggestions: Sequence[MoveSuggestion]) -> None:
+        """Persist a committed Human Mode move choice for the current game (bounded LRU-style)."""
+        if not suggestions:
+            return
+        if cache_key in self._human_position_cache:
+            del self._human_position_cache[cache_key]
+        elif len(self._human_position_cache) >= 64:
+            oldest = next(iter(self._human_position_cache))
+            del self._human_position_cache[oldest]
+        self._human_position_cache[cache_key] = list(suggestions)
+
+    def _lookup_human_cache_unlocked(self, cache_key: tuple) -> Optional[List[MoveSuggestion]]:
+        if not self.human_mode:
+            return None
+        if self.last_suggestions and self._last_suggestions_key == cache_key:
+            return list(self.last_suggestions)
+        cached = self._human_position_cache.get(cache_key)
+        return list(cached) if cached else None
 
     def _clear_locked_gambit_if_side_mismatch_unlocked(self) -> bool:
         """Clear locked_gambit_id if its color does not match current perspective. Caller holds _state_lock."""
@@ -704,9 +724,14 @@ class AppController(QObject):
                     self._last_suggestions_key = None
                 self._clear_locked_gambit_if_side_mismatch_unlocked()
                 board_snap = self.board.copy(stack=False)
+                cache_key = self._current_analysis_cache_key_unlocked(board_snap)
+                cached_human = self._lookup_human_cache_unlocked(cache_key)
+                if cached_human is not None:
+                    self.last_suggestions = cached_human
+                    self._last_suggestions_key = cache_key
                 same_pos_cached = (
                     bool(self.last_suggestions)
-                    and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
+                    and self._last_suggestions_key == cache_key
                 )
                 users_turn = board_snap.turn == self._color_for_perspective(self.perspective)
                 new_persp = self.perspective
@@ -766,6 +791,7 @@ class AppController(QObject):
                 self.perspective = new_persp
                 self.last_suggestions = []
                 self._last_suggestions_key = None
+                self._human_position_cache.clear()
                 if had_prior_game:
                     self.locked_gambit_id = None
                     self._locked_gambit_in_book = True
@@ -808,6 +834,7 @@ class AppController(QObject):
                 self.last_suggestions = []
                 self._last_suggestions_key = None
                 if returning_to_start:
+                    self._human_position_cache.clear()
                     self.locked_gambit_id = None
                     self._locked_gambit_in_book = True
                     self._locked_gambit_note = ""
@@ -951,9 +978,14 @@ class AppController(QObject):
             self._clear_locked_gambit_if_side_mismatch_unlocked()
             perspective = self.perspective
             board_snap = self.board.copy(stack=False)
+            cache_key = self._current_analysis_cache_key_unlocked(board_snap)
+            cached_human = self._lookup_human_cache_unlocked(cache_key)
+            if cached_human is not None:
+                self.last_suggestions = cached_human
+                self._last_suggestions_key = cache_key
             same_pos_cached = (
                 bool(self.last_suggestions)
-                and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
+                and self._last_suggestions_key == cache_key
             )
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
@@ -961,6 +993,9 @@ class AppController(QObject):
         self._update_game_info()
 
         if not users_turn:
+            with self._state_lock:
+                self._analysis_seq += 1
+                self._pending_analysis = None
             self.overlay.clear_arrows()
         elif same_pos_cached:
             self._refresh_overlay_from_cache()
@@ -977,9 +1012,14 @@ class AppController(QObject):
             region = self.region
             visible = self.board_visible
             board_snap = self.board.copy(stack=False)
+            cache_key = self._current_analysis_cache_key_unlocked(board_snap)
+            cached_human = self._lookup_human_cache_unlocked(cache_key)
+            if cached_human is not None:
+                self.last_suggestions = cached_human
+                self._last_suggestions_key = cache_key
             same_pos_cached = (
                 bool(self.last_suggestions)
-                and self._last_suggestions_key == self._current_analysis_cache_key_unlocked(board_snap)
+                and self._last_suggestions_key == cache_key
             )
             users_turn = board_snap.turn == self._color_for_perspective(perspective)
 
@@ -1087,6 +1127,7 @@ class AppController(QObject):
             self.board.reset()
             self.last_suggestions = []
             self._last_suggestions_key = None
+            self._human_position_cache.clear()
             self.locked_gambit_id = None
             self._locked_gambit_in_book = True
             self._locked_gambit_note = ""
@@ -1199,12 +1240,20 @@ class AppController(QObject):
             cache_key = self._current_analysis_cache_key_unlocked(board_snapshot)
 
             # Reuse already-chosen suggestion for the exact same position in Human Mode
-            # so a single position's arrow never jumps around on repeated triggers.
-            if human_mode and self.last_suggestions and self._last_suggestions_key == cache_key:
+            # so a single position's arrow never jumps around or re-waits on cache hits.
+            cached_hit = self._lookup_human_cache_unlocked(cache_key)
+            cached_book_gambit: Optional[Tuple[str, str]] = None
+            if cached_hit is not None:
                 self._pending_analysis = None
-                cached_suggestions = list(self.last_suggestions)
+                self.last_suggestions = list(cached_hit)
+                self._last_suggestions_key = cache_key
+                cached_suggestions = list(cached_hit)
                 cached_region = region
                 cached_persp = perspective
+                if locked_id is not None and cached_hit[0].is_gambit_book:
+                    self._locked_gambit_in_book = True
+                    self._locked_gambit_note = cached_hit[0].tag
+                    cached_book_gambit = (locked_id, cached_hit[0].tag)
             else:
                 cached_suggestions = None
                 cached_region = None
@@ -1259,6 +1308,12 @@ class AppController(QObject):
                     self._analysis_cond.notify()
 
         if cached_suggestions is not None:
+            if cached_book_gambit is not None:
+                self.panel.set_locked_gambit_state(
+                    cached_book_gambit[0],
+                    in_book=True,
+                    note=cached_book_gambit[1],
+                )
             if cached_region is not None:
                 arrows = suggestions_to_arrows(cached_suggestions, cached_region, perspective=cached_persp)
                 self.overlay.set_arrows(arrows)
@@ -1323,8 +1378,8 @@ class AppController(QObject):
                 "play_style": "aggressive" if locked_gambit_id else None,
                 "locked_gambit_id": locked_gambit_id,
             }
-            if human_mode:
-                analyze_kwargs["human_mode"] = True
+            if human_mode or hasattr(self.engine, "set_human_mode"):
+                analyze_kwargs["human_mode"] = human_mode
             suggestions = self.engine.analyze(board_snapshot, **analyze_kwargs)
         except Exception as exc:
             with self._state_lock:
@@ -1388,6 +1443,7 @@ class AppController(QObject):
                 return
             self.last_suggestions = list(suggestions)
             self._last_suggestions_key = cache_key
+            self._store_human_cache_unlocked(cache_key, suggestions)
             region = self.region
             perspective = self.perspective
 

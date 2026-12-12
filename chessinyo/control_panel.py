@@ -65,8 +65,33 @@ QLabel#settingTitle {
 }
 QLabel#settingDesc {
     color: #71717a;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 400;
+}
+QPushButton#humanPillOn {
+    background-color: rgba(34, 197, 94, 30);
+    border: 1px solid rgba(34, 197, 94, 90);
+    color: #86efac;
+    border-radius: 7px;
+    padding: 3px 6px;
+    font-size: 10px;
+    font-weight: 600;
+}
+QPushButton#humanPillOn:hover {
+    background-color: rgba(34, 197, 94, 46);
+}
+QPushButton#humanPillOff {
+    background-color: #181a1f;
+    border: 1px solid rgba(255, 255, 255, 14);
+    color: #71717a;
+    border-radius: 7px;
+    padding: 3px 6px;
+    font-size: 10px;
+    font-weight: 500;
+}
+QPushButton#humanPillOff:hover {
+    background-color: #20232a;
+    color: #a1a1aa;
 }
 QPushButton#pillOn {
     background-color: rgba(34, 197, 94, 30);
@@ -814,8 +839,8 @@ class ControlPanel(QWidget):
         self._human_mode_row = QFrame()
         self._human_mode_row.setObjectName("segmentTrack")
         human_row = QHBoxLayout(self._human_mode_row)
-        human_row.setContentsMargins(8, 5, 5, 5)
-        human_row.setSpacing(8)
+        human_row.setContentsMargins(8, 5, 6, 5)
+        human_row.setSpacing(6)
 
         human_text_col = QVBoxLayout()
         human_text_col.setContentsMargins(0, 0, 0, 0)
@@ -827,21 +852,20 @@ class ControlPanel(QWidget):
 
         self._human_mode_desc = QLabel("")
         self._human_mode_desc.setObjectName("settingDesc")
-        self._human_mode_desc.setMinimumWidth(0)
-        self._human_mode_desc.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._human_mode_desc.setWordWrap(True)
+        self._human_mode_desc.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         human_text_col.addWidget(self._human_mode_desc)
 
         human_row.addLayout(human_text_col, stretch=1)
 
         self._human_mode_btn = QPushButton()
-        self._human_mode_btn.setObjectName("pillOff")
+        self._human_mode_btn.setObjectName("humanPillOff")
         self._human_mode_btn.setCheckable(True)
         self._human_mode_btn.setChecked(self._human_mode)
-        self._human_mode_btn.setFixedHeight(24)
-        self._human_mode_btn.setMinimumWidth(52)
+        self._human_mode_btn.setFixedSize(56, 24)
         self._human_mode_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._human_mode_btn.clicked.connect(self._on_toggle_human_mode)
-        human_row.addWidget(self._human_mode_btn)
+        human_row.addWidget(self._human_mode_btn, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         settings_layout.addWidget(self._human_mode_row)
 
@@ -1102,7 +1126,7 @@ class ControlPanel(QWidget):
         human_title = tr("human_mode", self._lang)
         human_desc = tr("human_mode_desc", self._lang)
         self._human_mode_label.setText(human_title)
-        self._human_mode_desc.setText(_elide_single_line(self._human_mode_desc, human_desc, 236))
+        self._human_mode_desc.setText(human_desc)
         self._human_mode_row.setToolTip(human_desc)
         self._human_mode_label.setToolTip(human_desc)
         self._human_mode_desc.setToolTip(human_desc)
@@ -1478,7 +1502,7 @@ class ControlPanel(QWidget):
     def _apply_human_mode(self, enabled: bool) -> None:
         self._human_mode = bool(enabled)
         self._human_mode_btn.setChecked(self._human_mode)
-        self._human_mode_btn.setObjectName("pillOn" if self._human_mode else "pillOff")
+        self._human_mode_btn.setObjectName("humanPillOn" if self._human_mode else "humanPillOff")
         self._human_mode_btn.setText(
             tr("human_mode_on" if self._human_mode else "human_mode_off", self._lang)
         )
