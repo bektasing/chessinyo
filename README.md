@@ -8,10 +8,31 @@ macOS and Windows chess analysis overlay for Chess.com and Lichess with bundled 
 
 - **Chess.com & Lichess visual FEN:** 64-square piece recognition with automatic multi-theme caching.
 - **Capture-excluded arrows:** Renders transparent arrows invisible to screen capture (`NSWindowSharingNone` on macOS, `WDA_EXCLUDEFROMCAPTURE` on Windows).
+- **Offline Gambit Book (4,631 moves):** 10 White & Black trap repertoires with dynamic lit/dimmed selection, golden amber (`#F59E0B`) book arrows, and automatic Aggressive Engine fallback when play leaves theory.
 - **Normal & Aggressive modes:** Top 3 moves, solo forced-mate arrow (M1–M5), brilliant sacrifice detection, and opening gambits.
 - **Ghost-arrow & click-dot guard:** Hides arrows immediately when the board disappears and ignores legal-move dots.
-- **Compact Mini Bar:** Draggable single-row bar with an expandable settings drawer and speed profiles (`Fast`, `Balanced`, `Deep`).
+- **Compact Mini Bar:** Draggable single-row bar with an expandable `Settings | Gambits` drawer and speed profiles (`Fast`, `Balanced`, `Deep`).
 - **Instant EN / TR switching:** Switch interface language live without restarting.
+
+## Gambit Book
+
+Chessinyo ships with a compiled offline database (`assets/gambits/gambits.json`, **4,631 book moves**) requiring no internet connection at runtime:
+
+- **White (5):** Alien Gambit (`B15`), Danish Gambit (`C21`), Vienna Gambit (`C29`), Fried Liver Attack (`C57`), Smith-Morra Gambit (`B21`).
+- **Black (5):** Stafford Gambit (`C42`), Rousseau Gambit (`C50`), Blackburne Shilling Gambit (`C50`), Englund Gambit (`A40`), Icelandic Gambit (`B01`).
+
+**How it works:**
+- Open the **Gambits** (`Gambitler`) tab inside the drawer. Reachable gambits for the current board position and side stay **lit** and clickable; unreachable lines **dim** automatically.
+- Click a lit gambit to lock it (click again or use **Clear** to unlock; starting a new game resets the lock).
+- In-book moves render immediately as a **Golden Amber (`#F59E0B`)** arrow without waiting for Stockfish. When either player deviates from theory, Chessinyo switches to **Out of Book (Aggressive Engine)** and hands over to Stockfish in Aggressive mode with standard engine arrow colors.
+
+### Rebuilding the Gambit Database (Developers)
+
+`scripts/build_gambits.py` merges multi-chapter Lichess Study PGNs (`assets/gambits/studies/`), expands missing human replies up to +18 plies via the Lichess Opening Explorer API (`0–1400` Elo, bullet/blitz/rapid), and filters hope-chess blunders (`< -2.5` eval or forced mate) with local Stockfish (`depth=10`):
+
+```bash
+LICHESS_TOKEN=lip_... .venv/bin/python scripts/build_gambits.py
+```
 
 ## Install
 
