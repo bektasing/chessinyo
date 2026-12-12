@@ -1,0 +1,156 @@
+[Event "Black Burne Shilling Gambit: Black Burne Shilling Gambit"]
+[Site "?"]
+[Date "2020.05.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Blackburne-Kostić Gambit"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/SCB6koct"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[UTCDate "2020.05.12"]
+[UTCTime "18:18:37"]
+[Orientation "black"]
+
+{ Welcome to the Black Burne Shilling Gambit overview. } 1. e4 e5 2. Nf3 Nc6 3.
+Bc4 Nd4 { here is where the gambit starts. } 4. Nxe5 Qg5
+{ The best move in this position is C4 to F7, but if white gets greedy once again he is done. }
+5. Nxf7 Qxg2 { We move our queen to G2 to attack his rook. } 6. Rf1
+{ We now do this killer move ,G2 to F2, check. } 6... Qxe4+
+{ White only has two moves now: D1 to E2, and C4 to E2 I will explain both in the next two chapters }
+7. Be2 Nf3# *
+
+[Event "Black Burne Shilling Gambit: Black Burne Shilling Gambit - Queen to E1"]
+[Site "?"]
+[Date "2020.05.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit - Queen to E1"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/cpKM2p92"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[FEN "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2020.05.12"]
+[UTCTime "18:32:51"]
+[Orientation "black"]
+
+1. Qe2
+{ If White tries to protect with his queen D4 to E2 will destroy his queen and after that you will aultimitly win the game. }
+1... Nxe2 { (FYI: This is the better move) } *
+
+[Event "Black Burne Shilling Gambit: Black Burne Shilling Gambit - White bishop to E1"]
+[Site "?"]
+[Date "2020.05.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit - White bishop to E1"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/FOv3mHgt"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[FEN "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2020.05.12"]
+[UTCTime "18:37:11"]
+[Orientation "black"]
+
+{ If the bishop tries to save his queen and do C4 to E2, then he has lost, because knight to F3 is nice, sweet, smothered checkmate. }
+1. Be2 Nf3# { Thank you for listening to my study! } *
+
+[Event "Black Burne Shilling Gambit: Black Burne Shilling Gambit knight to G5"]
+[Site "?"]
+[Date "2020.05.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit knight to G5"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/VrPQ2gbL"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[FEN "r1b1kbnr/pppp1Npp/8/8/2BnP3/8/PPPP1PqP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2020.05.17"]
+[UTCTime "14:09:59"]
+[Orientation "black"]
+
+1. Ng5
+{ If Black went to G5 instead of protecting his rook, he gets rid of the checkmate threat and gets will not lose his queen }
+1... Qxh1+ { White only has one move: defend with his bishop } 2. Bf1
+{ As you can see, the reason why white should move his knight back is to protect his pawn too get rid of the checkmate threat. }
+2... Be7
+{ black does F8 to E7 to attack the knight so that he can increase the checkmate threat. }
+3. c3 { White does C3 to attack the knight. } 3... Bxg5
+{ We do E7 to G5 to develop our bishop and capture his knight. } 4. cxd4
+{ We capture his pawn to increase his position and make a check } 4... Qxe4+
+{ White does queen to E2 } 5. Qe2
+{ We capture the queen to further lower his devolempment } 5... Qxe2+
+{ White captures queen with bishop } 6. Bxe2
+{ We then move our knight up to devoplep our pieces } 6... Ne7
+{ This is the Black Burne Shilling gambit } 7. Nc3 *
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/Qbw0HGcF"]
+[Date "2020.05.17"]
+[Round "-"]
+[White "whatley2222"]
+[Black "The_Indian_Master"]
+[Result "0-1"]
+[WhiteElo "1178"]
+[BlackElo "1093"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Blackburne-Kostić Gambit"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit - Example Game"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/JRQkLN5H"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[Orientation "black"]
+[ChapterMode "gamebook"]
+
+{ This is a varient of the Black Burne Shilling gambit } 1. e4 e5 2. Nf3 Nc6 3.
+Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Nxh8 Qxe4+ 7. Be2 Qxh1+ 8. Bf1 Nf3+ 9. Qxf3
+Qxf3 10. d4 Qe4+ 11. Be2 Qxc2 0-1
+
+[Event "Rated Blitz tournament https://lichess.org/tournament/TqvL0LQr"]
+[Site "https://lichess.org/4exuQcz2"]
+[Date "2020.05.19"]
+[Round "-"]
+[White "arthurfleck"]
+[Black "The_Indian_Master"]
+[Result "0-1"]
+[WhiteElo "1387"]
+[BlackElo "1084"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Blackburne-Kostić Gambit"]
+[StudyName "Black Burne Shilling Gambit"]
+[ChapterName "Black Burne Shilling Gambit - Example Game 2"]
+[ChapterURL "https://lichess.org/study/FmQkzIg4/tSqjSvI7"]
+[Annotator "https://lichess.org/@/The_Indian_Master"]
+[Orientation "black"]
+
+{ This is a game I played with the opening. } 1. e4 e5 2. Bc4 Nc6 3. Nf3 Nd4 4.
+Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# { 0-1 Black wins by checkmate. }
+0-1

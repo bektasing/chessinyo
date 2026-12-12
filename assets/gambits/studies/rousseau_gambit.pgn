@@ -1,0 +1,618 @@
+[Event "Rousseau Gambit: Rousseau Gambit"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/4GYc0W3q"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[UTCDate "2023.02.10"]
+[UTCTime "05:18:23"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5
+{ Rousseau Gambit (Kind of like Playing the king's gambit as Black a tempo Down) }
+4. exf5 $2 { Weakest of The three Best Moves for White. } ( 4. d3
+{ Second best Move. Solid and you just play a solid Position up a Tempo. } ) (
+4. d4 { Best Move for White. Fighting for the Center. } ) *
+
+[Event "Rousseau Gambit: Rousseau Gambit Declined  4.Nc3  (Bad Move)"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.Nc3  (Bad Move)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/9Xb82SAS"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "05:31:03"]
+[Orientation "black"]
+
+4. Nc3 $2 fxe4 5. Nxe4 d5 $1 { Double Attack and Win Piece. } *
+
+[Event "Rousseau Gambit: Rousseau Gambit Declined  4.d4  (Best response)"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d4  (Best response)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/8fZKjTm2"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "06:16:59"]
+[Orientation "black"]
+
+4. d4 exd4 5. exf5 $2 ( 5. e5 { This is Whites best Move here. } 5... d5 6.
+exd6 cxd6 7. O-O d5 8. Bb3 Nf6 9. Nxd4 Bc5 10. Be3 Bb6 11. Nc3 f4 12. Nxc6 bxc6
+13. Bxb6 axb6 14. Re1+ Kf7 15. Ne4 Re8 16. Ng5+ Kg8 17. Qd2 Rxe1+ 18. Rxe1 h6
+19. Nf3 Qd6 ) ( 5. Nxd4 $2 Nf6
+{ This Move allows you to stay in game and get equal position. } 6. Nxf5 ( 6.
+Nxc6 dxc6 7. Qxd8+ Kxd8 8. e5 ) 6... d5 7. exd5 Bxf5 8. dxc6 Qxd1+ 9. Kxd1
+O-O-O+ 10. Bd2 Ng4 11. cxb7+ Kxb7 12. Ke2 Bc5 13. f3 Rhe8+ 14. Kf1 Ne3+ 15.
+Bxe3 Rd1+ 16. Ke2 Rxh1 ) ( 5. Ng5 Ne5 ) 5... d5
+{ Attacks Bishop With tempo, Opens our White Bishop to recapture, and our Black bishop can check King. Instant Equality for us here with this Move. }
+6. Bb5 Qe7+ 7. Qe2 Qxe2+ 8. Bxe2 Bxf5 9. O-O Bxc2 ( 9... a6 10. Bf4 O-O-O 11.
+Bd3 Bxd3 12. cxd3 Nf6 13. a3 Nh5 14. Bc1 h6 15. g3 g5 16. Nbd2 Ng7 17. b4 Ne6
+18. Nb3 Re8 19. Ra2 Bg7 20. Ne1 Rhf8 21. Rc2 Kd7 22. Nc5+ Nxc5 23. Rxc5 b6 24.
+Rxd5+ ( 24. Rc2 Ne7 25. Kg2 Rf7 26. h3 Ng6 27. a4 c6 28. Nf3 Ref8 29. Nh2 Ra8
+30. Rb2 Rb8 31. Rd1 Rbf8 32. Rc2 Ra8 33. Rb2 Rff8 34. Nf3 Rf7 35. Nd2 Bf8 36.
+Nf3 Re8 37. Re1 Rxe1 38. Nxe1 Bd6 39. Nf3 Ne5 40. Nxe5+ Bxe5 41. b5 axb5 42.
+axb5 c5 43. Ra2 Ke6 44. Ra6 Bc7 45. Ra8 c4 46. Rh8 Rf6 47. h4 ) 24... Ke6 ) *
+
+[Event "Rousseau Gambit: Rousseau Gambit Declined  4.d3 Bc5"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Giuoco Pianissimo, Dubois Variation"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3 Bc5"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/U5aQdNHA"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "05:26:02"]
+[Orientation "black"]
+
+4... Bc5 5. Ng5 f4 { Blocking the Bishop. Knight Unprotected } 6. Nf7 Qh4 7.
+O-O Nf6 8. Nxh8 Ng4 9. h3 Nxf2 10. Rxf2 Qxf2+ 11. Kh2 ( 11. Kh1 f3 12. gxf3 d5
+13. Bxd5 Bxh3 14. Bf7+ Kf8 15. Ng6+ hxg6 16. Qf1 Bxf1 17. Be3 Qg2# ) 11... f3
+$1 *
+
+[Event "Test: Rousseau Gambit Declined  4.d3 Nf6  (Solid response)"]
+[Site "https://lichess.org/study/t6wq5Cz6/eDSWBamk"]
+[Date "2023.02.13"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3 Nf6  (Solid response)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/9nKUm4p2"]
+[FEN "r1bqkb1r/pppp2pp/2n2n2/4pp2/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 2"]
+[SetUp "1"]
+[UTCDate "2023.02.13"]
+[UTCTime "19:06:37"]
+[Orientation "black"]
+
+2. O-O { Played About 12% of the Time } ( 2. Nc3 { Second Most played move. }
+2... Bb4
+{ We are going for the same set-up. But if you get chance to Pin Knight do So. }
+3. O-O Bxc3 4. bxc3 d6 { Structure we want. Kill his Bishop and castle. } ) (
+2. Bg5 { Third most Played. } 2... h6 3. Bxf6 Qxf6 { Eval +0.4 } ) 2... Bc5 3.
+Nc3 d6 4. Bg5 Na5 { We want to Win the Bishop and That allows Us to castle. } *
+
+[Event "Test: Rousseau Gambit Declined  4.d3 Nf6 5.Ng5 Super Aggressive Black response"]
+[Site "https://lichess.org/study/t6wq5Cz6/JfSw9G4C"]
+[Date "2023.02.13"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3 Nf6 5.Ng5 Agressive Black response"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/gOxjtDs4"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2023.02.13"]
+[UTCTime "18:44:51"]
+[Orientation "black"]
+
+1. d3 { Declining Gambit } 1... Nf6 2. Ng5 { White makes Some Threats. } 2...
+d5 { Stockfish Best Move. Played 82% } 3. exd5
+{ Forced. (Played 97% of the time) } 3... b5
+{ This is the Move that is Played less than 1% of the Time by Black. Eval +1.0 Very Aggressive and Very Tricky. }
+( 3... Nxd5 { This Move is Played 65% Of the Time. Eval +2.4 } ) ( 3... Na5
+{ This Move Played 28% of the Time. } ) 4. Bxb5 { Played 60% of the Time. } (
+4. Bb3
+{ Second Most Played Line by White. 25% of the time. Also the Most Winning Line by White in the Database. White Wins 58% of the Time. }
+4... Nd4 { Stock Fish best Move. } ( 4... Nxd5 $4 { Eval +4.7 } 5. Nc3 Bb4 6.
+O-O Nxc3 7. bxc3 Bxc3 8. Nf7 Qh4 9. Bg5 Qb4 10. Nxh8 { Eval +7.0 } ) 5. O-O Bd6
+{ Eval +0.5 } ) ( 4. dxc6 { Played 21% of the Time by White. } 4... bxc4 5.
+dxc4 Qxd1+ 6. Kxd1 Bd6
+{ Eval +1.0 White has Tripled pawns. Attack those weaknesses. } ) 4... Qxd5 5.
+Bxc6+ Qxc6 { Eval +0.8 Your Down a Pawn but.... Interesting Position } *
+
+[Event "Rousseau Gambit: Rousseau Gambit Accepted  4.exf5  e4   5.Qe2"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Accepted  4.exf5  e4   5.Qe2"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/efslyznz"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "05:34:13"]
+[Orientation "black"]
+
+4. exf5 { The Most Common Reaction of White. } 4... e4
+{ There are no good Squares for Whites Knight. } 5. Qe2
+{ Thinking the pin will save his knight from going back to g1. } 5... Qe7
+{ Break the pin forcing knight back to g1 } 6. Ng1 Nf6
+{ Developing Move Preparing d5 } 7. d3 $2 Nd4 $3
+{ Attacking the Queen and Eyeing c2 so Queen has to protect it. } 8. Qd1 Nxc2+
+$3 9. Qxc2 { White has to Recapture or lose Rook. } 9... exd3+ $3
+{ Wins the Queen. } *
+
+[Event "Rousseau Gambit: Rousseau Gambit Accepted  4.exf5  e4  5.Ng1"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Accepted  4.exf5  e4  5.Ng1"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/bbjLrijF"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/5P2/2B1p3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "05:49:00"]
+[Orientation "black"]
+
+5. Ng1 Nf6
+{ Want Knight to Control this Square to protect h5-e8 Diagonal from Queen checks. Also Developing a piece. }
+6. d3 d5
+{ Really does not Matter what white plays this pawn gets pushed Forward Attacking Bishop and taking space in Center. }
+7. Bb5 Bxf5 8. dxe4 Nxe4 9. Nf3 Bc5 10. O-O O-O
+{ Stockfish Eval -1.3 Your Ahead in Development. } 11. Nbd2 $2 { Tactic here }
+11... Nxf2 12. Rxf2 Bxf2+ 13. Kxf2 Nd4 14. Nxd4 Bxc2+ $3 { Winning Queen } *
+
+[Event "Test: Rousseau Gambit Accepted - Whites best Play"]
+[Site "https://lichess.org/study/t6wq5Cz6/kXOC1NVk"]
+[Date "2023.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Accepted  4.exf5  e4  5. Nd4   Whites best Play"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/k0lMfDZa"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.11"]
+[UTCTime "07:20:20"]
+[Orientation "black"]
+
+4. exf5 e4 5. Nd4 { This is the Move White needs to find. } 5... Nxd4 $2
+{ Black will take this Knight 70% of the time !! } ( 5... Nf6
+{ Best Move for Black. Eval 0.0 Cobers h5 and we can get back to playing d5 in the future. }
+6. Nxc6 { Played 85% of the time. } 6... bxc6 { Eval 0.0 } 7. O-O ( 7. Bb3 d5
+8. d3 Bxf5 9. O-O Bd6 10. dxe4 Nxe4 11. Ba4 O-O 12. Bxc6 Bxh2+ 13. Kxh2 Qd6+
+14. Kg1 Qxc6 15. Nc3 Rad8 16. Ne2 Qb6 17. Nf4 d4 18. Qd3 Kh8 19. Qc4 Rde8 )
+7... d5 8. Bb3 Bxf5 { Eval 0.0 } 9. d3 Bc5 10. dxe4 Bxe4
+{ Very Similar Position } ( 10... Nxe4
+{ Similar Position and Attacking Themes. } 11. Qh5+ { Most played Move here. }
+( 11. Nc3 { Top Engine Move Eval -.6 } 11... O-O 12. Be3 Bxe3 13. fxe3 Nxc3 14.
+bxc3 ) 11... Bg6 12. Qe5+ Qe7 13. Qxe7+ Kxe7 ) ) 6. Qh5+ $1 { Eval 3.6 } 6...
+g6 7. fxg6 Nf6 { Most Played Move. } 8. g7+ Nxh5 9. gxh8=Q Nxc2+ 10. Kd1 Qe7 (
+10... Nxa1 $4 11. Qe5+ Qe7 12. Qxh5+ Qf7 ( 12... Kd8 { Eval +6.6 } ) ) *
+
+[Event "Rousseau Gambit: Opening Moves By The Numbers -  Under 2000 (Rapid and Blitz)"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Opening Moves By The Numbers -  Under 2000 (Rapid and Blitz)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/TPWeDV7i"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[UTCDate "2023.02.10"]
+[UTCTime "15:38:54"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 4. exf5 { Played 43% of the time. } ( 4. d3
+{ Played 32% of the time. } ) ( 4. d4 { Played 9% of the time. } ) ( 4. Nc3
+{ Played 7.5% of the time. } ) ( 4. O-O { Played 2.5% of the time. } 4... fxe4
+5. Ne1 Nf6 { Your at a Eval -2.9 } ) ( 4. Bxg8 { Played 2% of the time. } 4...
+Rxg8 5. d4 { Eval 0.0 } ) ( 4. Ng5 $4 { Played 1% of the time. } 4... Qxg5 ) (
+4. c3 $4 { Played .8% of the time. Eval -6.3 } 4... fxe4 5. Ng1 d5 6. Bb3 Qg5 )
+( 4. Nxe5 $4 { played .5% of the time. Drops The Knight } ) ( 4. Qe2
+{ Played .5% of the time. } 4... fxe4 5. Qxe4 Nf6 6. Qe2 d5 7. Nxe5 Nxe5 8.
+Qxe5+ Kf7 9. Be2 Bd6 10. Qc3 Re8 ) *
+
+[Event "Rousseau Gambit: Opening Moves By The Numbers - Over 2000 (Rapid and Blitz)"]
+[Site "?"]
+[Date "2023.02.10"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Opening Moves By The Numbers - Over 2000 (Rapid and Blitz)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/xLsmjE50"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2023.02.10"]
+[UTCTime "16:16:50"]
+[Orientation "black"]
+
+4. d3 { Played 36 % of the time. } ( 4. exf5 { Played 32% of the time. } ) ( 4.
+d4 { Played 15% of the time. } ) ( 4. Nc3 { Played 5.6 % of the Time. } ) ( 4.
+Ng5 { Played 4% of the Time. Eval -7.3 } ) ( 4. Bxg8 { Played 2% of the Time. }
+) ( 4. O-O { Played 1.7% of the time. Eval -2.7 } ) *
+
+[Event "Test: Rousseau Gambit Declined  4.d3  Bc5  5.Ng5  (Transpose into Luccini Gambit)"]
+[Site "https://lichess.org/study/t6wq5Cz6/NSL2LhIV"]
+[Date "2023.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3  Bc5  5.Ng5  (Transpose into Lucchini Gambit)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/owRcEnyd"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2023.02.11"]
+[UTCTime "18:34:56"]
+[Orientation "black"]
+
+1. d3 Bc5
+{ We Transpose into the Luccini Gambit ( From here Whites Best path is being patient and Castle and develop Pieces logically.) }
+2. Ng5 f4 { This Move Scores 74% for Black in Database. } 3. Nf7 Qh4 4. O-O
+{ Black Wins 82% of the times In Database if White Castles. } 4... Nf6 5. Nxh8
+$4 { Eval -5.8 } 5... Ng4 { Eval -7.1 } 6. h3 { Most Played Move. } 6... Nxf2
+7. Rxf2 Qxf2+ 8. Kh1 f3 $1 9. gxf3 d5 { Whites Queen Can't Move or get Mated. }
+*
+
+[Event "Test: Rousseau Gambit Declined  4.d3  Bc5  5.exf5  (Transpose into luccini Gambit)"]
+[Site "https://lichess.org/study/t6wq5Cz6/URG2KIER"]
+[Date "2023.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3  Bc5  5.exf5  (Transpose into lucchini Gambit)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/99dSSv95"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2023.02.11"]
+[UTCTime "19:42:23"]
+[Orientation "black"]
+
+1. d3 ( 1. d4 ) 1... Bc5 { We Only Play this gambit if White goes d3. } 2. exf5
+d5 { Principled move that sets a Trap } 3. Bb5
+{ Pinning our Knight and preparing to take e-pawn } 3... Ne7
+{ Looks Like we Blundered e5 pawn. } 4. Nxe5 O-O
+{ We are two pawns Down but Eval -0.1 } 5. Nxc6
+{ Made 50% of the time because Knight is Hanging after Our Knight was Un-pinned }
+5... bxc6 6. Ba4 $4 { Eval -6.9 } ( 6. d4
+{ This was the Best Move protecting That Diagonal } 6... Bd6 7. Be2
+{ Eval is Still -2.0 } ) 6... Bxf2+ $3 7. Kxf2 Nxf5 8. Bf4
+{ This is Whites Best Move in this Position. They make it only about 8% of the time. }
+( 8. Kg1
+{ Most Played Move By White. Played 62% of the Time. Black wins this Position 91% of the Time. Your a piece Down but Eval -9.0 }
+) ( 8. Rf1 Ne3+ 9. Kxe3 d4+ 10. Kd2 Qg5+ 11. Ke1 Qh4+ 12. g3 Qe7+ 13. Qe2 Qxe2+
+14. Kxe2 Bg4+ 15. Kd2 Rxf1 ) *
+
+[Event "Test: Rousseau Gambit Declined  4.d3  Bc5  5. O-O  Luccini Gambit White Best Play"]
+[Site "https://lichess.org/study/t6wq5Cz6/7ZhaqXwT"]
+[Date "2023.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Rousseau Gambit Declined  4.d3  Bc5  5. O-O  Lucchini Gambit White Best Play"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/Sf8B28lx"]
+[FEN "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2023.02.11"]
+[UTCTime "19:43:09"]
+[Orientation "black"]
+
+1. d3 Bc5
+{ Luccini Gambit - Whites Best Play is To not Try and Punish us and play normal Developing Moves. }
+2. O-O Nf6 3. Nc3 d6 4. Bg5
+{ At this point you realize Black has a problem they can't Castle on the King-side. }
+4... Na5 { Attacking That Bishop. } 5. Nd5 { Most Popular move } 5... Nxc4 6.
+dxc4 c6 7. Nxf6+ gxf6 { White has to Go Back to e3 (Eval here 0.0) } 8. Bh6 $2
+{ This Move is Played 50% of the time. Eval -2.5 } 8... f4 $1
+{ Your Just Playing for this Position. } *
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/KcXtA2Hz"]
+[Date "2023.01.31"]
+[Round "?"]
+[White "Sirmarilian"]
+[Black "YoAdrianIDidIt"]
+[Result "0-1"]
+[WhiteElo "2394"]
+[BlackElo "2396"]
+[TimeControl "180+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Sirmarilian (2394) - YoAdrianIDidIt (2396)  exf5  Miniature"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/A2ib0LSe"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 Nc6 2. Nf3 e5 3. Bc4 f5 $2 { Mistake. Bc5 was best. } ( 3... Bc5 4. c3
+Nf6 5. d3 O-O 6. O-O d6 7. h3 a6 8. Re1 ) 4. d4 fxe4 5. Nxe5 d5 6. Qh5+ $4
+{ Blunder. Bb5 was best. Blunder . Went from Eval +1.9 to -4.0 } ( 6. Bb5 Qd6
+7. c4 a6 8. Bxc6+ bxc6 9. Nc3 Nf6 10. O-O Be7 ) 6... g6 7. Nxg6 ( 7. Nxc6 gxh5
+8. Nxd8 dxc4 ) 7... Nf6 8. Qg5 Rg8 9. Be2 $6 { Inaccuracy. Nxf8 was best. } (
+9. Nxf8 Rxg5 10. Bxg5 Kxf8 11. Bb3 Nxd4 12. Nc3 c6 13. O-O-O Ne6 14. Bxf6 Qxf6
+15. Bxd5 Nc5 ) 9... Rxg6 10. Qh4 ( 10. Bh5 Nxh5 11. Qxh5 Bg4 12. Qxh7 Rg7 13.
+Qh6 Nxd4 14. Qd2 c5 15. Nc3 Bf3 16. gxf3 ( 16. Nb5 Bxg2 17. Nxd4 Bxh1 18. Ne2
+Bf3 19. Ng3 Qd7 ) ) 10... Nxd4 11. Bg5 Nxc2+ 12. Kd1 Nxa1 13. Kc1 Qd7 14. Nc3
+Be7 15. Rd1 c6 16. h3 Qf5 17. Be3 Rxg2 18. Kb1 Qxh3 0-1
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/puVpNp6w"]
+[Date "2023.02.12"]
+[Round "?"]
+[White "aguit"]
+[Black "Goatsrock"]
+[Result "1-0"]
+[WhiteElo "1805"]
+[BlackElo "1819"]
+[TimeControl "300+0"]
+[Termination "Time forfeit"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "aguit (1805) - Goatsrock (1819)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/YBF7HNEh"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 ( 3... Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d6 7. h3 a6
+8. Re1 ) 4. exf5 ( 4. d4 fxe4 5. Nxe5 d5 6. Bb5 Qd6 7. O-O a6 8. Bxc6+ bxc6 )
+4... e4 5. Nd4 Nf6 6. Nxc6 bxc6 7. Nc3 ( 7. Bb3 d5 8. d3 Bxf5 9. O-O Bc5 10.
+Be3 Bd6 11. Bg5 O-O ) 7... d5 8. Bb3 Bxf5 9. d4 exd3 10. cxd3 Bb4 ( 10... Bd6
+11. Qe2+ ) 11. O-O O-O 12. Be3 Kh8 13. d4 Qd7 ( 13... Ng4 14. Bf4 ) 14. f3 Rae8
+15. Re1 ( 15. Qd2 Qf7 16. Rae1 Bd6 17. Na4 Qh5 18. Bf4 Bxf4 19. Qxf4 Bd3 20.
+Rxe8 Rxe8 21. Rd1 Bc4 ) 15... Bd6 ( 15... Nh5 16. Qd2 Re6 17. Re2 Bd6 18. Rae1
+h6 19. Bd1 Bh7 20. Bc2 Qf7 21. Bxh7 Kxh7 22. g4 ) 16. Bf2 ( 16. Qd2 Nh5 ) 16...
+Nh5 17. Bc2 Nf4 ( 17... Rxe1+ 18. Bxe1 ) 18. Bxf5 ( 18. Rxe8 Rxe8 19. Qd2 h5
+20. Re1 Rxe1+ 21. Bxe1 Qe6 22. Bxf5 Qxf5 23. Ne2 Ne6 24. Qc3 Kh7 ) 18... Qxf5
+19. Bg3 h5 20. Qd2 g5 ( 20... Qg5 21. Kh1 h4 22. Rxe8 Rxe8 23. Re1 Rb8 24. Bxf4
+Bxf4 25. Qf2 Bd6 26. b3 Kg8 27. Kg1 ) 21. Rxe8 Rxe8 22. Re1 Rxe1+ 23. Qxe1 h4
+24. Qe8+ Kg7 25. Bxf4 Qxf4 26. Qd7+ Kf8 27. Ne2 Qd2 ( 27... Qxh2+ 28. Kf1 Qh1+
+29. Ng1 Bh2 30. Qd8+ Kf7 31. Qd7+ Kf8 ) 28. Kf1 1-0
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/oRhKSLSS"]
+[Date "2023.02.12"]
+[Round "?"]
+[White "trofymen"]
+[Black "Goatsrock"]
+[Result "0-1"]
+[WhiteElo "1778"]
+[BlackElo "1806"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "trofymen (1778) - Goatsrock (1806)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/EKhQoZlY"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 ( 3... Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d6 7. h3 a6
+8. Re1 ) 4. d3 Nf6 5. Nc3 ( 5. O-O Bc5 6. Nc3 fxe4 7. dxe4 d6 8. Bg5 Bg4 9.
+Bxf6 gxf6 ) 5... f4 ( 5... fxe4 6. dxe4 Bb4 7. O-O Bxc3 8. bxc3 Qe7 9. a4 d6
+10. a5 ) 6. a3 ( 6. d4 d6 7. Ng5 d5 8. exd5 Nxd4 9. Bxf4 Bd6 10. O-O O-O ) 6...
+d6 7. b4 Qe7 8. Bb2 Be6 ( 8... Bg4 9. Nd5 ) 9. Nd5 Qf7 ( 9... Bxd5 10. exd5 Nd8
+11. Bb5+ Kf7 12. O-O h6 13. c4 Kg8 14. g3 g5 15. gxf4 gxf4 16. Kh1 ) 10. Nxc7+
+( 10. Ng5 Bxd5 ( 10... Qg6 11. Nxc7+ Kd7 12. Ncxe6 ) 11. Nxf7 Bxf7 12. Bxf7+
+Kxf7 13. c3 h5 14. g3 Nd8 15. Qb3+ Ne6 16. f3 g5 ) 10... Qxc7 11. Bxe6 Qe7 12.
+Bc4 g6 13. O-O Bh6 14. d4 g5 ( 14... Nd7 15. Bd5 Bg7 16. b5 Nxd4 17. Bxd4 exd4
+18. Bxb7 Rb8 19. Bd5 Rxb5 20. a4 Rc5 21. Rb1 ) 15. dxe5 dxe5 ( 15... Nxe5 16.
+Bb5+ Kf7 17. Nd4 Bf8 18. Rc1 Kg6 19. c4 Rc8 20. Ba4 h5 21. Nf5 Qc7 22. g3 ) 16.
+Bb5 ( 16. b5 Rd8 17. Qe2 Na5 18. Nxe5 Nxc4 19. Qxc4 Bg7 20. Rfd1 Nd7 21. Rxd7
+Rxd7 22. Nxd7 Bxb2 ) 16... Rd8 17. Bxc6+ bxc6 18. Bxe5 ( 18. Qe2 Qe6 ) 18...
+Rxd1 19. Rfxd1 g4 20. Bxf6 Qxf6 21. Nd4 g3 22. hxg3 fxg3 23. f3 ( 23. Nf5 gxf2+
+24. Kxf2 O-O 25. Kg1 Bf4 26. Rf1 Kh8 27. Rad1 Qe5 28. g3 Bg5 29. Rd3 ) 23...
+Be3+ 24. Kf1 Bxd4 25. Rab1 O-O 26. Rb3 Rd8 27. Ke2 Qg5 28. Rbd3 c5 29. bxc5
+Qxc5 30. c3 Qc4 31. cxd4 Rxd4 32. Ke3 Rxd3+ 33. Rxd3 Qc1+ 34. Rd2 Qg1+ 35. Kf4
+h5 36. Rd8+ Kf7 37. Rh8 ( 37. Rd7+ Ke6 38. Rd2 Qh2 39. Ke3 Qh1 40. Kf4 Qh4+ 41.
+Ke3 Qg5+ 42. Ke2 h4 43. Rd5 Qc1 ) 37... Qh2 38. Rh7+ Kg6 39. Rxa7 Qh4+ 40. Ke3
+Qf6 41. Rb7 Qc3+ 42. Ke2 ( 42. Kf4 Qc8 ) 42... h4 43. a4 h3 44. gxh3 Qc2+ 45.
+Kf1 Qf2# { 0-1 Black wins by checkmate. } 0-1
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/qzp2tOvF"]
+[Date "2023.02.12"]
+[Round "?"]
+[White "Udinburik24"]
+[Black "Goatsrock"]
+[Result "0-1"]
+[WhiteElo "1823"]
+[BlackElo "1813"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Udinburik24 (1823) - Goatsrock (1813)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/PopQyakv"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 4. exf5 e4 5. Ng1 d5 6. Be2 Bxf5 7. f3 Nf6 8.
+fxe4 Nxe4 9. Nf3 Bc5 10. d4 Nxd4 11. Nxd4 Qh4+ 12. g3 Nxg3 13. Rg1 Ne4+
+{ 0-1 White resigns. } 0-1
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/6vqY4oUE"]
+[Date "2023.02.12"]
+[Round "?"]
+[White "WinterSummer"]
+[Black "Goatsrock"]
+[Result "0-1"]
+[WhiteElo "1828"]
+[BlackElo "1828"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "WinterSummer (1828) - Goatsrock (1828)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/cdpoCBtY"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 ( 3... Bc5 4. c3 Nf6 5. d3 O-O 6. O-O d6 7. h3 a6
+8. Re1 ) 4. d3 Nf6 5. Ng5 ( 5. O-O Bc5 6. Nc3 fxe4 7. dxe4 d6 8. Bg5 Bg4 9.
+Bxf6 gxf6 ) 5... d5 6. exd5 Na5 7. Bb5+ c6 8. dxc6 bxc6 9. Ba4 Bc5 ( 9... h6
+10. Nf3 ) 10. Qe2 ( 10. c3 h6 ) 10... O-O 11. O-O e4 ( 11... h6 ) 12. dxe4 fxe4
+13. c3 ( 13. Nc3 Bg4 ) 13... Bg4 ( 13... Ng4 14. Nxe4 Qh4 15. h3 Nxf2 16. Rxf2
+Bxf2+ 17. Nxf2 Qxa4 18. b4 Nb7 19. Nd2 Qb5 20. Qc4+ ) 14. Qc2 ( 14. Qe1 h6 15.
+b4 e3 16. Bxe3 Bxe3 17. fxe3 hxg5 18. bxa5 Qxa5 19. Bb3+ Kh8 20. Nd2 Bh5 )
+14... Nc4 ( 14... Bf5 ) 15. Qb3 ( 15. b4 ) 15... Be2 16. Re1 ( 16. Nd2 Rb8 17.
+Nxc4 Rxb3 18. Bxb3 Bxf1 19. Be3 Bxc4 20. Bxc4+ Nd5 21. Bxc5 Qxg5 22. Be3 Qh5 )
+16... Qd3 ( 16... Bxf2+ 17. Kh1 Bxe1 18. Nd2 ( 18. Qc2 Bd3 19. Bb3 ) 18... Bxd2
+19. Bxd2 Qxd2 20. Qc2 Qxc2 21. Bxc2 Rae8 22. Re1 Bd3 23. Bb3 ) 17. Nd2 ( 17.
+Ne6 e3 18. fxe3 Bxe3+ 19. Kh1 Ne4 20. Qb7 Nf2+ 21. Kg1 Ng4+ 22. Kh1 Qg6 23.
+Bxe3 Ncxe3 ) 17... Bxf2+ 18. Kh1 Bxe1 19. Nxc4 Bd1 0-1
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/vAs9jFzs"]
+[Date "2023.03.19"]
+[Round "?"]
+[White "Manduka"]
+[Black "Goatsrock"]
+[Result "0-1"]
+[WhiteElo "1803"]
+[BlackElo "1842"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Rousseau Gambit"]
+[StudyName "Rousseau Gambit"]
+[ChapterName "Manduka (1803) - Goatsrock (1842)"]
+[ChapterURL "https://lichess.org/study/ohkeZYlB/FAqXfrNy"]
+[Annotator "https://lichess.org/@/johnnyzangerous"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 f5 $2 { Mistake. Bc5 was best. } ( 3... Bc5 4. c3
+Nf6 5. d3 O-O 6. O-O d6 7. h3 a6 8. Re1 ) 4. exf5 $2 { Mistake. d4 was best. }
+( 4. d4 fxe4 5. Nxe5 d5 6. Bb5 Qd6 7. O-O a6 8. Bxc6+ bxc6 ) 4... e4 5. Qe2 $2
+{ Mistake. Nd4 was best. } ( 5. Nd4 Nf6 6. Nxc6 bxc6 7. Bb3 d5 8. d3 Bxf5 9.
+O-O Bc5 ) 5... Qe7 6. Ng5 $4 { Blunder. Ng1 was best. } ( 6. Ng1 Nf6 7. Nc3 Nd4
+8. Qd1 d5 9. Bxd5 Qe5 10. Be6 Bxe6 ) 6... Qxg5 7. Qxe4+ Be7 $2
+{ Mistake. Nce7 was best. } ( 7... Nce7 8. Nc3 Nf6 9. h4 Qxf5 10. Qxf5 Nxf5 11.
+d4 Nxd4 12. O-O ) 8. O-O $2 { Mistake. h4 was best. } ( 8. h4 Qf6 9. Nc3 Qe5
+10. Qxe5 Nxe5 11. Bxg8 Rxg8 12. d4 Nf7 ) 8... Nf6 9. Qd3
+{ Eval is -7.8 here.and you lose almost all of that on the next Move. } 9...
+Ne5 $4 { Blunder. d5 was best. } ( 9... d5 10. Bb5 Bxf5 11. Qg3 Qxg3 12. hxg3
+Bxc2 ( 12... O-O
+{ Eval -7.2 You got activity and massive development and he is still undeveloped. }
+) 13. Re1 Bxb1 14. Rxb1 Kd8 15. Bxc6 bxc6 16. d4 ) 10. Qb3 $4
+{ Blunder. f4 was best. } ( 10. f4 Nxd3 11. fxg5 Bc5+ 12. Kh1 Nf2+ 13. Rxf2
+Bxf2 14. gxf6 gxf6 15. Nc3 c6 16. b3 d5 ) 10... Nxc4 11. Qxc4 d6 12. d4 Qxf5
+13. Nc3 Be6 $6 { Inaccuracy. c6 was best. } ( 13... c6 14. Re1 d5 15. Qe2 Qd7
+16. Bf4 Kf7 17. Qd2 Rf8 18. Re2 Bd8 19. Rae1 Kg8 20. f3 ) 14. Qe2 $2
+{ Mistake. Qxc7 was best. } ( 14. Qxc7 ) 14... O-O-O $6
+{ Inaccuracy. O-O was best. } ( 14... O-O 15. h3 Bd7 16. g4 Qg6 17. f4 Qf7 18.
+f5 Rae8 19. Qd3 h6 20. Bf4 a6 21. d5 ) 15. d5 $6 { Inaccuracy. h3 was best. } (
+15. h3 Rde8 16. g4 Nxg4 17. Qxg4 Qxg4+ 18. hxg4 Bxg4 19. Re1 Bd8 20. Bd2 Rhf8
+21. Rxe8 Rxe8 ) 15... Nxd5 16. Nxd5 Qxd5 17. Be3 Bf6 18. Rfd1 Qe4 19. f3 Qh4
+20. g3 Qh5 21. g4 Qh3 22. Rd3 Rde8 23. Qf2 Bc4 24. Rc3 Bxc3 25. bxc3 Rhf8 26.
+Bxa7 Rxf3 27. Qg2 Rf1+ 28. Rxf1 Qxg2+ 29. Kxg2 Bxf1+ 30. Kxf1 b6 31. Bxb6 cxb6
+32. h4 Re4 { 0-1 White resigns. } 0-1

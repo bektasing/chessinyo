@@ -1,5 +1,5 @@
 [Event "Chessinyo Gambit Book: Danish Gambit"]
-[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Site "Study + Lichess Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
 [Date "2026.12.12"]
 [Round "-"]
 [White "Danish Gambit"]
@@ -8,46 +8,263 @@
 [ECO "C21"]
 [Opening "Danish Gambit"]
 
-1. e4 { Main line } 1... e5 2. d4 { Main line } 2... exd4 3. c3 { Main line }
-3... dxc3 ( 3... Nc6 4. Nf3 { Win 54% (416.6k games) } 4... dxc3 ( 4... Nf6 5.
-e5 { Win 54% (1.5M games) } 5... Nd5 ( 5... Ng4 6. cxd4
-{ Win 55% (290.8k games) } 6... Bb4+ ( 6... d6 7. h3 { Win 57% (34.4k games) }
-) ( 6... d5 7. Bd3 { Win 63% (489 games) } ) 7. Nc3 { Win 58% (102.9k games) }
-) ( 5... Qe7 6. cxd4 { Win 54% (205.1k games) } 6... d6 ( 6... Nd5 7. Nc3
-{ Win 61% (7.8k games) } ) ( 6... Qb4+ 7. Nbd2 { Win 60% (429 games) } ) 7. Bb5
-{ Win 58% (49.4k games) } ) 6. Bc4 { Win 59% (44.6k games) } 6... Nb6 ( 6...
-Nde7 7. Qb3 { Win 73% (312 games) } ) ( 6... Nce7 7. Ng5 { Win 66% (79 games) }
-) 7. Bxf7+ { Win 66% (8.7k games) } ) ( 4... Bc5 5. cxd4
-{ Win 54% (2.7M games) } 5... Bb4+ ( 5... Bb6 6. Nc3 { Win 54% (272.2k games) }
-6... d6 ( 6... Nf6 7. e5 { Win 60% (19k games) } ) ( 6... Nge7 7. h3
-{ Win 59% (253 games) } ) 7. h3 { Win 56% (10k games) } ) ( 5... Nxd4 6. Nxd4
-{ Win 63% (146.2k games) } 6... Bxd4 ( 6... Qf6 7. Nf3 { Win 63% (5.8k games) }
-) ( 6... Nf6 7. Nc3 { Win 59% (6.4k games) } ) 7. Qxd4 { Win 71% (50k games) }
-) 6. Nc3 { Win 56% (859.2k games) } 6... Nf6 ( 6... d6 7. d5
-{ Win 67% (88.1k games) } ) ( 6... Bxc3+ 7. bxc3 { Win 56% (173.5k games) } )
-7. Bd3 { Win 59% (58.5k games) } ) 5. Bc4 { Win 58% (926k games) } 5... cxb2 (
-5... Nf6 6. Qb3 { Win 64% (37.3k games) } 6... Qe7 ( 6... d5 7. exd5
+1. e4 { Now you will need a repertoar for tons of different openings. } 1... e5
+2. d4 { This is the Center Game but it leads to our Danish Gambit. } 2... exd4
+( 2... Nc6 3. d5 { Win 55% (9M games) } 3... Nce7 ( 3... Nd4 4. c3
+{ Win 66% (1.7M games) } 4... Nb5 ( 4... Bc5 5. cxd4 { Win 65% (221.7k games) }
+5... Bxd4 ( 5... exd4 6. Nf3 { Win 65% (13.1k games) } ) 6. Nf3
+{ Win 68% (118.5k games) } 6... Nf6 ( 6... Qf6 7. Be2 { Win 70% (347 games) } )
+( 6... Bb6 7. Bg5 { Win 73% (179 games) } ) ( 6... d6 7. Nxd4
+{ Win 76% (15.3k games) } ) 7. Nxd4 { Win 72% (20.8k games) } ) ( 4... Nf6 5.
+Bd3 { Win 67% (2.4k games) } ) ( 4... Qh4 5. cxd4 { Win 64% (85.6k games) } ) (
+4... c5 5. cxd4 { Win 62% (97.8k games) } ) ( 4... Bb4 5. a3
+{ Win 71% (18.6k games) } ) ( 4... c6 5. cxd4 { Win 67% (58.6k games) } ) 5.
+Bxb5 { Win 69% (471.7k games) } 5... c6 ( 5... a6 6. Ba4
+{ Win 65% (22.7k games) } ) ( 5... Nf6 6. Qe2 { Win 69% (820 games) } ) ( 5...
+Bc5 6. Qh5 { Win 70% (518 games) } ) 6. Bc4 { Win 68% (21.4k games) } 6... cxd5
+( 6... b5 7. Bb3 { Win 71% (3k games) } ) ( 6... Nf6 7. Qd3
+{ Win 76% (38 games) } ) ( 6... Bc5 7. Qh5 { Win 77% (39 games) } ) 7. Qxd5
+{ Win 90% (1k games) } ) ( 3... Nb4 4. a3 { Win 58% (240.6k games) } 4... Na6 (
+4... Nxd5 5. Qxd5 { Win 68% (2k games) } ) ( 4... Nxc2+ 5. Qxc2
+{ Win 71% (5.1k games) } ) 5. Nf3 { Win 59% (36.4k games) } 5... d6 ( 5... Nf6
+6. Nxe5 { Win 63% (6.9k games) } ) ( 5... c6 6. Nxe5 { Win 67% (2k games) } ) (
+5... Nc5 6. Nxe5 { Win 60% (842 games) } ) 6. Bb5+ { Win 62% (25k games) } ) (
+3... Nb8 4. f4 { Win 52% (51.3k games) } 4... d6 ( 4... exf4 5. Nc3
+{ Win 56% (59 games) } ) ( 4... c6 5. d6 { Win 61% (321 games) } ) ( 4... Bc5
+5. Qe2 { Win 48% (23 games) } ) ( 4... Nf6 5. fxe5 { Win 55% (1.6k games) } ) (
+4... f6 5. fxe5 { Win 65% (1.2k games) } ) ( 4... Bd6 5. Nf3
+{ Win 60% (370 games) } ) 5. Nc3 { Win 56% (670 games) } ) ( 3... Na5 4. a3
+{ Win 60% (7.5k games) } 4... b6 ( 4... c6 5. b4 { Win 68% (773 games) } ) (
+4... Nf6 5. b4 { Win 69% (495 games) } ) ( 4... d6 5. h3 { Win 71% (55 games) }
+) ( 4... Bc5 5. Nf3 { Win 74% (57 games) } ) ( 4... c5 5. c3
+{ Win 69% (32 games) } ) ( 4... b5 5. Bxb5 { Win 64% (78 games) } ) 5. Bd3
+{ Win 64% (25 games) } ) 4. Bg5 { Win 51% (224.3k games) } 4... f6 ( 4... d6 5.
+Nf3 { Win 50% (7.4k games) } ) ( 4... h6 5. Bh4 { Win 51% (23.2k games) } ) (
+4... Nf6 5. f3 { Win 51% (431 games) } ) ( 4... Ng6 5. Bxd8
+{ Win 81% (8.7k games) } ) ( 4... c6 5. d6 { Win 62% (3.6k games) } ) 5. Be3
+{ Win 53% (30.8k games) } ) ( 2... d6 3. Bc4 { Win 54% (284.7k games) } 3...
+exd4 ( 3... Nf6 4. Bxf7+ { Win 61% (4.3k games) } ) ( 3... Nc6 4. Qh5
+{ Win 55% (4.6k games) } ) ( 3... Be6 4. d5 { Win 54% (25.9k games) } ) ( 3...
+f6 4. c3 { Win 60% (3.8k games) } ) ( 3... Qe7 4. Ne2 { Win 55% (199 games) } )
+( 3... Nd7 4. f4 { Win 55% (410 games) } ) 4. Qh5 { Win 59% (10.5k games) }
+4... g6 ( 4... Qf6 5. Qb5+ { Win 51% (195 games) } ) ( 4... Qe7 5. Ne2
+{ Win 53% (189 games) } ) ( 4... Be6 5. Bxe6 { Win 61% (894 games) } ) ( 4...
+Nf6 5. Qxf7# { Win 100% (800 games) } ) ( 4... Nh6 5. Bxh6
+{ Win 74% (21.5k games) } ) ( 4... Nc6 5. Qxf7# { Win 100% (819 games) } ) 5.
+Qd5 { Win 61% (2.9k games) } ) 3. c3
+{ This is the entering position to Danish Gambit. } 3... dxc3 ( 3... d5 4. exd5
+{ Study line } 4... Qxd5 ( 4... Nf6 5. Bb5+
+{ Now if black plays Nbd7, black is slightly worse after you play Qxd4. } 5...
+Bd7 ( 5... c6 6. dxc6 { Win 55% (58 games) } ) 6. Bc4
+{ And while this doesn't look logical at all, your moves are very simple. }
+6... dxc3 7. Nxc3 { Qe2+ and Nf3. } 7... Bb4 ( 7... Bd6 8. Nf3
+{ Win 61% (257 games) } ) ( 7... Be7 8. Nge2 { Win 59% (100 games) } ) ( 7...
+Qe7+ 8. Nge2 { Win 59% (105 games) } ) 8. Nf3 { Win 66% (189 games) } ) ( 4...
+dxc3 5. Nf3 { Win 60% (632 games) } ) 5. cxd4
+{ And here both sides are going to try and fight for the d pawn. } 5... Nc6 (
+5... Bb4+ 6. Nc3 { Win 52% (16.6k games) } ) ( 5... Nf6 6. Nf3
+{ Win 54% (12.6k games) } ) ( 5... Qe4+ 6. Ne2 { Win 55% (1.7k games) } ) (
+5... c5 6. Nf3 { Win 58% (11.5k games) } ) 6. Nf3 { Study line } 6... Bg4 (
+6... Nf6 7. Be2 { Win 57% (3.8k games) } ) ( 6... Bb4+ 7. Nc3
+{ Win 54% (18.1k games) } ) 7. Be2 { Study line } 7... O-O-O ( 7... Bxf3 8.
+Bxf3 { Study line } 8... Qxd4 ( 8... Qe6+ 9. Be3 { Win 59% (943 games) } ) 9.
+Bxc6+
+{ Queen lost it's protector and you will be up a full queen for just a pawn. }
+9... bxc6 10. Qxd4 { Win 93% (2.7k games) } ) ( 7... O-O-O ) ( 7... Bb4+ 8. Nc3
+{ Win 56% (3k games) } ) ( 7... Nf6 8. h3 { Win 57% (529 games) } ) 8. Be3
+{ Study line } 8... Bb4+ ( 8... Nf6 9. Nc3 { Win 51% (1.1k games) } ) ( 8...
+Bxf3 9. Bxf3 { Win 53% (700 games) } ) 9. Nc3
+{ And her the best move for black is Bxf3, but nobody plays that. } 9... Bxf3 (
+9... Nf6 10. Qc2 { Win 71% (17 games) } ) ( 9... Bxc3+ 10. bxc3
+{ Win 54% (1.5k games) } ) 10. Bxf3 { Study line } 10... Qc4 ( 10... Bxc3+ 11.
+bxc3 { Win 49% (141 games) } ) 11. Qb3 { Study line } 11... Qxb3 12. axb3
+{ Study line } 12... Nxd4 13. Bxd4 { Study line } 13... Rxd4 14. Rxa7
+{ And we are in an endgame. } ) ( 3... Qe7 4. cxd4 { Study line } 4... Qxe4+ (
+4... Nc6 5. Nc3 { Win 57% (19.3k games) } ) ( 4... Qb4+ 5. Nc3
+{ Win 60% (296 games) } ) ( 4... d5 5. Qa4+ { Win 60% (25 games) } ) ( 4... Nf6
+5. Nd2 { Win 55% (40 games) } ) 5. Be3 { Study line } 5... Bb4+ ( 5... Nf6 6.
+Nd2 { Win 49% (37 games) } ) ( 5... Nc6 6. Nc3 { Win 57% (534 games) } ) ( 5...
+d5 6. Nd2 { Win 62% (21 games) } ) 6. Nc3 { Study line } 6... Nf6 ( 6... Bxc3+
+7. bxc3 { Win 47% (1.1k games) } ) ( 6... Nc6 7. Ne2 { Win 62% (58 games) } )
+7. Nf3 { And here the main idea is Nd5 for black. } 7... Nd5 ( 7... O-O 8. Bd3
+{ Win 51% (76 games) } ) ( 7... Ng4 8. Bd3 { Win 55% (51 games) } ) ( 7...
+Bxc3+ 8. bxc3 { Win 49% (85 games) } ) 8. Qd2 { Study line } 8... Nxe3 9. fxe3
+{ And now queen is under the attack. } 9... Qe7 10. Bd3 { Study line } 10... d5
+11. O-O
+{ You now have the semi-open f-file on which you can attack and you are completly… }
+) ( 3... Nc6 4. Nf3 { Win 54% (416.6k games) } 4... dxc3 ( 4... Nf6 5. e5
+{ Win 54% (1.5M games) } ) ( 4... Bc5 5. cxd4 { Win 54% (2.7M games) } ) ( 4...
+d6 5. Bc4 { Win 54% (76.8k games) } ) ( 4... d5 5. exd5
+{ Win 49% (44.1k games) } ) 5. Bc4 { Win 58% (926k games) } 5... cxb2 ( 5...
+Nf6 6. Qb3 { Win 64% (37.3k games) } ) ( 5... d6 6. Qb3
+{ Win 66% (56.6k games) } 6... Qe7 ( 6... Be6 7. Qxb7 { Win 66% (2k games) } )
+( 6... Qf6 7. Nxc3 { Win 72% (5.7k games) } ) ( 6... cxb2 7. Bxf7+
+{ Win 80% (2.1k games) } ) 7. Nxc3 { Win 68% (11.1k games) } ) ( 5... h6 6. Qb3
+{ Win 64% (59.4k games) } 6... Qe7 ( 6... Qf6 7. Nxc3 { Win 62% (10.7k games) }
+) 7. Nxc3 { Win 65% (17.8k games) } ) ( 5... Bc5 6. Bxf7+
+{ Win 67% (1M games) } ) ( 5... Bb4 6. O-O { Win 59% (107.4k games) } ) ( 5...
+Be7 6. Qd5 { Win 80% (54.1k games) } ) 6. Bxb2 { Win 60% (584.9k games) } 6...
+Nf6 ( 6... Bb4+ 7. Nbd2 { Win 61% (77.6k games) } 7... Nf6 ( 7... Bxd2+ 8. Qxd2
+{ Win 66% (18k games) } ) ( 7... d6 8. Bxg7 { Win 78% (5.3k games) } ) ( 7...
+Nge7 8. Qb3 { Win 65% (296 games) } ) 8. e5 { Win 57% (13.5k games) } ) ( 6...
+d6 7. Qb3 { Win 65% (27.8k games) } 7... Qe7 ( 7... Be6 8. Qxb7
+{ Win 65% (986 games) } ) ( 7... Nh6 8. Bd5 { Win 69% (68 games) } ) 8. Nc3
+{ Win 71% (1.7k games) } ) ( 6... f6 7. Nh4 { Win 70% (1.6k games) } ) 7. Qb3
+{ Win 63% (19.5k games) } 7... Qe7 ( 7... d5 8. exd5 { Win 62% (4k games) } ) (
+7... Bb4+ 8. Nc3 { Win 59% (2.1k games) } ) 8. O-O { Win 66% (7.2k games) } ) (
+3... Nf6 4. e5 { Win 55% (204.6k games) } 4... Nd5 ( 4... Qe7 5. Be2
+{ Win 55% (1.1k games) } ) ( 4... Ne4 5. Qe2 { Win 59% (631 games) } ) ( 4...
+Ng8 5. Nf3 { Win 62% (1.3k games) } ) ( 4... dxc3 5. exf6
+{ Win 65% (8k games) } ) ( 4... Ng4 5. Qxg4 { Win 63% (2.3k games) } ) 5. Bc4
+{ Win 56% (16.9k games) } ) 4. Bc4 { Trust me, just keep developing. } 4...
+cxb2 ( 4... Nc6 5. Qb3 { Win 59% (177.1k games) } 5... Qe7 ( 5... Qf6 6. Nxc3
+{ Win 56% (20.5k games) } ) ( 5... Ne5 6. Be2 { Win 55% (2.5k games) } ) ( 5...
+cxb2 6. Bxf7+ { Win 67% (11.5k games) } ) ( 5... Nh6 6. Bxh6
+{ Win 64% (10.3k games) } ) ( 5... d5 6. Bxd5 { Win 55% (5.9k games) } ) ( 5...
+Nf6 6. Nf3 { Win 61% (463 games) } 6... Qe7 ( 6... d5 7. exd5
 { Win 60% (7.3k games) } ) ( 6... cxb2 7. Bxf7+ { Win 72% (3.4k games) } ) 7.
-O-O { Win 66% (9.9k games) } ) ( 5... d6 6. Qb3 { Win 66% (56.6k games) } 6...
-Qe7 ( 6... Be6 7. Qxb7 { Win 66% (2k games) } ) ( 6... Qf6 7. Nxc3
-{ Win 72% (5.7k games) } ) 7. Nxc3 { Win 68% (11.1k games) } ) 6. Bxb2
-{ Win 60% (584.9k games) } 6... Nf6 ( 6... Bb4+ 7. Nbd2
-{ Win 61% (77.6k games) } ) ( 6... d6 7. Qb3 { Win 65% (27.8k games) } ) 7. Qb3
-{ Win 63% (19.5k games) } ) 4. Qb3 { Win 59% (42.2k games) } 4... cxb2 ( 4...
-Nc6 5. Bc4 { Win 57% (9.5k games) } 5... Qe7 ( 5... Qf6 6. Nxc3
-{ Win 56% (20.5k games) } 6... Bc5 ( 6... Nd4 7. Qd1 { Win 54% (3k games) } ) (
-6... Na5 7. Qa4 { Win 60% (2.2k games) } ) 7. Be3 { Win 59% (184 games) } ) (
-5... Ne5 6. Be2 { Win 55% (2.5k games) } 6... Nf6 ( 6... cxb2 7. Bxb2
-{ Win 59% (809 games) } ) ( 6... d6 7. Nxc3 { Win 58% (284 games) } ) 7. Qxc3
-{ Win 64% (28 games) } ) 6. Nxc3 { Win 60% (51.6k games) } 6... Nf6 ( 6... Na5
-7. Qa4 { Win 59% (9.2k games) } ) ( 6... Nd4 7. Qd1 { Win 63% (7k games) } ) 7.
-Nf3 { Win 65% (13.2k games) } ) ( 4... d6 5. Bb5+ { Win 68% (19 games) } 5...
-c6 6. Bc4 { Win 57% (7 games) } 6... Qe7 7. Nxc3 { Win 38% (8 games) } ) ( 4...
-Nf6 5. Bg5 { Win 67% (15 games) } 5... cxb2 6. Qxb2 { Win 70% (10 games) } 6...
-Be7 7. Nd2 { Win 0% (2 games) } ) 5. Bxb2 { Win 60% (23.8k games) } 5... Nc6 (
-5... Nf6 6. Bc4 { Win 58% (3.7k games) } 6... Qe7 ( 6... d5 7. exd5
-{ Win 56% (17.9k games) } ) 7. Nc3 { Win 63% (7.8k games) } ) ( 5... d6 6. Nf3
-{ Win 61% (276 games) } 6... Nf6 ( 6... Be6 7. Bc4 { Win 47% (123 games) } ) (
-6... Nc6 7. Bc3 { Win 74% (70 games) } ) 7. e5 { Win 62% (21 games) } ) 6. Bb5
-{ Win 66% (47 games) } 6... Nf6 ( 6... a6 7. Bc4 { Win 63% (30 games) } ) (
-6... Bb4+ 7. Nc3 { Win 47% (15 games) } ) 7. Bc4 { Win 60% (15 games) } *
+O-O { Win 66% (9.9k games) } ) 6. Nxc3 { Win 60% (51.6k games) } ) ( 4... Nf6
+5. e5 { Win 61% (214.8k games) } 5... Ne4 ( 5... Qe7 6. Qe2
+{ Win 63% (7.4k games) } ) ( 5... Ng8 6. Qb3 { Win 70% (2.7k games) } ) ( 5...
+cxb2 6. Bxb2 { Win 62% (29.1k games) } ) ( 5... d5 6. exf6
+{ Win 47% (11.5k games) } ) ( 5... Ng4 6. Bxf7+ { Win 59% (209 games) } ) (
+5... Bb4 6. bxc3 { Win 67% (5.3k games) } ) 6. Qd5 { Win 76% (19.4k games) } )
+( 4... d6 5. Qb3 { Win 63% (97.3k games) } 5... Qe7 ( 5... Be6 6. Bxe6
+{ Win 56% (16.6k games) } ) ( 5... Qf6 6. Nxc3 { Win 69% (9.9k games) } ) (
+5... Qd7 6. Nf3 { Win 58% (3k games) } ) ( 5... cxb2 6. Bxf7+
+{ Win 67% (2.4k games) } ) ( 5... Nh6 6. Ne2 { Win 72% (18 games) } ) 6. Nxc3
+{ Win 65% (36.2k games) } ) ( 4... Bb4 5. bxc3 { Win 56% (88.2k games) } 5...
+Ba5 ( 5... Bc5 6. Qh5 { Win 63% (1.4k games) } ) ( 5... Bxc3+ 6. Nxc3
+{ Win 72% (9.8k games) } ) ( 5... Qf6 6. Qf3 { Win 60% (90 games) } ) ( 5...
+Be7 6. Qd5 { Win 78% (576 games) } ) 6. Qh5 { Win 67% (1.6k games) } ) ( 4...
+Bc5 5. Bxf7+ { Win 63% (54k games) } 5... Kxf7 ( 5... Kf8 6. Bxg8
+{ Win 65% (2.3k games) } ) 6. Qh5+ { Win 68% (5.3k games) } ) ( 4... Qf6 5. Qb3
+{ Win 60% (20.3k games) } 5... Bc5 ( 5... cxb2 6. Bxb2 { Win 65% (6.2k games) }
+) ( 5... Nc6 ) ( 5... Nh6 6. Nxc3 { Win 62% (548 games) } ) ( 5... d6 ) ( 5...
+d5 6. exd5 { Win 65% (77 games) } ) 6. Nf3 { Win 59% (15k games) } ) 5. Bxb2
+{ Can you see how monstrous those bishops are? } 5... d6 ( 5... Qg5 6. Nf3
+{ So what's the point? Let's show you the point. } 6... Qxg2 ( 6... Bb4+ 7. Nc3
+{ Win 68% (637 games) } ) ( 6... Qg6 7. Nbd2 { Win 69% (126 games) } ) 7. Rg1
+{ Now what's the point, black just retreats. Right? } 7... Qh3 ( 7... Bb4+ 8.
+Ke2 { Win 89% (81 games) } ) 8. Bxf7+ { Incredible move. } 8... Kd8 ( 8... Kxf7
+9. Ng5+ { Win 93% (2.4k games) } ) 9. Rg3
+{ Notice how we are trying to take away all the squares from the queen. } 9...
+Qh6 10. Ng5
+{ We are offering another pawn, but we are just looking for an attack. } 10...
+Qxh2 11. Ne6+ { Pawn is pinned to the king so black cannot take our knight. }
+11... Ke7 12. Qf3
+{ Look at how pieces defend each other. Also, now Qh1+ is prevented. } 12...
+dxe6 13. Ba3+ { Only move in the position. } 13... Kd8 14. Bxf8
+{ You will also pick up the pawn and the rook aswell and let's not forget how wide… }
+) ( 5... Bc5 6. Bxg7
+{ I'm showing you this because tons of people actually miss this wanting to just… }
+6... Qh4 ( 6... Nf6 7. e5 { Win 76% (41 games) } ) ( 6... Qg5 7. Bxh8
+{ Win 74% (1.8k games) } ) ( 6... Bb4+ 7. Nc3 { Win 79% (702 games) } ) 7. Qf3
+{ Win 75% (4.1k games) } ) ( 5... Nf6 6. e5
+{ There are 4 different variations that we will explore that you need to be prepared… }
+6... Bb4+ ( 6... d5 7. exf6
+{ Now, black can take the bishop, but then you take the queen and the pawn on g7. }
+7... Bb4+ ( 7... dxc4 8. Qxd8+ { Win 56% (9.8k games) } ) ( 7... gxf6 8. Bxd5
+{ Win 69% (626 games) } ) 8. Bc3 { Study line } 8... Bxc3+ 9. Nxc3
+{ Study line } ) ( 6... Qe7 7. Qe2
+{ And here black has only 1 hope of surviving with Nh5!! } 7... Nh5 ( 7... Ng8
+8. Nc3 { Win 76% (1.1k games) } ) ( 7... Qb4+ 8. Bc3 { Win 80% (2k games) } ) (
+7... d5 8. exf6 { Win 66% (1.3k games) } ) ( 7... d6 8. exf6
+{ Win 71% (863 games) } ) 8. Qxh5 { Study line } 8... Qb4+ ( 8... g6 9. Qe2
+{ Win 82% (28 games) } ) 9. Nd2 { Study line } 9... Qxb2 ( 9... g6 10. Qf3
+{ Win 75% (20 games) } ) 10. Bxf7+ { Study line } 10... Kd8 11. Rb1
+{ Your rook is protected by the knight. } 11... Qc2 12. Qg5+ { Study line }
+12... Be7 13. Qxg7 { Study line } 13... Rf8 14. Ngf3
+{ Again, black is not completly lost by some miracle, but is in big danger and has… }
+) ( 6... Ne4 7. Bxf7+ { Study line } 7... Kxf7 8. Qd5+ { Study line } 8... Ke8
+( 8... Ke7 9. Qxe4 { Win 73% (2.1k games) } ) 9. Qxe4
+{ Now this is complete equality...if black trades queens with Qg5 and Qg6. }
+9... Nc6 ( 9... Qe7 10. a3 { Win 82% (33 games) } ) 10. Nf3 { Study line }
+10... Bb4+ ( 10... Qe7 11. Nc3 { Win 80% (282 games) } ) 11. Nc3 { Study line }
+11... Qe7 ( 11... Bxc3+ 12. Bxc3 { Win 71% (2.4k games) } ) 12. O-O
+{ Study line } 12... Bxc3 13. Bxc3 { Study line } 13... d6 14. Rad1
+{ And you might not even know what the point of this move is. } 14... dxe5 15.
+Rfe1 { Threats are the sa-ame, hihihi. } 15... Rf8 16. Nxe5 { Study line }
+16... Nxe5 17. Bxe5 { And if the so natural Bf5 happens... } 17... Bf5 18. Qa4+
+{ Study line } 18... Kf7 19. Bb2 { Study line } 19... Be6 20. Rxe6
+{ Sacrificing the ROOK! } 20... Qxe6 21. Rd7+ { Study line } 21... Ke8 22. Rd6+
+{ Study line } 22... Kf7 23. Rxe6 { Yes, this variation is 23 moves long. } ) (
+6... Ng8 7. Qb3 { Win 69% (7.3k games) } ) 7. Bc3 { Study line } 7... Bxc3+ (
+7... Qe7 8. Nf3 { Win 38% (73 games) } ) 8. Nxc3
+{ And now they have a choice of d5 where you would take the knight, they would take… }
+8... Qe7 ( 8... Ng8 9. Bxf7+ { Win 71% (34 games) } ) ( 8... d5 9. exf6
+{ Win 52% (235 games) } 9... dxc4 ( 9... Qxf6 10. Nxd5 { Win 78% (110 games) }
+) 10. fxg7 { Study line } 10... Rg8 ( 10... Qxd1+ 11. Rxd1
+{ Win 69% (54 games) } ) 11. Qf3 { You don't want to trade the queen's. } ) (
+8... Ng4 9. Qxg4 { Win 57% (312 games) } ) 9. Qe2
+{ Now you are no longer pinned. } 9... Ng8 10. Nf3
+{ You are completly developed while black's pieces are on the back rank. }
+10... Nc6 ( 10... d6 11. Nd5 { Win 90% (21 games) } ) 11. Nd5
+{ Win 65% (23 games) } ) ( 5... Bb4+ 6. Nc3 { Study line } 6... Nf6 ( 6...
+Bxc3+ 7. Bxc3 { Win 62% (81.8k games) } ) ( 6... Qe7 7. Qb3
+{ Win 70% (2.9k games) } ) ( 6... Qf6 7. Qb3 { Win 69% (9k games) } ) 7. Qb3
+{ We hit the bishop so that we can get the bishop pair. } 7... Bxc3+ ( 7... Qe7
+8. Nf3 { Win 60% (424 games) } ) ( 7... O-O 8. Qxb4 { Win 70% (1.4k games) } )
+( 7... Nc6 8. O-O-O { Win 63% (84 games) } ) 8. Qxc3
+{ And now here black pretty much must castle, but black might be greedy wanting a… }
+8... Nxe4 ( 8... O-O 9. Nf3
+{ e4 still isn't free, otherwise that would be mate in 1 blunder by black. }
+9... d6 ( 9... Nxe4 10. Qxg7# { Win 100% (198 games) } ) 10. O-O { Study line }
+10... Be6 ( 10... Nc6 11. Rfe1 { Win 65% (101 games) } ) 11. Bxe6
+{ Study line } 11... fxe6 12. Qb3
+{ Even though position is equal, white is the asking questions. } ) ( 8... O-O
+) ( 8... Qe7 9. Ne2 { Win 77% (48 games) } ) 9. Bxf7+
+{ And point isn't to win the knight, nonono. } 9... Kxf7 10. Qxg7+
+{ Only move is Qxg7+! } 10... Ke6 11. Qe5+ { Study line } 11... Kf7 12. Qd5+
+{ Study line } 12... Ke8 13. Qh5+ { Just continue harrassing the king. } 13...
+Kf8 14. Bxh8
+{ You are completly winning, but do not trade the queens after Qg5. } 14... Qg5
+15. Qf3+ { Study line } 15... Kg8 16. Qxe4
+{ Your pawn on g2 is protected and black has no counterplay currently. } ) (
+5... Qe7 6. Nc3
+{ Now, question is if black even knows the point of this opening beeing to play c6… }
+6... c6 ( 6... Nf6 7. Nf3 { Win 65% (5.4k games) } ) ( 6... Qb4 7. Bb3
+{ Win 65% (2.6k games) } ) ( 6... Nc6 7. Nf3 { Win 65% (6.7k games) } ) 7. Nf3
+{ But black tons of times doesn't know that and plays d5. } 7... d5 ( 7... d6
+8. O-O
+{ Also, everything except Nd7 here is completly lossing because of Re1 and Nd5… }
+8... Nd7 ( 8... Bg4 9. Qb3 { Win 77% (30 games) } ) ( 8... Be6 9. Nd5
+{ Win 76% (37 games) } ) ( 8... Nf6 9. e5 { Win 68% (135 games) } ) ( 8... h6
+9. Qb3 { Win 69% (32 games) } ) 9. Re1 { Study line } 9... Ne5 10. Nxe5
+{ Study line } 10... dxe5 11. Nd5
+{ I mean, why not sacrifice the knight if you can, no? } 11... cxd5 12. exd5
+{ And black must play f6 or they just immediatly lose since all of your forces are… }
+12... f6 13. d6
+{ Now this looks even more stupid, like why would you sacrifice another pawn? }
+13... Qxd6 14. Qb3 { But look at this, you are just attacking black. } 14...
+Be7 15. Bxg8 { You regained your knight. } ) ( 7... b5 8. Bb3
+{ Win 64% (922 games) } ) ( 7... f6 8. Qb3 { Win 71% (75 games) } ) 8. Bxd5
+{ Now this looks incredibly dubious, like what the hell are we doing. } 8...
+cxd5 9. Rc1 { Yes, you just randomly sacrificed the bishop. } 9... Nc6 10. Nxd5
+{ Only move. } 10... Qxe4+ 11. Kf1
+{ And I'm not even kidding, this is how you need to play. } 11... Kd8 12. Nc3+
+{ Study line } 12... Ke8 13. Nxe4 { And then your opponent can just resign. } )
+( 5... d5 6. Bxd5
+{ Usually when black faces a gambit player, giving some material back is good to get… }
+6... Nf6 ( 6... Bb4+ 7. Nd2 { Win 53% (1.2k games) } ) ( 6... c6 7. Bxf7+
+{ Win 86% (3.6k games) } ) ( 6... Be6 7. Bxb7 { Win 77% (1.3k games) } ) 7.
+Bxf7+ { Study line } 7... Kxf7 ( 7... Ke7 8. Ba3+ { Win 77% (823 games) } ) 8.
+Qxd8 { Allthough you didn't win the queen. } 8... Bb4+ 9. Qd2 { Study line }
+9... Bxd2+ 10. Nxd2 { And this position is completly equal. } 10... Re8 ( 10...
+Nc6 11. Rc1 { Win 57% (23 games) } ) 11. Rc1 { Win 54% (28 games) } ) ( 5...
+Nc6 6. Qb3 { Win 63% (72.7k games) } 6... Qe7 ( 6... Nh6 7. Qg3
+{ Win 64% (135 games) } ) ( 6... Ne5 7. Bxe5 { Win 74% (6.2k games) } ) ( 6...
+Bb4+ 7. Kf1 { Win 63% (414 games) } ) 7. Bc3 { Win 63% (2k games) } ) ( 5... f6
+6. Qb3 { Win 68% (43k games) } 6... Qe7 ( 6... Nh6 7. h3 { Win 68% (84 games) }
+) ( 6... Ne7 7. Bf7# { Win 100% (4.7k games) } ) 7. e5 { Win 71% (141 games) }
+) 6. e5
+{ Now, higher level opponent will play Nc6, but somebody who never saw this… }
+6... dxe5 ( 6... Be6 7. Bxe6 { Win 51% (6.6k games) } ) ( 6... Nc6 7. Qb3
+{ Win 56% (228 games) } ) ( 6... Qe7 7. Qb3 { Win 67% (46 games) } ) 7. Bxf7+
+{ Point is obviously to lure the king out and win the queen. } 7... Ke7 ( 7...
+Kxf7 8. Qxd8 { Win 87% (3.1k games) } ) 8. Ba3+
+{ King has to take the bishop and this is the point where black completly losses the… }
+8... Kxf7 ( 8... c5 9. Bxc5+ { Win 92% (609 games) } ) ( 8... Qd6 9. Bxd6+
+{ Win 88% (376 games) } ) 9. Qxd8
+{ In case you were wondering, your bishop is protected by the knight so you have a… }
+9... Bxa3 10. Qxc8 { Win 91% (197 games) } *

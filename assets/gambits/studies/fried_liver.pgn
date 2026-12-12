@@ -1,0 +1,218 @@
+[Event "The Fried Liver Attack Guide: Chapter 1 - Opening Position"]
+[Site "?"]
+[Date "2016.08.16"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C57"]
+[Opening "Italian Game: Two Knights Defense, Fried Liver Attack"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 1 - Opening Position"]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/HG4QSDt9"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[UTCDate "2016.08.16"]
+[UTCTime "06:25:29"]
+[Orientation "white"]
+
+{ This lesson is about the "Fried Liver Attack" which, in my opinion, is a must-learn for all chess enthusiasts. }
+1. e4
+{ A classic opening move that stakes a claim in the center. To quote Bobby Fischer "e4 is best by test.". }
+1... e5
+{ Black responds in classical fashion. This is one of the most common openings at every level from novice to World Champion. }
+2. Nf3 { This move develops a Knight and attacks the e5 pawn. } 2... Nc6
+{ The classical response. Black defends the e5 pawn and develops a Knight. White has several options available; references below. }
+( 2... d6 { Philidors Defense } ) ( 2... Nf6
+{ Petrovs Defense or Russian Game } ) ( 2... d5 { Elephant Gambit } ) ( 2... f5
+{ Latvian Gambit } ) 3. Bc4 { The "Italian Game". } ( 3. Bb5
+{ Ruy Lopez or Spanish Game } ) ( 3. d4 { Scotch Game } ) ( 3. Nc3
+{ 3 Knights Opening } ) ( 3. c3 { Ponziani Opening } ) 3... Nf6
+{ The "Two Knights Defense". Black makes a natural, developing move which threatens the e4 pawn. }
+( 3... Bc5 { Giuoco Piano. } ) ( 3... h6
+{ The "Anti-Fried Liver Defense", which will be covered in a different chapter }
+) 4. Ng5
+{ White invades the enemy position by placing a Knight on g5 which double-attacks the weak f7 square. Remember your mental note from the introduction? }
+( 4. d3
+{ is another fine move which protects the e4 pawn and leads to complicated middlegames. }
+) 4... d5
+{ This is the only logical move. Black blocks White from further invasion on the f7 square by forking the White pawn and Bishop. }
+( 4... h6 5. Nxf7 Qe7 6. Nxh8 ) ( 4... Qe7 5. Bxf7+ Kd8 6. Bb3 ) ( 4... Na5 5.
+Bxf7+ Ke7 6. d4 ) ( 4... Bc5
+{ the "Traxler Counter Gambit", which is an interesting reply that we will go over in a later chapter. }
+) 5. exd5
+{ White captures the d5 pawn and threatens to capture the c6 Knight. } 5...
+Nxd5
+{ Not the best move, but a natural and common move that recaptures the pawn. Now, the shocking response... }
+( 5... Na5
+{ the "Polerio Defense", which we will cover in a later chapter, is Blacks best response to this threat. }
+) 6. Nxf7
+{ This is the opening position which defines the "Fried Liver Attack.". } *
+
+[Event "The Fried Liver Attack Guide: Chapter 2 - Tactics and Middlegame Ideas"]
+[Site "?"]
+[Date "2016.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 2 - Tactics and Middlegame Ideas"]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/U3tAA2vp"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[FEN "r1bqkb1r/ppp2Npp/2n5/3np3/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2016.08.17"]
+[UTCTime "01:06:57"]
+[Orientation "white"]
+
+{ Now that we have covered how to achieve this opening position in Chapter 1, it's time to go over tactics and middlegame ideas. }
+1... Kxf7
+{ Black captures the invading Knight however, in doing so, they also lose the right to castle in the future. }
+( 1... Qe7 2. Bxd5 Rg8 ) ( 1... Rg8 2. Nxd8 ) 2. Qf3+
+{ Qf3+ is an important move. } 2... Ke6
+{ Black desperately tries to reinforce the d5 Knight and retain a material advantage. }
+( 2... Kg8 3. Bxd5+ Qxd5 4. Qxd5+ Be6 5. Qxe6# ) ( 2... Ke8 3. Bxd5 Nd4 ( 3...
+Qf6 4. Qh5+ ( 4. Qd1 ) 4... g6 5. Bxc6+ Qxc6 6. Qxe5+ ) 4. Qf7# ) ( 2... Kg6 3.
+Bxd5 Qf6 4. Be4+ Kf7 ) 3. Nc3
+{ White triple-attacks the pinned Knight on d5 with a developing move. } 3...
+Nb4
+{ Black attempts to create some counter-play by threatening a fork on c2. Not to worry, this "threat" is easily parried. Stay calm.... }
+( 3... Nd4 4. Bxd5+ Kd6
+{ White regains the sacrificed material with interest and the Black King is not a happy camper. }
+) ( 3... Ne7 4. d4 c6 5. dxe5 Kd7 6. Bg5 Ke8 7. O-O-O
+{ This position is objectively lost for Black. White exerts too much pressure on the Black position and defense becomes untenable. }
+) 4. Qe4 ( 4. Bb3
+{ Maintaining the deadly pin on the d5 Knight and defending c2. } 4... c6 5. a3
+Qf6 ( 5... Na6 6. O-O Kd7 7. Bxd5 cxd5 8. Qxd5+ ) 6. Qh5 Na6 7. d4 Kd7
+{ an interesting continuation that leads to a draw } ) ( 4. O-O Nxc2 5. Bxd5+
+Kd6 6. Bb3 Nxa1 7. Qd5+ Ke7 8. Qxe5+ Be6 9. Qxe6# { Greed must be punished! } )
+*
+
+[Event "The Fried Liver Attack Guide: Chapter 3 - \"Traxler Counter Gambit\""]
+[Site "?"]
+[Date "2016.08.20"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C57"]
+[Opening "Italian Game: Two Knights Defense, Traxler Counterattack, King March Line"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 3 - \"Traxler Counter Gambit\""]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/9rebQNSE"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[UTCDate "2016.08.20"]
+[UTCTime "21:23:07"]
+[Orientation "white"]
+
+{ Black has a sneaky counter gambit that they can try in this line, and it's important to be prepared for it if you are going to aim fo the Fried Liver Attack. }
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5
+{ The logical move from Black in this position is d5, as we covered in a previous chapter. However, Black can also try this plan... }
+4... Bc5 { This is the defining move of the "Traxler Counter Gambit". } 5. Nxf7
+( 5. Bxf7+ Kf8 6. Bb3
+{ Winning a pawn and stripping Black of the option to castle, this continuation is a fine move which leads to far less complications. }
+) 5... Bxf2+
+{ Again, Black ignores the Knight that is forking their Queen and Rook and sacrifices a Bishop. }
+6. Kxf2
+{ Greedy, but natural. Surely, White can just capture this Bishop, right? Not so fast... }
+( 6. Kf1 { Best move } 6... Qe7 7. Nxh8 Bb6
+{ This sequence eliminates most of Blacks threats, however the game is still very complicated. }
+) 6... Nxe4+ 7. Ke3
+{ Definitely not the best move but also not uncommon, especially at lower levels. }
+( 7. Kg1 Qh4 { This is best move for White, but still not very comfortable. }
+8. Nxh8 { instantly loses to ... } 8... Qf2# ) ( 7. Ke1 Qh4+ 8. g3 Nxg3 9. hxg3
+Qxh1+ { Black has a serious advantage. } ) ( 7. Ke2 Nd4+ 8. Ke3 Qh4 9. Rf1 d5
+{ another serious advantage for Black } ) 7... Qh4
+{ Black sends the Queen deep into the enemy position with an aggressive and strong move that would make Paul Morphy proud. }
+8. Nxh8 { Greed must be punished! The game is now over for White. } ( 8. g3 Qe7
+9. Kxe4 ) 8... Qf4+ 9. Ke2 Qf2+ 10. Kd3 Nb4+ 11. Kxe4 Qf4#
+{ To close this chapter, it is important to learn the Traxler Counter Gambit from both the White and Black perspectives if you are going to try the Fried Liver… }
+*
+
+[Event "The Fried Liver Attack Guide: Chapter 4 - \"Anti-Fried Liver Defense\""]
+[Site "?"]
+[Date "2016.08.20"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C50"]
+[Opening "Italian Game: Anti-Fried Liver Defense"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 4 - \"Anti-Fried Liver Defense\""]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/1pFxJ6Rr"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[UTCDate "2016.08.20"]
+[UTCTime "22:50:48"]
+[Orientation "white"]
+
+{ In this chapter, we will go over the so-called "Anti-Fried Liver Defense". Lets dive right in. }
+1. e4 e5 2. Nf3 Nc6 3. Bc4 h6
+{ h6 is the defining move of the "Anti-Fried Liver Defense". } 4. d4
+{ Immediately striking in the center, White seizes control of the game on move 4. }
+4... exd4
+{ I'll leave you to research and play this variation on your own, but I will include my favorite continuation that I have used in OTB tournament games at least… }
+5. O-O Bc5 { Trying to hold on to the pawn... } ( 5... Nf6 ) 6. c3 dxc3
+{ Greed must be punished with the shocking move... } 7. Bxf7+ Kxf7 8. Qd5+ Ke8
+( 8... Kg6 9. Qf5# ) 9. Qxc5 d6 ( 9... cxb2 10. Bxb2
+{ White is down a pawn but has more than enough compensation for it. } ) 10.
+Qxc3
+{ White has won back all the sacrificed material and stripped Black of the right to castle. }
+*
+
+[Event "The Fried Liver Attack Guide: Chapter 5 - \"Polerio Defense\""]
+[Site "?"]
+[Date "2016.08.20"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C58"]
+[Opening "Italian Game: Two Knights Defense, Polerio Defense, Bishop Check Line"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 5 - \"Polerio Defense\""]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/9u233yFD"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[UTCDate "2016.08.20"]
+[UTCTime "22:51:28"]
+[Orientation "white"]
+
+{ The "Polerio Defense" is the best defensive plan for Black against the Fried Liver Attack. As usual, we will get right to critical position... }
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5
+{ Na5 is the defining move of the "Polerio Defense" and it looks a little weird, doesn't it? "Knights on the rim are grim", and all that. }
+6. Bb5+ c6 7. dxc6 bxc6 8. Bd3
+{ The computer insists that the position is absolutely equal despite White having won a pawn. }
+( 8. Qf3
+{ an interesting side variation; The Bogoljubov variation in the Polerio Defense. Sometimes, you can catch a greedy opponent off guard with this variation. }
+8... cxb5 9. Qxa8 ) *
+
+[Event "The Fried Liver Attack Guide: Chapter 6 - \"Polerio Defense, Bogoljubov variation\""]
+[Site "?"]
+[Date "2017.04.16"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C58"]
+[Opening "Italian Game: Two Knights Defense, Polerio Defense, Bogoljubow Variation"]
+[StudyName "The Fried Liver Attack Guide"]
+[ChapterName "Chapter 6 - \"Polerio Defense, Bogoljubov variation\""]
+[ChapterURL "https://lichess.org/study/LDCZvBvp/LhBzgQd2"]
+[Annotator "https://lichess.org/@/jjeremmy77"]
+[UTCDate "2017.04.16"]
+[UTCTime "19:04:21"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8.
+Qf3 Be7 ( 8... Bb7 9. Bd3 h6 10. Ne4 c5 ) 9. Bd3 ( 9. Bxc6+ Nxc6 10. Qxc6+ Bd7
+11. Qf3
+{ This in an interesting line in which White has won 2 pawns while the computer claims that it is an equal position with best play. }
+) 9... O-O 10. Nc3 *

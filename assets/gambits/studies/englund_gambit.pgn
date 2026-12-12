@@ -1,0 +1,553 @@
+[Event "Mastering Englund Gambit: Englund Trap 1"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Trap 1"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/YHJGlWAK"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:01:22"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 ( 5. Nbd2 Qxf4 ) 5... Qxb2
+6. Bc3 Bb4 7. Qd2 ( 7. Bxb4 Nxb4 8. Nc3 Qxc3+ ) 7... Bxc3 8. Qxc3 ( 8. Nxc3
+Qxa1+ 9. Nd1 Nxe5 10. Nxe5 Qxe5 ) 8... Qc1# *
+
+[Event "Mastering Englund Gambit: Englund Trap 2 (silly one)"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Trap 2 (silly one)"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/oC70C4aR"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:04:30"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Bc5 3. Nf3 d6 4. exd6 ( 4. Bf4 Ne7 5. exd6 Nbc6 6. dxe7 ( 6.
+dxc7 Bxf2+ 7. Kxf2 Qxd1 ) 6... Bxf2+ 7. Kxf2 Qxd1 ) 4... Ne7 5. dxe7 Bxf2+ 6.
+Kxf2 Qxd1 *
+
+[Event "Mastering Englund Gambit: Against 3 - f4"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Against 3 - f4"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/9rssJ0YK"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "11:46:12"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. f4 d6 ( 3... Bc5 4. Nc3 Nh6 5. Nf3 O-O 6. Bd2 a6 7. e3
+d6 8. exd6 Re8 9. dxc7 Qxc7 ) 4. exd6 ( 4. Nf3 Bg4 5. exd6 Bxd6 6. Nc3 Qe7 7.
+e4 Bc5 ) 4... Nf6 5. dxc7 Qxc7 ( 5... Bb4+ 6. c3 Qxd1+ 7. Kxd1 Bd6 8. e3 Bf5 )
+*
+
+[Event "Mastering Englund Gambit: Englund Gambit Complex Declined"]
+[Site "?"]
+[Date "2021.02.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit Declined"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Gambit Complex Declined"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/6yhqgc4E"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.12"]
+[UTCTime "10:20:54"]
+[Orientation "black"]
+
+1. d4 e5 2. d5 c6 3. dxc6 ( 3. e4 Nf6 4. Bg5 ) ( 3. c4 Bb4+ 4. Bd2 ( 4. Nc3 Nf6
+5. e3 Bxc3+ ) 4... Bxd2+ ) 3... Nxc6 *
+
+[Event "Mastering Englund Gambit: Englund Gambit Complex: Stockholm Variation"]
+[Site "?"]
+[Date "2021.02.16"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Stockholm Variation"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Gambit Complex: Stockholm Variation"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/ouxuH0ut"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.16"]
+[UTCTime "06:55:00"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Qd5 f6 5. exf6 ( 5. Bf4 Qb4+ 6. Bd2 Qxb2 ) (
+5. Nc3 fxe5 6. e4 Nf6 ) 5... Nxf6 6. Qb3 d5 7. g3 Bd7 8. Bg2 ( 8. Qxb7 Rb8 9.
+Qxc7 Qc5 10. Bg2 Bd6 11. Be3 Qb4+ 12. Bd2 Qxb2 13. Qxd6 Qxa1 14. O-O Rxb1 15.
+Bg5 Rxf1+ 16. Bxf1 Ne7 ) 8... O-O-O 9. O-O Qxe2 *
+
+[Event "Mastering Englund Gambit: Englund Gambit Declined: Reversed French"]
+[Site "?"]
+[Date "2021.02.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit Declined: Reversed French"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Gambit Declined: Reversed French"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/KTcO0w3e"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.12"]
+[UTCTime "10:26:29"]
+[Orientation "black"]
+
+1. d4 e5 2. e3 exd4 3. exd4 ( 3. Qxd4 Nc6 4. Qa4 ( 4. Qd1 g6 5. Nc3 Bg7 6. Bc4
+Nf6 7. Nf3 O-O 8. O-O Na5 ) 4... Nf6 5. Nf3 d5 6. c4 Bd6 7. cxd5 Nxd5 ) 3...
+Nf6 *
+
+[Event "Mastering Englund Gambit: 2 - c3???"]
+[Site "?"]
+[Date "2021.02.13"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "2 - c3???"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/MJZihG1d"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.13"]
+[UTCTime "02:47:31"]
+[Orientation "black"]
+
+1. d4 e5 2. c3 e4 3. Bf4 Nf6 4. e3 d5 *
+
+[Event "Mastering Englund Gambit: Englund Gambit > Center Game"]
+[Site "?"]
+[Date "2021.02.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C22"]
+[Opening "Center Game: Normal Variation"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Gambit > Center Game"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/IHr3cnut"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.12"]
+[UTCTime "10:32:17"]
+[Orientation "black"]
+
+1. d4 e5 2. e4 exd4 3. Qxd4 ( 3. Nf3 Bb4+ 4. c3 dxc3 5. Nxc3 Nf6 6. e5 Ne4 7.
+Qc2 d5 8. exd6 Nxc3 9. bxc3 Bxd6 ) 3... Nc6 *
+
+[Event "Mastering Englund Gambit: Englund Gambit > Danish Gambit"]
+[Site "?"]
+[Date "2021.02.12"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Englund Gambit > Danish Gambit"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/i3c46IGb"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.12"]
+[UTCTime "10:35:36"]
+[Orientation "black"]
+
+1. d4 e5 2. e4 exd4 3. c3 dxc3 4. Bc4 cxb2 ( 4... Nc6 5. Nxc3 Bb4 6. a3 ( 6.
+Nf3 d6 7. Ng5 Bxc3+ 8. bxc3 Ne5 9. Bb3 ( 9. Bd5 Nf6 ) 9... h6 ) 6... Bxc3+ 7.
+bxc3 Qe7 ) 5. Bxb2 Nc6 6. Nf3 Bb4+ 7. Nc3 Bxc3+ 8. Bxc3 Nf6 9. e5 Nh5 10. Qd5
+Qe7 11. O-O *
+
+[Event "Mastering Englund Gambit: englund gambit countergambit????"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit Declined: Reversed French"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "englund gambit countergambit????"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/qLA1TFIc"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:19:16"]
+[Orientation "white"]
+
+1. d4 e5 2. e3 exd4 3. Nf3 dxe3 4. Bxe3 Nf6 5. Be2 d5 6. c4 dxc4 7. Qxd8+ Kxd8
+8. Ng5 Be6 9. Nxe6+ fxe6 10. Bxc4 Bb4+ 11. Nd2 Bxd2+ 12. Bxd2 *
+
+[Event "Mastering Englund Gambit: Shakki stupid ideas 1"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Shakki stupid ideas 1"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/2Gp0B3AG"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:29:33"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Bb4 7. Rb1 Qxc3
+8. Bxc3 Bxc3+ 9. Nd2 Bxe5 *
+
+[Event "Mastering Englund Gambit: Shakki's stupid ideas 2"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Shakki's stupid ideas 2"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/aIx9f5gJ"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:27:46"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Nb4 7. Rb1 ( 7.
+Nd4 Na6 8. Rb1 Qa3 9. Rb3 Qe7 10. Ncb5 ( 10. e3 Nc5 11. Ndb5 Qd8 12. Nd5 Ne6 )
+10... Qd8 11. e4 Nc5 12. Rc3 a6 13. Bg5 ( 13. Na3 Nxe4 14. Re3 Nxf2 15. Kxf2
+Qh4+ 16. g3 Qxd4 ) 13... Qxg5 14. Nxc7+ Kd8 15. Nxa8 ( 15. Rxc5 Qg6 ) 15...
+Qxe5 16. Nb6 ) 7... Nxc2+ 8. Qxc2 Qxc2 *
+
+[Event "Mastering Englund Gambit: white being a nub type of shit"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "white being a nub type of shit"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/i3w8eZsK"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:41:35"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Bc3 Bb4 7. Bxb4 ( 7.
+Qd2 Bxc3 8. Qxc3 ( 8. Nxc3 Qxa1+ ) 8... Qc1# ) 7... Nxb4 *
+
+[Event "Mastering Englund Gambit: a perfect game (black loses ofc)"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "a perfect game (black loses ofc)"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/5F8rkYKa"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:44:19"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bg5 Qb4+ 5. Nc3 Qxb2 6. Bd2 Bb4 7. Rb1 Qa3
+8. Nd5 Ba5 9. e4 Nge7 10. Be2 O-O 11. O-O Bxd2 12. Qxd2 Ng6 13. Rb3 Qa5 14. Qe3
+b6 15. Nf6+ Kh8 16. Nxh7 Kxh7 17. Ng5+ Kg8 18. Qh3 Re8 19. Qh7+ Kf8 20. Nxf7
+Kxf7 21. Rf3+ Ke7 22. Qxg6 Kd8 23. Qg5+ Ne7 24. Qxg7 Nc6 25. Qg5+ Ne7 26. Qg7
+Qxa2 27. Rf8 c6 28. Bg4 Qc4 29. Rxe8+ Kxe8 30. e6 dxe6 31. Rd1 Nd5 32. exd5
+cxd5 33. h4 Rb8 34. h5 Rb7 35. Qg8+ Ke7 36. Re1 Qxc2 37. Qg5+ Kd6 38. Rc1 Qa4
+39. Qd8+ Rd7 40. Qf8+ Re7 41. Qxc8 Qe8 42. Qc3 Qa4 43. Qg3+ Kd7 44. Qb8 Qc4 45.
+Rxc4 dxc4 46. h6 c3 47. Qxa7+ Kd6 48. Qxb6+ Ke5 49. f4+ Kxf4 50. Qb4+ Ke3 51.
+Qxc3+ Kf4 52. Qb4+ Ke5 53. Qxe7 Kd4 54. Qxe6 Kc3 55. h7 Kb2 56. h8=Q+ Ka3 57.
+Qc3+ Ka4 58. Qec4# *
+
+[Event "Mastering Englund Gambit: queen's wildin"]
+[Site "?"]
+[Date "2021.02.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "queen's wildin"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/1qurxqZl"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2021.02.11"]
+[UTCTime "10:12:40"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bg5 Qb4+ 5. Nc3 Qxb2 6. Bd2 Bb4 7. Rb1 Qa3
+8. Rb3 Qa5 9. a3 Bxc3 10. Rxc3 ( 10. Bxc3 Qc5 11. e3 b6 ) 10... Qd5 *
+
+[Event "Mastering Englund Gambit: Big Brain Prep"]
+[Site "?"]
+[Date "2022.05.21"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Hartlaub-Charlick Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Big Brain Prep"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/yZxWNfmi"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2022.05.21"]
+[UTCTime "19:41:24"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 d6 3. exd6 Bxd6 4. Nf3 Nc6 5. Nc3 Bg4 6. e3 Qe7 7. Be2 O-O-O
+8. Bd2 Nf6 9. O-O h5 10. h3 Bxf3 11. Bxf3 Qe5 12. g3 h4 *
+
+[Event "Mastering Englund Gambit: same thing kinda"]
+[Site "?"]
+[Date "2022.05.21"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Hartlaub-Charlick Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "same thing kinda"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/UblMTlQS"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2022.05.21"]
+[UTCTime "19:51:44"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 d6 3. exd6 Bxd6 4. Nf3 Nc6 5. Nc3 Bg4 6. Bg5 f6 7. Bh4 Qe7 8.
+e3 O-O-O 9. Bd3 Ne5 10. Qe2 Bb4 *
+
+[Event "Mastering Englund Gambit: same thing kinda but declined"]
+[Site "?"]
+[Date "2022.05.21"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Hartlaub-Charlick Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "same thing kinda but declined"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/UarGdMUS"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2022.05.21"]
+[UTCTime "19:59:11"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 d6 3. Nf3 Nc6 4. Bf4 Bg4 5. exd6 Qf6 6. Qc1 Bxd6 7. Bxd6 Qxd6
+*
+
+[Event "Mastering Englund Gambit: 3-e4 is tricky"]
+[Site "?"]
+[Date "2023.12.11"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B00"]
+[Opening "Nimzowitsch Defense: Kennedy Variation, Riemann Defense"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "3-e4 is tricky"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/lGqUYRSq"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2023.12.11"]
+[UTCTime "12:20:41"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. e4 Nxe5 4. f4 Nc6 5. Nc3 Bc5 6. Bb5 ( 6. a3 d6 7. Nf3
+Nf6 8. e5 Ng4 9. exd6 Bf2+ 10. Kd2 O-O 11. Bd3 Re8 12. h3 Qxd6 13. hxg4 ( 13.
+Ne4 Rxe4 ) 13... Qxf4# ) 6... d6 7. Nf3 Nf6 8. e5 Ng4 9. exd6 ( 9. Qe2 O-O 10.
+h3 Nd4 11. Nxd4 Qh4+ 12. Kd1 Nf2+ 13. Kd2 Bxd4 14. Rf1 dxe5 15. Nd1 Rd8 ) 9...
+O-O 10. dxc7 Re8+ 11. Be2 Qxc7 *
+
+[Event "Mastering Englund Gambit: WTF RN?"]
+[Site "?"]
+[Date "2024.06.07"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "WTF RN?"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/NREhjxlB"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2024.06.07"]
+[UTCTime "22:27:25"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Bf4 Qe7 4. Nc3 Nxe5 5. Nd5 Qd6 6. Nf3 ( 6. Qd4 f6 7.
+O-O-O Ne7 8. e4 Nxd5 9. exd5 c6 10. Qc3 Nd3+ 11. Rxd3 Qxf4+ ) 6... f6 7. e4 Ne7
+*
+
+[Event "Mastering Englund Gambit: Some Weird White Counter Attack Against Noobs"]
+[Site "?"]
+[Date "2024.07.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Some Weird White Counter Attack Against Noobs"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/RpTtrSzm"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2024.07.17"]
+[UTCTime "21:19:26"]
+[Orientation "white"]
+
+1. d4 e5 2. dxe5 Nc6 3. Bf4 Qe7 4. Nc3 Nxe5 5. Nd5 Qd6 6. Qd4 Ne7 ( 6... f6 7.
+O-O-O Ne7 8. e4 ) 7. Bxe5 Qxd5 8. Bxg7 Bxg7 9. Qxg7 *
+
+[Event "Mastering Englund Gambit: Ahhhhh Pain"]
+[Site "?"]
+[Date "2024.08.21"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Ahhhhh Pain"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/pge42q4S"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2024.08.21"]
+[UTCTime "18:54:25"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Bf4 Qe7 4. Nf3 Qb4+ 5. Bd2 Qxb2 6. Nc3 Nb4 7. Nd4 Na6 (
+7... a6 8. a3 Bc5 9. Rb1 Qxa3 10. Nb3 Nc6 11. Ra1 Bxf2+ 12. Kxf2 Qe7 13. Nd5
+Qd8 14. Bf4 Nge7 ) 8. Rb1 ( 8. Ncb5 c6 9. Bc3 Bb4 10. Bxb4 Qxb4+ 11. c3 Qa5 12.
+Nd6+ Kf8 ) ( 8. e3 Qa3 9. Rb1 c6 10. Bc4 ) ( 8. Ndb5 Qb4 9. Rb1 Qg4 10. Nd5 Kd8
+) 8... Qa3 9. e3 c6 10. Bc4 Nh6 11. O-O Nc5 *
+
+[Event "Mastering Englund Gambit: Free Bishop?"]
+[Site "?"]
+[Date "2024.09.13"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Free Bishop?"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/3pKBnCnN"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2024.09.13"]
+[UTCTime "20:58:16"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Nc3 Qxf4 6. Nd5 Qe4 7. Nxc7+ Kd8
+8. Nxa8 Nxe5 9. e3 ( 9. Qd2 b6 10. Nxe5 Qxe5 11. O-O-O f5 ) 9... Nxf3+ 10. Qxf3
+( 10. gxf3 Qb4+ 11. c3 ) 10... Qb4+ *
+
+[Event "Mastering Englund Gambit: Some Unlikely Line to Happen"]
+[Site "?"]
+[Date "2024.09.30"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Main Line"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Some Unlikely Line to Happen"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/jPIOhmdF"]
+[Annotator "https://lichess.org/@/aorgun"]
+[UTCDate "2024.09.30"]
+[UTCTime "16:23:30"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. c3 Nxe5 5. h3 d6 6. Nbd2 ( 6. Bd2 Nd3# )
+6... Nd3# *
+
+[Event "Import"]
+[Site "https://lichess.org/EuBmcGOn"]
+[Date "2022.05.28"]
+[Round "?"]
+[White "?"]
+[Black "shakki123"]
+[Result "0-1"]
+[TimeControl "300+5"]
+[Termination "Unknown"]
+[Variant "Standard"]
+[ECO "A40"]
+[Opening "Englund Gambit: Hartlaub-Charlick Gambit"]
+[StudyName "Mastering Englund Gambit"]
+[ChapterName "Example game"]
+[ChapterURL "https://lichess.org/study/aJLrsRYV/rqZuFVk5"]
+[Annotator "https://lichess.org/@/aorgun"]
+[Orientation "black"]
+
+1. d4 e5 2. dxe5 d6 3. exd6 Bxd6 4. Nf3 Nc6 5. c3 Bg4 6. e3 Qe7 7. Be2 O-O-O 8.
+Qc2 Nf6 9. Nbd2 Ne5 10. h3 Bh5 11. a4 Bg6 12. Qb3 Nd3+ 13. Bxd3 Bxd3 14. c4 Bb4
+15. Nd4 Rxd4 16. a5 Ne4 17. Ra4 Bxd2+ 18. Bxd2 Nxd2 19. Qc3 Rhd8 20. Ra1 Bxc4
+21. Rd1 Nf3+ { 0-1 Black wins. } 0-1

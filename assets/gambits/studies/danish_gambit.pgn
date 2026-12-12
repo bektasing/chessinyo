@@ -1,0 +1,618 @@
+[Event "Ultimate Guide - Danish Gambit: Introduction"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/JGjeTljh"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Welcome! I decided to start a series called "Ultimate Guide" where I will explain openings that are good for intermediate players (1400-2000) and I decided to… }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Main Opening Ideas"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Main Opening Ideas"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/uWnBrIuV"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ So, we will start by playing e4. } 1. e4
+{ Now you will need a repertoar for tons of different openings. } 1... e5
+{ Now, we will respond with d4. } 2. d4
+{ This is the Center Game but it leads to our Danish Gambit. } 2... exd4
+{ Our opponent took our pawn and now we play c3. } 3. c3
+{ This is the entering position to Danish Gambit. } 3... dxc3
+{ Now do not take the pawn. Play Bc4. } 4. Bc4
+{ Trust me, just keep developing. } 4... cxb2
+{ Ok, now we have to take the pawn. } 5. Bxb2
+{ Can you see how monstrous those bishops are? } *
+
+[Event "Ultimate Guide - Danish Gambit: Goodbye my dear"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Goodbye my dear"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/87CNRra9"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Let's start with the first trap that is very easy to happen. I'mma ask you to enter the Danish Gambit. }
+1. e4 e5 2. d4 exd4 3. c3
+{ Thank you, this one walks fully into the gambit so please just continue. }
+3... dxc3 4. Bc4 cxb2 5. Bxb2 d6 { This is a bad move. } 6. e5
+{ Now, higher level opponent will play Nc6, but somebody who never saw this, especially in blitz and bullet, will probably take the pawn instantly. }
+6... dxe5 $4 { This is of course a big mistake as now you have Bxf7+! } 7.
+Bxf7+ $1 { Point is obviously to lure the king out and win the queen. } 7...
+Ke7 { But that simply doesn't work at all because of Ba3+! } 8. Ba3+ $1
+{ King has to take the bishop and this is the point where black completly losses the game. }
+8... Kxf7 9. Qxd8
+{ In case you were wondering, your bishop is protected by the knight so you have a queen for a bishop and 2 pawns. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Poisoned Pawn"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Poisoned Pawn"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/YgwHLxhA"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I love poisoned pawn traps so I'mma ask you to again enter our lovely position with 2 powerfull bishops staring at black's king side. Thank you in advance. }
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Qg5 $2
+{ Here black will usually think that they can just win the pawn on g2. However, that's not the case. We can just simply ignore this with Nf3. }
+6. Nf3 { So what's the point? Let's show you the point. } 6... Qxg2 $4
+{ This is a horrible blunder and the way to punish it is with Rg1. } 7. Rg1
+{ Now what's the point, black just retreats. Right? } 7... Qh3
+{ Yeah, black retreats, except that we are up to play Bxf7+!! } 8. Bxf7+ $3
+{ Incredible move. If black takes, black immediatly losses after Ng5+ because it picks up the queen as it's a family fork. }
+8... Kd8
+{ So black usually plays Kd8 thinking how white is foolish and now his queen is completly safe. But of course there is much more than that. Now we play Rg3. }
+9. Rg3
+{ Notice how we are trying to take away all the squares from the queen. } 9...
+Qh6
+{ But is the queen safe here? Yes it is for now, but that doesn't mean it's safe forever after Ng5. }
+10. Ng5
+{ We are offering another pawn, but we are just looking for an attack. } 10...
+Qxh2 $4
+{ But what if black takes the "free" pawn? That's a massive mistake because of Ne6+! }
+11. Ne6+ $1 { Pawn is pinned to the king so black cannot take our knight. }
+11... Ke7 { And then Qf3! } 12. Qf3 $1
+{ Look at how pieces defend each other. Also, now Qh1+ is prevented. } 12...
+dxe6 { And when black takes the knight, black losses the game after Ba3+ } 13.
+Ba3+ $1
+{ Only move in the position. Kd7 leads to an 8 move mate so black will usually go for Kd8. }
+13... Kd8 { And now just pick up the bishop. } 14. Bxf8
+{ You will also pick up the pawn and the rook aswell and let's not forget how wide open black's king is. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Beginner mistake"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Beginner mistake"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/ZKCVMVLV"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ I'm going to politely ask you to enter our loved position. } 1. e4 e5 2. d4
+exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Bc5
+{ This is usual beginner mistake which leads to Bxg7 winning a rook. } 6. Bxg7
+{ I'm showing you this because tons of people actually miss this wanting to just sacrifice the bishop on f7 as much games as possible. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Classical Defense/ Bb4+"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Classical Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Classical Defense/ Bb4+"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/9S0aPlrE"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now, let's go to serious stuff. We will enter our loved position. } 1. e4 e5
+2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Nf6
+{ This is known as Classical Defense. It's incredibly often and you have to know how to play against it. You start with e5. }
+6. e5
+{ There are 4 different variations that we will explore that you need to be prepared for. Those are Bb4+, d5, Qe7 and Ne4. }
+6... Bb4+
+{ We will first explore this one. Here the best move by computers is Bc3. } 7.
+Bc3 Bxc3+ 8. Nxc3
+{ And now they have a choice of d5 where you would take the knight, they would take the bishop and you would take on g7 and then try to play Qf3 and Nge2 and… }
+8... Qe7 { There is also this option. } 9. Qe2
+{ Now you are no longer pinned. } 9... Ng8
+{ Doesn't this look ugly? And that is best black has, now you can play Nf3. }
+10. Nf3
+{ You are completly developed while black's pieces are on the back rank. } *
+
+[Event "Ultimate Guide - Danish Gambit: Classical Defense/d5"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Classical Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Classical Defense/d5"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/hcy6R19y"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Enter our position please. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5.
+Bxb2 Nf6 { And e5. } 6. e5 d5
+{ d5 is a great way black can deal with this and the only move that makes you stay in the game is exf6. }
+7. exf6
+{ Now, black can take the bishop, but then you take the queen and the pawn on g7. Position is equal but you will be the one dictating the game. }
+7... Bb4+
+{ This of course is another story. This is how black should react and now again, Bc3 is the best move. }
+8. Bc3 Bxc3+ 9. Nxc3 dxc4 10. fxg7 Rg8 11. Qf3
+{ You don't want to trade the queen's. } *
+
+[Event "Ultimate Guide - Danish Gambit: Classical Defense/Qe7"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Classical Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Classical Defense/Qe7"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/vuLCpDdT"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ We will enter the Classical Defense again please. } 1. e4 e5 2. d4 exd4 3. c3
+dxc3 4. Bc4 cxb2 5. Bxb2 Nf6 6. e5 Qe7
+{ Here we go. This is an option, but not a very good one of course. We now play Qe2 again. }
+7. Qe2
+{ And here black has only 1 hope of surviving with Nh5!! beeing a brilliant defensive resource and everything else is just lost. }
+7... Nh5 $3
+{ But now let's look at this brilliant defense from black that's played only 1% of the time as you need to know how to keep the better position for white. }
+8. Qxh5 Qb4+ { Now play Nd2. } 9. Nd2 Qxb2
+{ Now this is a very sharp position. Play Bxf7+! } 10. Bxf7+ Kd8
+{ And now Rb1. } 11. Rb1 { Your rook is protected by the knight. } 11... Qc2
+{ Now Qg5+! } 12. Qg5+ $1 Be7 { And Qxg7. } 13. Qxg7 Rf8 { And Ngf3. } 14. Ngf3
+{ Again, black is not completly lost by some miracle, but is in big danger and has almost no development. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Classical Defense/Ne4"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Classical Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Classical Defense/Ne4"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/Ne0H8f7S"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Enter the Classical Defense please. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4
+cxb2 5. Bxb2 Nf6 6. e5 Ne4
+{ Now this is the last move we will talk about. Now you here sacrifice the bishop with Bxf7+. }
+7. Bxf7+ Kxf7 { And now Qd5+. } 8. Qd5+ Ke8 { And take the knight. } 9. Qxe4
+{ Now this is complete equality...if black trades queens with Qg5 and Qg6. Otherwise, black is completly lost. }
+9... Nc6 $4 { Let's say black developes. This is completly lossing after Nf3. }
+10. Nf3 Bb4+ { Nc3. } 11. Nc3 Qe7 { You castle. } 12. O-O Bxc3 13. Bxc3 d6
+{ And now this might look like black has a solid position...wrong. } 14. Rad1
+{ And you might not even know what the point of this move is. } 14... dxe5
+{ Now you play Rfe1 anyways. } 15. Rfe1 { Threats are the sa-ame, hihihi. }
+15... Rf8 { Nxe5! } 16. Nxe5 Nxe5 { Bxe5! } 17. Bxe5
+{ And if the so natural Bf5 happens... } 17... Bf5 { There is Qa4+! } 18. Qa4+
+Kf7 { Bb2... } 19. Bb2 Be6 { And Rxe6!!! } 20. Rxe6 $3
+{ Sacrificing the ROOK! } 20... Qxe6 { For Rd7+!! } 21. Rd7+ $1 Ke8
+{ And Rd6+! } 22. Rd6+ Kf7 { And winning the queen! } 23. Rxe6
+{ Yes, this variation is 23 moves long. } *
+
+[Event "Ultimate Guide - Danish Gambit: Copenhagen Defense Trap"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Copenhagen Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Copenhagen Defense Trap"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/VJpsQNC1"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now please enter our loved position. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4
+cxb2 5. Bxb2 Bb4+ { This is the Copenhagen Defense. } 6. Nc3 Nf6
+{ And now, instead of e5 which now is not really that good, we play Qb3. } 7.
+Qb3 { We hit the bishop so that we can get the bishop pair. } 7... Bxc3+ 8.
+Qxc3
+{ And now here black pretty much must castle, but black might be greedy wanting a free pawn on e4... }
+8... Nxe4 $4 { This is of course a trap for Bxf7+!! } 9. Bxf7+ $1
+{ And point isn't to win the knight, nonono. } 9... Kxf7
+{ Try to find the only move that wins for white. } 10. Qxg7+ $1
+{ Only move is Qxg7+! } 10... Ke6 { Now Qe5+. } 11. Qe5+ Kf7 { Now Qd5+! } 12.
+Qd5+ Ke8 { Qh5+! } 13. Qh5+ { Just continue harrassing the king. } 13... Kf8
+{ And now you can safely take the rook in the corner. } 14. Bxh8
+{ You are completly winning, but do not trade the queens after Qg5. } 14... Qg5
+{ Qf3+! } 15. Qf3+ Kg8 { And take the knight. } 16. Qxe4
+{ Your pawn on g2 is protected and black has no counterplay currently. Don't give them any and win the game. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Copenhagen Defense"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Copenhagen Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Copenhagen Defense"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/aTIQiomb"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now enter the Copenhagen Defense again. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4.
+Bc4 cxb2 5. Bxb2 Bb4+ { Remember the best moves we talked about. } 6. Nc3 Nf6
+7. Qb3 Bxc3+
+{ Now we take with the queen. Taking with the bishop is actually completly losing. }
+8. Qxc3 { Now e4 again isn't free, we saw why in last chapter. } 8... O-O
+{ Nf3. } 9. Nf3
+{ e4 still isn't free, otherwise that would be mate in 1 blunder by black. }
+9... d6 { Castle. } 10. O-O Be6 { Take the bishop. } 11. Bxe6 fxe6 { And Qb3. }
+12. Qb3 { Even though position is equal, white is the asking questions. } *
+
+[Event "Ultimate Guide - Danish Gambit: Chigorin Defense Exotic Line"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Chigorin Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Chigorin Defense Exotic Line"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/9Y0hAnqz"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now enter our loved position. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5.
+Bxb2 Qe7
+{ Now this is something called Chigorin Defense and it's actually quite dubious. }
+6. Nc3
+{ Now, question is if black even knows the point of this opening beeing to play c6, d6 and then develope. }
+6... c6 { Nf3 } 7. Nf3
+{ But black tons of times doesn't know that and plays d5. } 7... d5
+{ And now you can simply take the pawn with your bishop. } 8. Bxd5 $3
+{ Now this looks incredibly dubious, like what the hell are we doing. } 8...
+cxd5 { But now you can play Rc1. } 9. Rc1
+{ Yes, you just randomly sacrificed the bishop. } 9... Nc6 { Now Nxd5. } 10.
+Nxd5 $1 { Only move. } 10... Qxe4+ { And Kf1. } 11. Kf1
+{ And I'm not even kidding, this is how you need to play. } 11... Kd8
+{ He losses the queen after Nc3. } 12. Nc3+ Ke8 13. Nxe4
+{ And then your opponent can just resign. That also shows how quickly black can actually lose. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Chigorin Defense"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Chigorin Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Chigorin Defense"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/8SP7Wf25"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Please enter the Chigorin Defense again. } 1. e4 e5 2. d4 exd4 3. c3 dxc3 4.
+Bc4 cxb2 5. Bxb2 Qe7 6. Nc3 c6 7. Nf3 d6
+{ Now this is correct way to play this opening as black. You now castle. } 8.
+O-O
+{ Also, everything except Nd7 here is completly lossing because of Re1 and Nd5 combinations. }
+8... Nd7 { Re1 } 9. Re1 Ne5 { Take their knight. } 10. Nxe5 dxe5
+{ And now incredible Nd5. } 11. Nd5 $3
+{ I mean, why not sacrifice the knight if you can, no? } 11... cxd5
+{ Now you can play exd5. } 12. exd5
+{ And black must play f6 or they just immediatly lose since all of your forces are here, you just obliterate your opponent in the attack. }
+12... f6 { Now d6. } 13. d6 $1
+{ Now this looks even more stupid, like why would you sacrifice another pawn? }
+13... Qxd6 { Qb3. } 14. Qb3
+{ But look at this, you are just attacking black. Like you should do in the Danish Gambit. }
+14... Be7
+{ Only way black lives for now as it's the only way to give the king the breathing room. }
+15. Bxg8
+{ You regained your knight. You are also the aggressor and black is almost completly helpless. This is a knightmare position for black to defend. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Schlechter Defense"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Accepted: Schlechter Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Schlechter Defense"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/vEoTc1j3"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now enter our loved Danish Gambit position. } 1. e4 e5 2. d4 exd4 3. c3 dxc3
+4. Bc4 cxb2 5. Bxb2 d5
+{ This is Schlechter Defense. It's extremly boring and not a lot of people play it thankfully. You take the pawn with the bishop. }
+6. Bxd5
+{ Usually when black faces a gambit player, giving some material back is good to get quick development. }
+6... Nf6 { Now you must play Bxf7+ or you lose. } 7. Bxf7+ Kxf7
+{ And take the queen. } 8. Qxd8 { Allthough you didn't win the queen. } 8...
+Bb4+
+{ This is a discovered attack on the queen so make sure you take that bishop black has down with your queen. }
+9. Qd2 Bxd2+ 10. Nxd2 { And this position is completly equal. } *
+
+[Event "Ultimate Guide - Danish Gambit: Your Worst Nemesis"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Declined: Sörensen Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Your Worst Nemesis"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/1GwYMq9u"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Now I'm going to show you the reason why this is not played at top level despite looking so good at intermediate level where you will be winning tons and tons… }
+1. e4 e5 2. d4 exd4 3. c3
+{ Now, the reason why this doesn't see enough play today is because of d5. }
+3... d5
+{ This is the way black is trying to fight against Danish Gambit. Here take the pawn on d5. }
+4. exd5 Qxd5 { And now with the pawn take the pawn on d4 (so cxd4). } 5. cxd4
+{ And here both sides are going to try and fight for the d pawn. } 5... Nc6
+{ Nf3 } 6. Nf3 Bg4 { Now Be2. } 7. Be2 O-O-O { Now continue with Be3. } 8. Be3
+Bb4+ { Nc3. } 9. Nc3
+{ And her the best move for black is Bxf3, but nobody plays that. Everyone is in for Nf6 where you then castle and actually get a better position. }
+9... Bxf3 10. Bxf3 Qc4 { Now Qb3 is the only move. } 11. Qb3 Qxb3 12. axb3 Nxd4
+13. Bxd4 Rxd4 14. Rxa7 { And we are in an endgame. } *
+
+[Event "Ultimate Guide - Danish Gambit: Sorensen Defense Trap"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Declined: Sörensen Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Sorensen Defense Trap"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/Z0LHw9oe"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Enter the position of your worst nemesis. } 1. e4 e5 2. d4 exd4 3. c3 d5 4.
+exd5 Qxd5 5. cxd4 Nc6 6. Nf3 Bg4 7. Be2
+{ Now, someone might think they can win the pawn on d4 by taking your knight. }
+7... Bxf3 8. Bxf3 Qxd4 $4 { But this is a huge blunder after Bxc6+! } 9. Bxc6+
+$1
+{ Queen lost it's protector and you will be up a full queen for just a pawn. Isn't that great? }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Sorensen Defense Modern Line"]
+[Site "?"]
+[Date "2023.09.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit Declined: Sörensen Defense"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Sorensen Defense Modern Line"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/gO3LJ5MW"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.09.04"]
+[UTCTime "17:23:57"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ So this is an adittional chapter that people who came originaly didn't saw. }
+1. e4 e5 2. d4 exd4 3. c3 d5 { Take. } 4. exd5 Nf6
+{ Now this is a modern line in Sorense Defense. This is starting to see some play and I think it's important to mention. Here you want to play Bb5+. }
+5. Bb5+
+{ Now if black plays Nbd7, black is slightly worse after you play Qxd4. } 5...
+Bd7 { But if this you play Bc4. } 6. Bc4
+{ And while this doesn't look logical at all, your moves are very simple. }
+6... dxc3 { Nxc3 } 7. Nxc3 { Qe2+ and Nf3. } *
+
+[Event "Ultimate Guide - Danish Gambit: Qe7 outside of Chigorin Defense"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C21"]
+[Opening "Danish Gambit"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Qe7 outside of Chigorin Defense"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/Dtww1PvJ"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Enter the Danish Gambit position. } 1. e4 e5 2. d4 exd4 3. c3 Qe7
+{ This is a modern idea. } 4. cxd4 Qxe4+
+{ Now you need to block with the bishop. } 5. Be3 Bb4+
+{ Block with the knight with Nc3. } 6. Nc3 Nf6 { Now Nf3. } 7. Nf3
+{ And here the main idea is Nd5 for black. } 7... Nd5
+{ But then you just play Qd2. } 8. Qd2 Nxe3 9. fxe3
+{ And now queen is under the attack. } 9... Qe7 { And Bd3. } 10. Bd3 d5
+{ And castle. } 11. O-O
+{ You now have the semi-open f-file on which you can attack and you are completly developed while black still has 2 pieces on the back rank. }
+*
+
+[Event "Ultimate Guide - Danish Gambit: Outro"]
+[Site "?"]
+[Date "2023.08.31"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Outro"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/TfwJWLcC"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[UTCDate "2023.08.31"]
+[UTCTime "05:30:42"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ And that's my Ultimate Guide on the Danish Gambit. } *
+
+[Event "Ultimate Guide - Danish Gambit: Thank You!"]
+[Site "?"]
+[Date "2023.09.05"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "Ultimate Guide - Danish Gambit"]
+[ChapterName "Thank You!"]
+[ChapterURL "https://lichess.org/study/v0lhOcWH/8FhAK29Q"]
+[Annotator "https://lichess.org/@/Green_Frog96"]
+[FEN "rnbqkbnr/pppp1ppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2023.09.05"]
+[UTCTime "08:33:51"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Wow, we did it again. } *

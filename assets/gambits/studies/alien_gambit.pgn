@@ -1,0 +1,266 @@
+[Event "The Alien Gambit: Introduction"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B15"]
+[Opening "Caro-Kann Defense: Main Line"]
+[StudyName "The Alien Gambit"]
+[ChapterName "Introduction"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/XH9yUyXz"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[UTCDate "2024.02.04"]
+[UTCTime "12:50:27"]
+[Orientation "white"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4
+{ The Alien Gambit (invented by popular chess content creator Witty_Alien) begins after 1. }
+*
+
+[Event "The Alien Gambit: Section 1: Black plays 4... Nf6"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B15"]
+[Opening "Caro-Kann Defense: Alien Gambit"]
+[StudyName "The Alien Gambit"]
+[ChapterName "Section 1: Black plays 4... Nf6"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/aKTFE9Jf"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "12:57:16"]
+[Orientation "white"]
+
+4... Nf6 { 4... Nf6 is a very common black move. Here we play the move Ng5! }
+5. Ng5 $1
+{ The engine does not bless the Alien Gambit, but you should remember that you are playing a human, and not the engine. }
+5... h6 $2 { Here we surprise black with Nxf7!! } 6. Nxf7 $3 Kxf7
+{ Kxf7 is forced; otherwise black loses the rook in the corner. Now we do NOT play Bc4+, and instead just Nf3. }
+7. Nf3 { Now black has a variety of moves. } *
+
+[Event "The Alien Gambit: #1 Black plays Bg4??"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[Variant "From Position"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Alien Gambit"]
+[ChapterName "#1 Black plays 7... Bg4??"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/X4mDuS8e"]
+[FEN "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/5N2/PPP2PPP/R1BQKB1R b KQ - 1 7"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:08:56"]
+[Orientation "white"]
+
+{ Surprisingly, the most common move in this position is a HUGE blunder. } 7...
+Bg4 $4 8. Ne5+ $1 { Bye-bye bishop! } 8... Kg8 9. Nxg4 Nxg4 10. Qxg4
+{ Here as white, we are completely winning and have tons of attacking possibilities. }
+*
+
+[Event "The Alien Gambit: #2 Black plays 7... Bf5?"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Alien Gambit"]
+[ChapterName "#2 Black plays 7... Bf5?"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/SmvYtHS6"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/5N2/PPP2PPP/R1BQKB1R b KQ - 1 7"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:11:10"]
+[Orientation "white"]
+
+{ 7... Bf5? is another common move, which is a slight mistake. } 7... Bf5 $2
+{ Black's bishop is now a target. } 8. Ne5+ Kg8 9. Bc4+ e6
+{ So we strike at it! } 10. g4 $1
+{ Now the black bishop is removed from the defense of the e6 pawn and there is a very nice way to win here. }
+10... Be4 11. Bxe6+ Kh7 12. g5 $1
+{ Our attack is cooking, and if black takes the 'free' rook... } 12... Bxh1 $4
+13. g6# $1 { GG. } *
+
+[Event "The Alien Gambit: #3 Black plays Bf5? and Ke8"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Alien Gambit"]
+[ChapterName "#3 Black plays Bf5? and Ke8"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/UFBKnbyI"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rn1q1b1r/pp2pkp1/2p2n1p/4Nb2/3P4/8/PPP2PPP/R1BQKB1R b KQ - 3 8"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:18:56"]
+[Orientation "white"]
+
+{ Here we saw what may happen if black plays Kg8. If black plays Ke8, we still have a potent attack. }
+8... Ke8 { We still play g4. } 9. g4 Bh7 { And when the bishop moves away... }
+10. Bc4 $1
+{ We threaten checkmate. One of the most common moves here is Bg8, and we meet that with Qd3. }
+10... Bg8 11. Qd3 $1 { Mate on g6 is not easy to defend against. } *
+
+[Event "The Alien Gambit: #4. Black plays 7... e6"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Alien Gambit"]
+[ChapterName "#4. Black plays 7... e6"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/P852HaFw"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/5N2/PPP2PPP/R1BQKB1R b KQ - 1 7"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:30:38"]
+[Orientation "white"]
+
+{ Black's second most common move in this position is 7... e6. } 7... e6
+{ We play Bd3 with the idea of an eventual Qh5+. } 8. Bd3 Bd6 9. O-O Nbd7 10.
+Re1 Rf8 { And it's time... for Ne5+! } 11. Ne5+ $1 Bxe5 ( 11... Nxe5 12. dxe5 )
+12. dxe5 Nd5 13. Qh5+ { Now white is simply winning. } 13... Kg8 14. Bxh6 $3
+{ Now we rip open the black king's defenses with the idea of a rook lift with Re4 and Rg4. I know you can win this position. }
+*
+
+[Event "The Alien Gambit: Section 2: Black plays 4... Bf5"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B18"]
+[Opening "Caro-Kann Defense: Classical Variation"]
+[StudyName "The Alien Gambit"]
+[ChapterName "Section 2: Black plays 4... Bf5"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/1kssqck7"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:35:47"]
+[Orientation "white"]
+
+{ The most common move in this position is Bf5. } 4... Bf5 5. Ng5 h6 $2
+{ Remember, we get to sacrifice the knight if and only if black plays h6. } 6.
+Nxf7 $3 { This can transpose into what we saw earlier. For example: } 6... Kxf7
+7. Nf3 Nf6 8. Ne5+ Kg8 9. Bc4+ e6 10. g4 Be4 11. Bxe6+ Kh7 12. g5 Bxh1 13. g6#
+*
+
+[Event "The Alien Gambit: Section 3: Black's best response to the Alien Gambit"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Alien Gambit"]
+[ChapterName "Section 3: Black's best response to the Alien Gambit"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/HbaVRf2h"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[FEN "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/5N2/PPP2PPP/R1BQKB1R b KQ - 1 7"]
+[SetUp "1"]
+[UTCDate "2024.02.04"]
+[UTCTime "13:57:50"]
+[Orientation "white"]
+
+{ Black's best way to play is as so: } 7... c5 8. c3 Nc6
+{ You might get this capture instead: } ( 8... cxd4
+{ You reply with the tricky move Bd3. } 9. Bd3 dxc3 $4
+{ The engine recommends Ne5+ but Bg6+ is good enough. } 10. Bg6+ $1 Kxg6 11.
+Qxd8 $18 ) 9. Bd3 Bg4 { Some people may fall for this though... } ( 9... cxd4
+10. cxd4 Nxd4 $2 11. Nxd4 Qxd4 $4 12. Bg6+ $1 Kxg6 13. Qxd4 $18 ) 10. Qb3+ Be6
+{ And the game continues. We are losing, but it's highly unlikely that black plays this. }
+*
+
+[Event "The Alien Gambit: An example game"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B15"]
+[Opening "Caro-Kann Defense: Alien Gambit"]
+[StudyName "The Alien Gambit"]
+[ChapterName "An example game"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/sPoHPKvp"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[UTCDate "2024.02.04"]
+[UTCTime "14:05:18"]
+[Orientation "white"]
+
+{ GothamChess vs. gazi18 (Chess.com) } 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4
+Nf6 5. Ng5 h6 6. Nxf7 Kxf7 7. Nf3
+{ Here black panicked and played a very passive move. Watch how GothamChess punishes it. }
+7... Nfd7 8. Bc4+ e6 9. O-O Qf6 10. Re1 Nb6 11. Bb3 Bd6 12. Ne5+ Bxe5 13. dxe5
+Qg6 14. c4 N8d7 { Goodbye to the queen! } 15. Bc2 *
+
+[Event "The Alien Gambit: Conclusion"]
+[Site "?"]
+[Date "2024.02.04"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B15"]
+[Opening "Caro-Kann Defense: Alien Gambit"]
+[StudyName "The Alien Gambit"]
+[ChapterName "Conclusion"]
+[ChapterURL "https://lichess.org/study/XoI1yNiD/K6TTOZie"]
+[Annotator "https://lichess.org/@/prawnydagrate"]
+[UTCDate "2024.02.04"]
+[UTCTime "14:28:24"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+{ Firstly, remember that the Alien Gambit is LOSING. } 1. e4 c6
+{ You know all this. Play the move. } 2. d4 d5
+{ Now play the Classical Variation. } 3. Nc3 dxe4 4. Nxe4 Nf6
+{ INITIATE THE ALIEN GAMBIT! } 5. Ng5 $1 h6 $2
+{ YES! They played it! Go ahead, destroy them! } 6. Nxf7 $3 Kxf7
+{ What's the move now? } 7. Nf3 Bf5 { Come on, show me what you've got! } 8.
+Ne5+ $1 Kg8 { My king's safe now! Was that your dumb idea? } 9. Bc4+ $1 e6
+{ Now what are you going to do? I have everything defended. } 10. g4 $1
+{ Oof, I missed that, but I have this! } 10... Be4
+{ Now you'll move your rook, and I'm up a piece and winning! } 11. Bxe6+ Kh7
+{ My king's still safe bruh } 12. g5 $1
+{ Haha dumbass, you blundered your rook! } 12... Bxh1 13. g6# $1
+{ Aah, I missed that. GGs. Now you know the Alien Gambit! } *

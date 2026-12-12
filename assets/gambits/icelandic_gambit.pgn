@@ -1,5 +1,5 @@
 [Event "Chessinyo Gambit Book: Icelandic Gambit"]
-[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Site "Study + Lichess Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
 [Date "2026.12.12"]
 [Round "-"]
 [White "Human Repertoire"]
@@ -8,25 +8,196 @@
 [ECO "B01"]
 [Opening "Icelandic Gambit"]
 
-1. e4 d5 { Main line } 2. exd5 Nf6 { Main line } 3. c4 e6 { Main line } 4. dxe6
-( 4. Nc3 exd5 { Win 53% (170.6k games) } 5. cxd5 ( 5. Nxd5 Nxd5
-{ Win 57% (12.1k games) } 6. cxd5 Qxd5 { Win 56% (11.8k games) } ) 5... Nxd5
-{ Win 53% (155.7k games) } 6. Nxd5 ( 6. Bc4 Nb6 { Win 53% (1.7k games) } 7. Bb3
-( 7. Bxf7+ Kxf7 { Win 55% (126 games) } ) ( 7. Qe2+ Qe7 { Win 57% (30 games) }
-) 7... c5 { Win 59% (51 games) } ) ( 6. Nf3 Be6 { Win 52% (3.7k games) } 7.
-Nxd5 ( 7. Bc4 Nxc3 { Win 72% (1.6k games) } ) ( 7. d4 a6 { Win 55% (78 games) }
-) 7... Bxd5 { Win 56% (1.4k games) } ) 6... Qxd5 { Win 56% (71.7k games) } 7.
-Nf3 ( 7. d4 Nc6 { Win 59% (8.5k games) } ) ( 7. Qe2+ Be6
-{ Win 60% (3.4k games) } ) 7... Nc6 { Win 59% (7.7k games) } ) 4... Nc6
-{ Win 58% (10.4k games) } 5. exf7+ ( 5. Nf3 Bc5 { Win 52% (240 games) } 6.
-exf7+ ( 6. Be2 Nd4 { Win 59% (29 games) } 7. exf7+ Kxf7 { Win 64% (14 games) }
-) ( 6. Nc3 Bxe6 { Win 55% (98 games) } 7. Be2 ( 7. d3 Qe7
-{ Win 57% (1.1k games) } ) ( 7. a3 Bxf2+ { Win 74% (19 games) } ) 7... Qd7
-{ Win 57% (534 games) } ) 6... Kxf7 { Win 52% (662 games) } 7. Be2 ( 7. Nc3 ) (
-7. d3 Ng4 { Win 71% (31 games) } ) 7... Bxf2+ { Win 56% (72 games) } ) 5...
-Kxf7 { Win 60% (8.3k games) } 6. Nf3 ( 6. Nc3 Bc5 { Win 58% (724 games) } 7.
-Nf3 ( 7. d3 Qd4 { Win 53% (30 games) } ) ( 7. Be2 Qd4 { Win 75% (32 games) } )
-7... Nd4 { Win 71% (149 games) } ) ( 6. Qb3 Nd4 { Win 77% (253 games) } 7. Qc3
-( 7. Qd3 Bf5 { Win 88% (75 games) } ) ( 7. Qd1 Bf5 { Win 50% (14 games) } )
-7... Bb4 { Win 92% (75 games) } ) 6... Bg4 { Win 65% (2.1k games) } 7. Be2 ( 7.
-h3 Bxf3 { Win 67% (180 games) } ) 7... Bxf3 { Win 72% (1.3k games) } *
+1. e4 d5 { Main line } 2. exd5 Nf6
+{ instead of Qxd5, black plays Nf6, entering the modern variation of the… } 3.
+c4 ( 3. Nc3 Nxd5 { Study line } 4. Bc4 ( 4. Nxd5 Qxd5 { Win 52% (5.9M games) }
+5. Nf3 ( 5. d4 Nc6 { Win 53% (672.8k games) } 6. Nf3 ( 6. Be3 Bf5
+{ Win 55% (42.8k games) } 7. Nf3 ( 7. c4 Qe4 { Win 56% (2.4k games) } ) ( 7.
+Bd3 Nb4 { Win 67% (312 games) } ) ( 7. c3 Be4 { Win 60% (50 games) } ) 7...
+O-O-O { Win 55% (23.1k games) } ) ( 6. c3 e5 { Win 56% (27k games) } 7. Nf3 (
+7. Be3 exd4 { Win 65% (5.8k games) } ) ( 7. dxe5 Qxd1+ { Win 55% (3k games) } )
+( 7. Qe2 Bf5 { Win 62% (186 games) } ) 7... Bg4 { Win 54% (10.9k games) } ) ) (
+5. d3 Nc6 { Win 53% (203.2k games) } 6. Nf3 ( 6. Be3 Bf5
+{ Win 55% (9.9k games) } ) ( 6. c4 Qd6 { Win 60% (1.5k games) } ) ) ( 5. c4 Qf5
+{ Win 54% (4.7k games) } 6. Nf3 ( 6. d4 b6 { Win 62% (21 games) } ) ( 6. g4
+Qe4+ { Win 84% (224 games) } ) ( 6. Qf3 Nc6 { Win 64% (100 games) } ) 6... e5
+{ Win 58% (495 games) } ) ( 5. Qf3 Be6 { Win 55% (43.2k games) } 6. Qxd5 ( 6.
+b3 Qe5+ { Win 63% (2k games) } ) ( 6. d3 Nd7 { Win 59% (37 games) } ) ( 6. c4
+Qd6 { Win 65% (20 games) } ) 6... Bxd5 { Win 54% (25.5k games) } ) ( 5. b3 Qe5+
+{ Win 78% (96.9k games) } 6. Be2 ( 6. Qe2 Qxa1 { Win 85% (26.5k games) } ) ( 6.
+Ne2 Qxa1 { Win 72% (20.5k games) } ) 6... Qxa1 { Win 74% (41.8k games) } 7. Nf3
+( 7. c3 Bf5 { Win 75% (174 games) } ) ( 7. Bc4 Be6 { Win 77% (48 games) } ) (
+7. Bb5+ Bd7 { Win 79% (845 games) } ) 7... Nc6 { Win 73% (2.6k games) } ) 5...
+Nc6 { Win 54% (843k games) } 6. d4 ( 6. b3 Nb4 { Win 68% (11.9k games) } 7. Bc4
+( 7. Bb2 Qe4+ { Win 73% (2.3k games) } ) 7... Qe4+ { Win 69% (8k games) } ) (
+6. Be2 b6 { Win 59% (2.4k games) } 7. O-O ( 7. d3 Bb7 { Win 62% (1.1k games) }
+) 7... Bb7 { Win 60% (1.7k games) } ) ( 6. d3 b6 { Win 61% (2.4k games) } 7.
+Be2 ( 7. Be3 Bb7 { Win 58% (691 games) } ) ( 7. c4 Qd7 { Win 69% (55 games) } )
+( 7. Bf4 Bb7 { Win 62% (164 games) } ) ) 6... Nb4 { Win 68% (27.2k games) } 7.
+c3 ( 7. a3 Qe4+ { Win 76% (5k games) } ) ( 7. c4 Qe4+ { Win 71% (4.6k games) }
+) ( 7. Bd2 Qe4+ { Win 76% (2.4k games) } ) 7... Qe4+ { Win 69% (8.3k games) } )
+( 4. Nf3 g6 { Win 51% (11.3k games) } 5. Nxd5 ( 5. Bc4 Be6
+{ Win 57% (743 games) } ) ( 5. d4 c6 { Win 52% (141 games) } ) ( 5. Bb5+ Nc6
+{ Win 50% (30 games) } ) ( 5. d3 e6 { Win 57% (21 games) } ) ( 5. Be2 Bg7
+{ Win 53% (803 games) } ) 5... Qxd5 { Win 50% (9.5k games) } ) ( 4. d4 Bf5
+{ Win 50% (61.2k games) } 5. Nxd5 ( 5. Nf3 Nb4 { Win 52% (6.8k games) } ) ( 5.
+Bc4 Be6 { Win 61% (164 games) } ) ( 5. Bd3 Bg6 { Win 50% (1.5k games) } ) ( 5.
+Bd2 Nb4 { Win 57% (760 games) } ) ( 5. Qf3 e6 { Win 55% (1.7k games) } ) 5...
+Qxd5 { Win 51% (32.2k games) } 6. Nf3 Nc6 { Win 53% (75.5k games) } ) ( 4. Qf3
+Nb4 { Win 55% (4.2k games) } 5. Bd3 ( 5. Bc4 f6 { Win 59% (164 games) } ) ( 5.
+Qd1 N8c6 { Win 65% (66 games) } ) ( 5. Kd1 h5 { Win 78% (72 games) } ) ( 5. Qe4
+a5 { Win 76% (25 games) } ) ( 5. Bb5+ Bd7 { Win 56% (39 games) } ) ( 5. a3
+Nxc2+ { Win 69% (150 games) } ) 5... c5 { Win 67% (24 games) } ) 4... Nb6
+{ Study line } 5. Bb3 ( 5. Bxf7+ Kxf7 { Win 48% (2.6k games) } ) ( 5. Qf3 Nxc4
+{ Win 69% (1.7k games) } ) ( 5. d3 c5 { Win 67% (18 games) } ) ( 5. Bb5+ Bd7
+{ Win 55% (481 games) } ) ( 5. b3 Nxc4 { Win 61% (724 games) } ) ( 5. Nf3 Nxc4
+{ Win 65% (1.2k games) } ) 5... Nc6 { And both sides develop naturally. } 6.
+Nf3 ( 6. Qf3 f6 { Win 57% (113 games) } ) ( 6. d3 e5 { Win 51% (293 games) } )
+( 6. a3 Nd4 { Win 56% (45 games) } ) ( 6. Qh5 g6 { Win 43% (270 games) } ) ( 6.
+Nge2 g6 { Win 85% (20 games) } ) ( 6. d4 a5 { Win 56% (54 games) } ) 6... Bf5
+{ Win 51% (2.7k games) } ) ( 3. Bc4 Nxd5 { Study line } 4. Nf3 ( 4. Nc3 ) ( 4.
+Bxd5 Qxd5 { Study line } 5. Nc3 ( 5. Nf3 Bg4 { Win 57% (42.6k games) } 6. Nc3 (
+6. O-O Qh5 { Win 62% (90 games) } ) ( 6. d3 c6 { Win 62% (26 games) } ) ( 6. h3
+Qe4+ { Win 62% (199 games) } ) 6... Qh5 { Win 65% (2.6k games) } ) ( 5. Qf3 Qd6
+{ Win 55% (696 games) } 6. Nc3 ( 6. d3 Nc6 { Win 63% (131 games) } ) ( 6. Ne2
+Nc6 { Win 54% (67 games) } ) ( 6. Nh3 Nc6 { Win 62% (13 games) } ) ( 6. Qd3
+Qxd3 { Win 67% (15 games) } ) 6... e5 { Win 55% (58 games) } ) ( 5. f3 Qg5
+{ Win 54% (265 games) } ) ( 5. d4 Qxg2 { Win 70% (3.9k games) } ) ( 5. d3 Qxg2
+{ Win 69% (3k games) } ) 5... Qxg2 { Study line } 6. Qf3 ( 6. Nf3 Qxh1+
+{ Win 82% (2.6k games) } ) ( 6. Nb5 Qxh1 { Win 86% (744 games) } ) ( 6. Nge2
+Qxh1+ { Win 93% (1.6k games) } ) ( 6. Qe2 Qxh1 { Win 84% (1.5k games) } ) 6...
+Qxf3 { Win 61% (32.3k games) } 7. Nxf3 Bh3 { Win 68% (727 games) } ) ( 4. Qf3
+Nf6 { Win 50% (64.7k games) } 5. d3 ( 5. Nc3 Nbd7 { Win 53% (2.2k games) } ) (
+5. Nh3 e6 { Win 59% (4.1k games) } ) ( 5. h3 e6 { Win 55% (4.3k games) } ) ( 5.
+Qb3 e6 { Win 56% (8.2k games) } ) ( 5. Ne2 e6 { Win 56% (2k games) } ) ( 5. g4
+Qd4 { Win 65% (69 games) } ) 5... Nbd7 { Win 55% (451 games) } 6. Bg5 ( 6. Nc3
+c6 { Win 68% (60 games) } ) ( 6. h3 Ne5 { Win 63% (43 games) } ) ( 6. Nh3 Ne5
+{ Win 59% (22 games) } ) 6... c6 { Win 61% (18 games) } ) ( 4. d3 a6
+{ Win 51% (682 games) } 5. Qf3 ( 5. Nf3 Nc6 { Win 55% (77 games) } ) ( 5. a3 b5
+{ Win 57% (101 games) } ) ( 5. Bxd5 Qxd5 { Win 55% (125 games) } ) ( 5. Qh5 Be6
+{ Win 46% (24 games) } ) ( 5. h3 b5 { Win 58% (33 games) } ) ( 5. Nc3 Nxc3
+{ Win 52% (42 games) } ) 5... c6 { Win 58% (50 games) } ) ( 4. Qh5 e6
+{ Win 51% (14.9k games) } ) ( 4. d4 Nc6 { Win 52% (35.6k games) } ) 4... Nb6
+{ There's no theory or early attacks in any of these 3.Bb4 continuations so I'm not… }
+5. Bb3 ( 5. Bxf7+ Kxf7 { Win 48% (6.9k games) } ) ( 5. d3 Nxc4
+{ Win 60% (1.3k games) } ) ( 5. Bb5+ N8d7 { Win 62% (21 games) } ) ( 5. Qe2 Nc6
+{ Win 56% (186 games) } ) ( 5. O-O Nxc4 { Win 64% (977 games) } ) 5... c5
+{ Win 51% (3.1k games) } 6. d3 ( 6. a3 Nc6 { Win 48% (141 games) } ) ( 6. O-O
+c4 { Win 66% (468 games) } ) ( 6. c3 g6 { Win 53% (15 games) } ) ( 6. Ne5 e6
+{ Win 47% (148 games) } ) ( 6. Ng5 c4 { Win 59% (182 games) } ) ( 6. c4 Nc6
+{ Win 59% (93 games) } ) 6... Bf5 { Win 66% (44 games) } ) ( 3. Bb5+ Bd7
+{ Study line } 4. Be2 ( 4. Bxd7+ Qxd7
+{ Black has more development and will likely do away with the pawn. } 5. c4 (
+5. Nc3 Nxd5 { Win 53% (14.4k games) } ) ( 5. Nf3 Nxd5 { Win 53% (6.8k games) }
+) 5... c6 { Win 52% (8.6k games) } ) 4... Nxd5 { Study line } 5. d4 ( 5. Nf3 c5
+{ Win 55% (103 games) } ) ( 5. c4 Nf4 { Win 52% (198 games) } ) 5... c6
+{ Win 47% (302 games) } ) ( 3. Nf3 g6 { Win 51% (24.4k games) } 4. Nc3 ( 4. Bc4
+Nbd7 { Win 53% (74 games) } ) ( 4. d4 Nxd5 { Win 51% (2.1k games) } ) ( 4. c4
+Bg7 { Win 52% (15.7k games) } ) ( 4. Be2 Nxd5 { Win 56% (126 games) } ) ( 4.
+Bb5+ Nbd7 { Win 60% (84 games) } ) ( 4. d3 Bg7 { Win 52% (1k games) } ) 4...
+Bg7 { Win 51% (44.2k games) } ) 3... e6 { Main line } 4. dxe6 ( 4. Nc3 exd5
+{ Win 53% (170.6k games) } 5. cxd5 ( 5. Nxd5 Nxd5 { Win 57% (12.1k games) } ) (
+5. Qe2+ Be7 { Win 60% (4.9k games) } ) ( 5. d4 Be6 { Win 48% (20.2k games) } )
+( 5. Nf3 d4 { Win 60% (6.7k games) } ) 5... Nxd5 { Win 53% (155.7k games) } 6.
+Nxd5 ( 6. Bc4 Nb6 { Win 53% (1.7k games) } ) ( 6. Nf3 Be6
+{ Win 52% (3.7k games) } ) ( 6. d4 Be6 { Win 51% (6.5k games) } ) ( 6. Qe2+ Be7
+{ Win 58% (5.8k games) } ) ( 6. Qa4+ Nc6 { Win 57% (1.9k games) } ) ( 6. Bb5+
+c6 { Win 55% (3.9k games) } ) 6... Qxd5 { Win 56% (71.7k games) } 7. Nf3 ( 7.
+d4 Nc6 { Win 59% (8.5k games) } ) ( 7. Qe2+ Be6 { Win 60% (3.4k games) } ) ( 7.
+b3 Qe5+ { Win 67% (2.2k games) } ) 7... Nc6 { Win 59% (7.7k games) } 8. Be2 (
+8. b3 Nb4 { Win 62% (190 games) } ) ( 8. d4 Nb4 { Win 61% (333 games) } ) ( 8.
+Qe2+ Be6 { Win 75% (241 games) } ) 8... g5 { Win 70% (27 games) } ) ( 4. Qe2
+Bd6 { Win 65% (3.4k games) } 5. Nc3 ( 5. Nf3 O-O { Win 66% (684 games) } ) ( 5.
+dxe6 Bxe6 { Win 67% (532 games) } ) ( 5. d3 O-O { Win 61% (335 games) } ) ( 5.
+g3 O-O { Win 73% (249 games) } ) ( 5. d4 O-O { Win 60% (189 games) } ) ( 5. b3
+O-O { Win 69% (108 games) } ) 5... O-O { Win 67% (947 games) } ) ( 4. Nf3 Be7
+{ Win 54% (203 games) } ) 4... Bxe6 { This is the Icelandic gambit. } 5. Nf3 (
+5. d3 Nc6 { Study line } 6. Nf3 ( 6. Nc3 Qd7 { Win 58% (344 games) } ) ( 6. Bg5
+Bc5 { Win 60% (521 games) } ) ( 6. Be2 Bf5 { Win 64% (25 games) } ) ( 6. Be3
+Bg4 { Win 67% (21 games) } ) ( 6. a3 Qd6 { Win 72% (18 games) } ) ( 6. b3 Qd4
+{ Win 80% (369 games) } ) ) ( 5. Nc3 Nc6 { Study line } 6. Nf3 ( 6. d4 Qxd4
+{ Study line } 7. Qxd4 ( 7. Be3 Qxd1+ { Win 57% (28 games) } ) ( 7. Nf3 Qxd1+
+{ Win 75% (28 games) } ) 7... Nxd4
+{ Rudik, Aleksander - Vukanovic, Sasa, 0-1, Canarias en Red prel 5th, 2004… }
+8. Bd3 ( 8. Be3 Nc2+ { Win 76% (34 games) } ) 8... Bxc4 { Win 70% (47 games) }
+) ( 6. d3 ) ( 6. b3 Bf5 { Win 67% (166 games) } ) ( 6. a3 Qe7
+{ Win 62% (127 games) } ) ) ( 5. d4 Bb4+
+{ This is what the Icelandic gambit is played for. } 6. Bd2 ( 6. Nc3 Ne4
+{ White is going to lose a pawn and have to deal with an attack unless they find the… }
+7. a3 ( 7. Bd2 Qxd4 { Win 72% (4.6k games) } ) ( 7. Qa4+ Nc6
+{ Win 65% (4k games) } ) ( 7. Ne2 Qf6 { Win 61% (607 games) } ) ( 7. Qd3 Bf5
+{ Win 65% (1.6k games) } ) 7... Nxc3 { Study line } 8. Qd2 ( 8. bxc3 Bxc3+
+{ Win 72% (110 games) } ) ( 8. Qb3 Qxd4 { Win 71% (14 games) } ) 8... Ne2
+{ Study line } 9. axb4 Nxd4
+{ I highly doubt any opponent will find this, but just in case that is how you… }
+) 6... Qe7
+{ Lining up the queen for a discovered attack and defending the bishop, making it… }
+7. Bxb4 ( 7. a3 Bxd2+ { Win 59% (452 games) } ) ( 7. d5 Bxd5+
+{ Win 73% (543 games) } ) ( 7. Be2 Bxd2+ { Win 55% (80 games) } ) 7... Qxb4+
+{ Study line } 8. Qd2 ( 8. Nc3 Nc6 { Win 70% (27 games) } ) ( 8. Nd2 Qxb2
+{ Win 48% (48 games) } ) 8... Nc6 { Study line } 9. Nc3 ( 9. d5 O-O-O
+{ Win 69% (81 games) } ) ( 9. Qxb4 Nxb4 { Win 69% (178 games) } ) ( 9. Nf3
+O-O-O { Win 64% (25 games) } ) 9... O-O-O { Study line } 10. d5 Bg4
+{ Study line } 11. f3 Rhe8+ { Study line } 12. Be2 Bf5 { Study line } 13. O-O-O
+Na5 { Study line } 14. g4 Bg6 { Study line } 15. Nh3 Nd7 { Study line } 16. Nb1
+Qb3 { Study line } 17. Bd3 ( 17. axb3 Nxb3# { Study line } ) 17... Qxa2
+{ Study line } 18. Qb4 Re2 { A way to win a rook } 19. Bxe2 Nb3+ { Study line }
+20. Qxb3 Qxb3 { Study line } 21. Rd2 Qe3
+{ Kuijf, Marinus - Hodgson, Julian M, 0-1, Hoogovens-B, 1989… } ) ( 5. b3 Qd4
+{ Win 64% (18.3k games) } 6. Nc3 ( 6. Nf3 Qxa1 { Win 69% (417 games) } ) 6...
+Ne4 { Win 77% (5.1k games) } ) ( 5. Qe2 Bc5 { Win 68% (6.4k games) } ) 5... Nc6
+{ Study line } 6. Be2 ( 6. d4 Qe7 { Win 55% (1.4k games) } ) ( 6. Nc3 Qe7
+{ There's no way to save the pawn on c4 } 7. Be2 ( 7. d4 Bxc4+
+{ Win 51% (921 games) } ) ( 7. d3 O-O-O { Win 52% (349 games) } ) ( 7. Qe2 Bf5
+{ Win 65% (20 games) } ) 7... Bxc4 { Study line } 8. O-O ( 8. O-O ) ( 8. d3 Be6
+{ Win 56% (265 games) } ) 8... Bxe2 { Study line } 9. Nxe2 ( 9. Qxe2 Qxe2
+{ Win 57% (658 games) } ) 9... O-O-O
+{ This is a nice position for black! after the queen moves. } 10. d4 ( 10. Re1
+Re8 { Win 58% (31 games) } ) 10... h6 { Study line } 11. Nc3 ( 11. Re1 Qd7
+{ Win 37% (19 games) } ) ( 11. Be3 g5 { Win 70% (20 games) } ) 11... Qd7
+{ Study line } 12. Qb3 Bd6 { Study line } 13. Be3 a6 { Study line } 14. Rac1 g5
+{ Study line } 15. Na4 Qe6 { Study line } 16. Qd3 Qe4 { Study line } 17. Qe2
+Nxd4 { Study line } 18. Nxd4 Bxh2+ { Study line } 19. Kxh2 Rxd4 { Study line }
+20. Bxd4 Qxe2 { Study line } 21. Bxf6 Re8 { Study line } 22. Kg1 Qe6
+{ Study line } 23. Bd4 Qg4 { Study line } 24. Rfd1 Rd8 { Study line } 25. f3
+Qf4 { Study line } 26. Nb6+ Kb8 { Study line } 27. Be5 Rxd1+ { Study line } 28.
+Rxd1 Qe3+ { Study line } 29. Kh1 Qxb6
+{ White should not take the bishop because } 30. Rc1 Ka8 { Study line } 31. Kh2
+c6 { Study line } 32. Rd1 Qe3 { Study line } 33. Bc3 ( 33. Rd8+ Ka7
+{ Study line } 34. Bd4+ Qxd4 { Study line } ) 33... h5 { Study line } 34. Ba5
+Qe5+ { Klundt, Klaus - Holzhaeuer, Mathias, 0-1, Bodensee-Cup 6th, 2000… } ) (
+6. d3 Bb4+
+{ A move that exploits the open diagonal on the king, earning a pin. } 7. Nc3 (
+7. Bd2 Qe7 { Win 56% (887 games) } ) 7... Qe7
+{ Black threatens to open a discovered attack on the king and win back material. }
+8. Be2 ( 8. Bd2 Bxc4+ { Win 59% (255 games) } ) ( 8. a3 Bxc4+
+{ Win 57% (23 games) } ) 8... O-O-O { Study line } 9. Qc2 ( 9. O-O Bxc4
+{ Win 54% (467 games) } ) ( 9. Bd2 Bf5 { Win 60% (20 games) } ) ( 9. a3 Bxc3+
+{ Win 57% (61 games) } ) 9... Rhe8 { Study line } 10. O-O Bxc4 { Study line }
+11. dxc4 Bxc3 { Study line } 12. Bd3 Bd4 { Study line } 13. a3 Ne4
+{ Study line } 14. Bf4 Nxf2 { Study line } 15. Bf5+ Kb8 { Study line } 16. Rxf2
+Bxf2+ { Study line } 17. Qxf2 Qf6 { Study line } 18. Ne1 Nd4
+{ From here it is a totally even position } 19. Bd3 Nb3 { Study line } 20. Rd1
+Rxe1+ { Study line } 21. Rxe1 Rxd3 { Study line } 22. Qg3 Qd4+ { Study line }
+23. Be3 Qxc4 { Study line } 24. Qxg7 b6 { Study line } 25. Qxh7 Kb7
+{ If black hadn't gone Kb7 then this perpetual check might have happened. } 26.
+Qf5 Na5 { The winning combination } 27. Bf2 Nc6 { Study line } 28. h4 Rd6
+{ Study line } 29. h5 Qb3 { Study line } 30. Re3 Qd1+ { Study line } 31. Kh2
+Rd5 { Study line } 32. Qxf7 Rxh5+ { Study line } 33. Rh3 Rd5 { Study line } 34.
+Rh7 Ka6 { Study line } 35. b4 Ne5 { Study line } 36. Qxc7 Ng4+ { Study line }
+37. Kg3 Rd3+ { Study line } 38. Kh4 Nxf2 { Blunders mate } 39. Qc4+ b5
+{ Study line } ) ( 6. b3 Bf5 { Win 61% (224 games) } ) ( 6. a3 Be7
+{ Win 59% (64 games) } ) ( 6. Bd3 Qxd3 { Win 86% (428 games) } ) 6... Bc5
+{ Study line } 7. O-O ( 7. O-O ) 7... O-O { Study line } 8. d3 ( 8. Nc3 Qd7
+{ Win 59% (187 games) } ) ( 8. a3 Ng4 { Win 62% (24 games) } ) ( 8. b3 Qd7
+{ Win 52% (103 games) } ) 8... Re8 { Study line } 9. Nbd2 ( 9. Nc3 a5
+{ Win 59% (17 games) } ) ( 9. Bg5 h6 { Win 50% (254 games) } ) ( 9. a3 Nd4
+{ Win 58% (136 games) } ) ( 9. Be3 Bxe3 { Win 51% (100 games) } ) 9... Bf5
+{ Study line } 10. Nb3 Rxe2 { Study line } 11. Nxc5 ( 11. Qxe2 Bxd3
+{ Study line } 12. Qd1 Bxf1 { Equalizes } ) 11... Re8 { Study line } 12. d4 Bg4
+{ Study line } 13. Be3 Bxf3 { Study line } 14. Qxf3 Nxd4 { Study line } 15.
+Qxb7 Rb8 { Study line } 16. Qxa7 Ne2+ { Now Ne2+ can be played safely } 17. Kh1
+Ng4 { Study line } 18. g3 Qf6 { Kg2 allows Qc6, and f3 loses the bishop. } 19.
+Kg2 Rxb2 { Study line } 20. Na4 Qc6+ { Study line } 21. f3 Nf4+
+{ Degraeve, Jean Marc - Ekstroem, Roland, 0-1, EU-ch 2nd, 2001… } 22. Kh1 Rxh2+
+{ Study line } 23. Kg1 Ne2# { Study line } *

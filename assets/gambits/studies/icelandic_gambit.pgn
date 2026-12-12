@@ -1,0 +1,277 @@
+[Event "The Icelandic Gambit: The Icelandic gambit"]
+[Site "?"]
+[Date "2020.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "The Icelandic gambit"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/Dzxwy5iQ"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.08.17"]
+[UTCTime "13:42:38"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6
+{ instead of Qxd5, black plays Nf6, entering the modern variation of the Scandinavian Defense. }
+3. c4 e6 4. dxe6 Bxe6 { This is the Icelandic gambit. } *
+
+[Event "The Icelandic Gambit: Boring change of plans if 3.Nc3"]
+[Site "?"]
+[Date "2020.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Modern Variation"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "Boring change of plans if 3.Nc3"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/qpfCBbht"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.08.17"]
+[UTCTime "14:23:22"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. Nc3
+{ This is a rather important moment in which black decides the tone of the game. }
+3... Nxd5 ( 3... e6 4. dxe6 Bxe6 5. Nf3 Bb4 6. Be2 Bxc3 7. bxc3 O-O 8. O-O
+{ Black is down a pawn but white has no threats and has developed naturally. }
+) ( 3... c6 4. dxc6 Nxc6 5. Nf3 e5 ) 4. Bc4 Nb6 ( 4... Nxc3 5. bxc3 e6
+{ Nxc3 may be superior to Nb6 despite the fact that masters prefer it. } ) 5.
+Bb3 Nc6
+{ And both sides develop naturally. This is the best way to respond to 3. Nc3, but it leads to a game inconsistent to the spirit of the icelandic gambit. }
+*
+
+[Event "The Icelandic Gambit: Boring change of plans if 3. Bb4"]
+[Site "?"]
+[Date "2020.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Modern Variation"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "Boring change of plans if 3. Bb4"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/7Scd97NC"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.08.17"]
+[UTCTime "14:03:37"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. Bc4
+{ White has played a simple development move alternative to 3. Nc3, but as black you should take the pawn. }
+3... Nxd5 4. Nf3 ( 4. Nc3 Nxc3 5. bxc3 e6
+{ And this is a transposition into exactly what was seen in the chapter on 3. Nc3. }
+) ( 4. Qf3 { Either Nf6, e6, or c6, and black is fine. } ) ( 4. Bxd5 Qxd5 5.
+Nc3 Qxg2 6. Qf3 ) 4... Nb6
+{ There's no theory or early attacks in any of these 3.Bb4 continuations so I'm not sure what else there is to say. }
+*
+
+[Event "The Icelandic Gambit: Swiftly dealing with 3. Bb5+"]
+[Site "?"]
+[Date "2020.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "Swiftly dealing with 3. Bb5+"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/F40rHDy7"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[FEN "rnbqkb1r/ppp1pppp/5n2/3P4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[UTCDate "2020.08.17"]
+[UTCTime "14:11:06"]
+[Orientation "black"]
+
+1. Bb5+
+{ Bb5 disables black from playing 3... e6 and 3... c6. Best move is Bd7 attacking the bishop back }
+1... Bd7 2. Bc4 { Bc4 marks a transposition into the 3. Bb4 variation } ( 2.
+Be2 Nxd5 3. d4 { Black takes back the pawn and has more development } ) ( 2.
+Bxd7+ Qxd7
+{ Black has more development and will likely do away with the pawn. } ) *
+
+[Event "The Icelandic Gambit: Intro to the *usually*  Juicy 3. c4 Variation"]
+[Site "?"]
+[Date "2020.08.17"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "Intro to the *usually*  Juicy 3. c4 Variation"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/dB2CVcHx"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.08.17"]
+[UTCTime "14:09:17"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. c4 e6 4. dxe6 Bxe6
+{ This variation is what the Icelandic gambit hopes for None of white's minor pieces are developed, and in the next few moves black will hopefully have a raging… }
+*
+
+[Event "The Icelandic Gambit: (3. c4) What to do if Nf3 or Be2 (Degraeve vs. Ekstroem)"]
+[Site "?"]
+[Date "2020.09.01"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "(3. c4) What to do if Nf3 or Be2 (Degraeve vs. Ekstroem)"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/QWQANcKW"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.09.01"]
+[UTCTime "17:19:15"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. c4 e6 4. dxe6 Bxe6 5. Nf3
+{ Here white has decided to play Nf3, a development move that will be followed with Be2 and castles. }
+5... Nc6 6. Be2 Bc5 7. O-O O-O 8. d3
+{ Black has completed development whereas white still has to worry about their bishop, a knight, and that sad bishop on e2. }
+8... Re8 9. Nbd2
+{ Those bishops are completely blocked in, which black has free reign of the center, so there is really no good plan for advancment by white. }
+9... Bf5 10. Nb3 Rxe2 11. Nxc5 { Not a free rook because } ( 11. Qxe2 Bxd3 12.
+Qd1 Bxf1 { Equalizes } ) 11... Re8 12. d4 Bg4 13. Be3
+{ White should have taken with the pawn, as now there are not enough defenders on d4. }
+13... Bxf3 14. Qxf3 Nxd4 15. Qxb7
+{ A move that seems to be a response to being attack while grabbing some pawns, however this move loses because it allows Ne2+. }
+15... Rb8 16. Qxa7 Ne2+ { Now Ne2+ can be played safely } 17. Kh1 Ng4 18. g3
+Qf6
+{ Kg2 allows Qc6, and f3 loses the bishop. The engine recommends that white give up the bishop. }
+19. Kg2 Rxb2 20. Na4 Qc6+ ( 20... Nxe3+ 21. Qxe3 ( 21. Kh1 Qf3# ) 21... Rxe3
+22. f3 ) 21. f3 Nf4+
+{ Degraeve, Jean Marc - Ekstroem, Roland, 0-1, EU-ch 2nd, 2001, https://lichess.org/XhkV5gKl }
+22. Kh1 Rxh2+ 23. Kg1 Ne2# *
+
+[Event "The Icelandic Gambit: (3. c4) what to do if 5. d3 (Cherniaev vs. Ulko)"]
+[Site "?"]
+[Date "2020.09.01"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "(3. c4) what to do if 5. d3 (Cherniaev vs. Ulko)"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/6Tx6IYgx"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.09.01"]
+[UTCTime "17:33:49"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. c4 e6 4. dxe6 Bxe6 5. d3
+{ What an unorthodox defense! This move accepts certain consequences in an attempt to remain up a pawn. }
+5... Nc6 6. Nf3 Bb4+
+{ A move that exploits the open diagonal on the king, earning a pin. } 7. Nc3
+Qe7
+{ Black threatens to open a discovered attack on the king and win back material. }
+8. Be2 O-O-O 9. Qc2 Rhe8 10. O-O
+{ This looks like it will shape up to be an interesting attacking game. Both colors are mostly developed and castled on opposite sides. }
+10... Bxc4 11. dxc4 Bxc3 12. Bd3 Bd4 13. a3
+{ Strengthening queenside for attack. } 13... Ne4 14. Bf4 Nxf2 15. Bf5+ Kb8 16.
+Rxf2 Bxf2+ 17. Qxf2 Qf6 18. Ne1 Nd4 { From here it is a totally even position }
+19. Bd3 Nb3 20. Rd1 Rxe1+ 21. Rxe1 Rxd3 22. Qg3
+{ White seems to have quite a lot of threats but it's still drawn apparently. I don't really get this game. }
+22... Qd4+ 23. Be3 Qxc4 24. Qxg7 b6 25. Qxh7 Kb7
+{ If black hadn't gone Kb7 then this perpetual check might have happened. } (
+25... Rxe3 26. Rxe3 Qc1+ 27. Kf2 Qd2+ 28. Re2 Qf4+ 29. Ke1 Qc1+ ) 26. Qf5 Na5
+{ The winning combination } ( 26... Rxe3 27. Rxe3 Qc1+ 28. Kf2 Qd2+ 29. Re2
+Qxe2+ 30. Kxe2 Nd4+ 31. Ke3 Nxf5+ { Ain't nobody but the computers see this. }
+) 27. Bf2 Nc6 28. h4 Rd6 29. h5 Qb3 30. Re3 Qd1+ 31. Kh2 Rd5 32. Qxf7 Rxh5+ 33.
+Rh3 Rd5 34. Rh7 Ka6 35. b4 Ne5 36. Qxc7 Ng4+ 37. Kg3 Rd3+ 38. Kh4 Nxf2
+{ Blunders mate } 39. Qc4+
+{ Cherniaev, Alexander - Ulko, Jaroslav, 1-0, Moscow op2, 1995, https://lichess.org/QU4IKcQw }
+39... b5 40. Qc6# *
+
+[Event "The Icelandic Gambit: (4. c4) What to do if 5. Nc3 (Klundt vs. Holzhaeuer)"]
+[Site "?"]
+[Date "2020.09.01"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "(4. c4) What to do if 5. Nc3 (Klundt vs. Holzhaeuer)"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/9Y53tvrb"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.09.01"]
+[UTCTime "17:34:15"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. c4 e6 4. dxe6 Bxe6 5. Nc3
+{ Klundt, Klaus - Holzhaeuer, Mathias, 0-1, Bodensee-Cup 6th, 2000, https://lichess.org/mcbRx4Jw White plays Nc3 somewhat reminiscent of an English. }
+5... Nc6 6. Nf3
+{ In another master game on the database this happened and black had a very good game }
+( 6. d4 Qxd4 7. Qxd4 Nxd4
+{ Rudik, Aleksander - Vukanovic, Sasa, 0-1, Canarias en Red prel 5th, 2004, https://lichess.org/zXKjKRgi }
+) 6... Qe7 { There's no way to save the pawn on c4 } 7. Be2 Bxc4 8. O-O Bxe2 9.
+Nxe2 O-O-O { This is a nice position for black! after the queen moves. } 10. d4
+h6 11. Nc3 Qd7 12. Qb3 Bd6 13. Be3 a6 14. Rac1 g5 15. Na4 Qe6 16. Qd3 Qe4 17.
+Qe2
+{ This is a very interesting idea to get the queen, as we will see, black will be getting a pawn, a knight, and a queen (+13) in exchange for for two knights, a… }
+17... Nxd4 18. Nxd4 Bxh2+ 19. Kxh2 Rxd4 20. Bxd4 Qxe2 21. Bxf6 Re8 22. Kg1 Qe6
+23. Bd4 Qg4 24. Rfd1 Rd8 25. f3 Qf4 26. Nb6+ Kb8 27. Be5 Rxd1+ 28. Rxd1 Qe3+
+29. Kh1 Qxb6 { White should not take the bishop because } ( 29... Qxe5 30. Nd7+
+{ And that would suck } ) 30. Rc1 Ka8 31. Kh2 c6 32. Rd1 Qe3 33. Bc3
+{ White missed this simple crushing tactic, winning the queen. } ( 33. Rd8+ Ka7
+34. Bd4+ Qxd4 35. Rxd4 ) 33... h5 34. Ba5 Qe5+
+{ Klundt, Klaus - Holzhaeuer, Mathias, 0-1, Bodensee-Cup 6th, 2000, https://lichess.org/mcbRx4Jw }
+*
+
+[Event "The Icelandic Gambit: (3. c4) 5. d4 - You'll probably win (Kuijf vs. Hodgson)"]
+[Site "?"]
+[Date "2020.09.01"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Icelandic-Palme Gambit"]
+[StudyName "The Icelandic Gambit"]
+[ChapterName "(3. c4) 5. d4 - You'll probably win (Kuijf vs. Hodgson)"]
+[ChapterURL "https://lichess.org/study/xC4OGk72/uVXhY6Ur"]
+[Annotator "https://lichess.org/@/NotEmpanada"]
+[UTCDate "2020.09.01"]
+[UTCTime "17:17:26"]
+[Orientation "black"]
+
+1. e4 d5 2. exd5 Nf6 3. c4 e6 4. dxe6 Bxe6 5. d4 Bb4+
+{ This is what the Icelandic gambit is played for. } 6. Bd2 ( 6. Nc3 Ne4
+{ White is going to lose a pawn and have to deal with an attack unless they find the move a3 }
+7. a3 Nxc3 8. Qd2 Ne2 9. axb4 Nxd4
+{ I highly doubt any opponent will find this, but just in case that is how you equalize. }
+) 6... Qe7
+{ Lining up the queen for a discovered attack and defending the bishop, making it impossible to defend the pawn. }
+7. Bxb4 Qxb4+ 8. Qd2 Nc6 9. Nc3 O-O-O ( 9... Bxc4 10. Bxc4 Qxc4 { Free pawn } )
+10. d5 { Not necessarily a fork because of the pin on the queen. } 10... Bg4
+11. f3 Rhe8+ 12. Be2 Bf5 13. O-O-O Na5 14. g4 Bg6 15. Nh3 Nd7 ( 15... Nxc4 16.
+Bxc4 Qxc4 { Free pawn } ) 16. Nb1 Qb3 17. Bd3 ( 17. axb3 Nxb3# ) 17... Qxa2 18.
+Qb4 Re2 { A way to win a rook } ( 18... Nb3+ 19. Kc2 Re2+ 20. Rd2 Bxd3+ 21.
+Kxd3 Rde8 22. Rxe2 Ndc5+ 23. Kc2 Rxe2+ { Computers see crazy stuff } ) 19. Bxe2
+Nb3+ 20. Qxb3 Qxb3 21. Rd2 Qe3
+{ Kuijf, Marinus - Hodgson, Julian M, 0-1, Hoogovens-B, 1989, https://lichess.org/25JemjH6 }
+*

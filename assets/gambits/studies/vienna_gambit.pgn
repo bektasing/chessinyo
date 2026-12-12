@@ -1,0 +1,289 @@
+[Event "The Vienna gambit guide.: The setup and what if they take?"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "The setup and what if they take?"]
+[ChapterURL "https://lichess.org/study/CePHEEse/LxqRlXO7"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "11:14:16"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 { The Vienna Game. } 2... Nf6 3. f4
+{ f4, offering a pawn. Black can't take this as you'll see. But it is the top move in the Lichess database. }
+3... exf4 4. e5 { Now we see the point! The Knight has to go back to g8. } 4...
+Ng8 5. Nf3 { A tempting move instead of Nf3 is to play 5. } 5... d6 6. d4 dxe5
+7. Bb5+
+{ Looks like a move that doesn't do anything but is a very tricky move. } 7...
+c6 8. Bc4 exd4 9. Bxf4 { Oh no! My Knight! } 9... dxc3 10. Bxf7+ Ke7 11. Qe2+
+Kxf7 12. Ne5+ Kf6 ( 12... Ke8 13. Nxc6+ Qe7 14. Nxe7 ) 13. Bg5+ Kxg5 14. Nf7+
+{ The family fork! } 14... Kg6 ( 14... Kf6
+{ If the king ever lands on the f file the coolest move is 0-0+ with a mating attack. }
+15. O-O+ Bf5 16. Rxf5+ Kxf5 17. Rf1+ Kg6 18. Qg4+ Qg5 19. Qxg5# ) 15. Nxh8+ Kh6
+16. Nf7+ Kg6 17. Nxd8 { Oh no! All your pieces and your king! } *
+
+[Event "The Vienna gambit guide.: The Vienna Gambit Declined with 3...d6"]
+[Site "?"]
+[Date "2023.03.02"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "The Vienna Gambit Declined with 3...d6"]
+[ChapterURL "https://lichess.org/study/CePHEEse/1uE6I1Zn"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2023.03.02"]
+[UTCTime "16:39:17"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d6
+{ This seems solid but we will have a solid edge out of the opening, as we get to start making threats right away. }
+4. Nf3 { Attacking the pawn on e5. } 4... Nc6 { Defending the pawn. } ( 4...
+exf4
+{ We are never afraid of this move because we get big center and black will have a hard time defending the f4 pawn. }
+5. d4 Nh5 6. Nd5 { White is winning back their pawn. } 6... g5 7. Nxg5 $1 Qxg5
+8. Qxh5 $3 ) ( 4... Bg4 5. h3 Bxf3 6. Qxf3 Nc6 ( 6... exf4 7. d4 Nbd7 ( 7...
+Nc6 8. Bb5 ) 8. Bxf4 Be7 9. e5
+{ Step on the gas! The knight on f6 is trapped and must go back to g8 if they don't want to lose a piece. }
+) 7. Bb5 ) 5. Bb5 { Pinning the knight and attacking the pawn on e5 again. }
+5... Bd7 ( 5... Bg4 6. h3 Bxf3 ( 6... Bh5 7. g4 { Trapping a piece. } 7... Nxg4
+8. hxg4 Bxg4 9. Be2 ( 9. d3 ) ) 7. Qxf3
+{ Here white has a slight advantage, with the bishop pair and a lead in development. }
+7... Nd7 8. O-O ) 6. d3
+{ Defending the center, taking the knight and taking on e5 loses the e4 pawn. }
+( 6. Bxc6 $6 Bxc6 7. d3 Be7 8. fxe5 dxe5 9. Nxe5 Qd6 10. Nxc6 bxc6 11. Be3 )
+6... Nd4 7. Bxd7+ { Trading off our bad bishop for blacks good one. } ( 7. Nxd4
+exd4 ) 7... Qxd7 8. Nxd4 { Damaging the pawn structure. } 8... exd4 9. Ne2
+{ Attacking the pawn. } 9... c5 10. O-O
+{ And 0-0, white here is better because they don't have doubled pawns in the middle of the board and is ahead in development. }
+10... Ng4 11. h3 Ne3 12. Bxe3 dxe3 13. Nc3 { This pawn is a goner. } *
+
+[Event "The Vienna gambit guide.: What about Nc6?"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about Nc6?"]
+[ChapterURL "https://lichess.org/study/CePHEEse/n22Ms0fG"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "12:09:41"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 Nc6
+{ Now this doesn't work for much the same reason that accecpting the gambit doesn't work. }
+4. fxe5 Nxe5 5. d4 Ng6 6. e5 Ng8
+{ Now this is like a Halloween Gambit but we don't have to Sacrifice our knight. White is better. }
+*
+
+[Event "The Vienna gambit guide.: What about Qe7?"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about Qe7?"]
+[ChapterURL "https://lichess.org/study/CePHEEse/JXARx3EX"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "12:11:54"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 exf4 4. e5 Qe7 { Qe7 pinning our pawn. } 5. Qe2
+{ Unpinning and threatening the black knight again. } 5... Ng8 6. Nf3 $18
+{ Bringing our knight out to protect our center and defend the h4 square } 6...
+d6 $4
+{ d6 looks very natural, trying to undermine the pawn on e5, but loses on the spot. }
+( 6... Nc6 7. d4 d6 8. Nd5
+{ Remember that anytime black plays d6 trying to undermine your center you have Nd5 winning the game on the spot. }
+8... Qd8 9. Nxc7+ Kd7 ( 9... Qxc7 10. exd6+ ) 10. Nxa8 ) 7. Nd5 $1 Qd8 8. Nxc7+
+$1 ( 8. exd6+ Kd7 9. Nxc7 ) 8... Qxc7 9. exd6+
+{ Winning the queen and the game. } *
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/4eKnKw5M"]
+[Date "2021.12.04"]
+[Round "?"]
+[White "Jonburnettmusic"]
+[Black "bal9798"]
+[Result "1-0"]
+[WhiteElo "1839"]
+[BlackElo "1852"]
+[TimeControl "300+0"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about 3...Bb4?  Jonburnettmusic (1839) - bal9798 (1852)"]
+[ChapterURL "https://lichess.org/study/CePHEEse/Sng1hBuj"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 Bb4 $4 { Terrible move. } 4. fxe5 $1
+{ Playing into the 'trap' that black thinks they have set.... } 4... Bxc3 5.
+dxc3 ( 5. exf6 ) 5... Nxe4 { Oh no my e4 pawn! :( } 6. Qg4
+{ Oh no, your knight! If black plays d5 or f5 to protect the Knight we still take on g7 and follow up with Bh6. }
+6... Nc5 ( 6... f5
+{ And we still take on g7. exf6 ep would be a mistake because of Nxf6 } 7. Qxg7
+Rf8 8. Bh6 ) ( 6... d5 7. Qxg7 Rf8 8. Bh6 ) 7. Qxg7 Rf8 8. Bh6
+{ Checkmate anyone? } 8... Qe7 9. Qxf8+ Qxf8 10. Bxf8 Kxf8
+{ White is up an exchange and a pawn. } 11. O-O-O $1 $18
+{ 1-0 Black resigns. Zen. } 1-0
+
+[Event "The Vienna gambit guide.: What about the mainline? 3...d4!"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit, Paulsen Attack"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about the mainline? 3...d4!"]
+[ChapterURL "https://lichess.org/study/CePHEEse/I3UcBJW9"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "12:18:31"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 { The mainline of the Vienna gambit. } 4. fxe5
+{ Hitting the knight, but now it can come into the middle. } 4... Nxe4 5. Qf3
+{ Hitting the Knight and trying to win a pawn. } 5... Nxc3 6. dxc3
+{ Opening our bishop on c1 } 6... Nc6 7. Bf4 { Defending our center. } 7... Be6
+8. Bb5
+{ We can long castle and bring our knight to d4 and our other rook to f1, while black will try to take advantage of our over extended, isolated pawn on e5. }
+*
+
+[Event "The Vienna gambit guide.: What about 5... f5"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit, Bardeleben Variation"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about 5... f5"]
+[ChapterURL "https://lichess.org/study/CePHEEse/qtOp8qn5"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "12:31:28"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Qf3 f5 6. d3 ( 6. Nxe4 $2
+{ No reason to let black have a beautiful pawn on e4, much better to force them to take on c3 }
+6... dxe4 7. Qc3 ) 6... Nxc3 7. bxc3 d4
+{ We would love to play d4 and solidify our center, but black plays it instead. }
+( 7... c5 { c5 also stops us from playing d4 } 8. d4 cxd4 9. cxd4 $2 Qh4+ 10.
+Qf2 { Not a pleasant position for white. } ) 8. Qg3
+{ Qg3 to prevent black from developing the dark squared bishop right away. }
+8... Nc6 9. Be2 Be6 10. c4 Qd7
+{ From here if Black castles queenside we will have the open b file for our rook and more space on the queenside to start an attack. }
+*
+
+[Event "The Vienna gambit guide.: What about 5. Nc6"]
+[Site "?"]
+[Date "2021.11.27"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit, Paulsen Attack"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "What about 5. Nc6"]
+[ChapterURL "https://lichess.org/study/CePHEEse/Q2AFnBtr"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[UTCDate "2021.11.27"]
+[UTCTime "12:53:10"]
+[Orientation "white"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Qf3 Nc6
+{ Black gambits a pawn on e4 but can white take it? } 6. Bb5
+{ Threatening to take the knight on c6 and then the knight on e4, winning a pawn. }
+( 6. Nxe4 Nd4 { No! After 6. Nxe4 Nd4 black has an advantage. } ) 6... Nxc3 7.
+dxc3
+{ Black keeps their pawn by playing Nxc3 but we get to open the diagonal for our bishop on c1 and the half open d file when we castle queenside. }
+7... Qh4+ 8. g3
+{ Qh4+ and then Qe4+ to trade the queens is the main idea for black. } 8...
+Qe4+ 9. Qxe4 dxe4
+{ Then we will trade our light squared bishop for the knight and double and isolate blacks c pawns }
+10. Bxc6+ bxc6 11. Be3
+{ And play this endgame kind of position trying to win the pawns on the c file and the pawn on e4. }
+*
+
+[Event "Import"]
+[Site "https://lichess.org/EXH1u1l9"]
+[Date "2019.05.02"]
+[Round "?"]
+[White "Erdei, Andras"]
+[Black "Salinnikov, Denis Y"]
+[Result "1-0"]
+[WhiteElo "2210"]
+[BlackElo "2260"]
+[TimeControl "-"]
+[Termination "Normal"]
+[Variant "Standard"]
+[ECO "C29"]
+[Opening "Vienna Game: Vienna Gambit, Paulsen Attack"]
+[StudyName "The Vienna gambit guide."]
+[ChapterName "Erdei, Andras (2210) - Salinnikov, Denis Y (2260)"]
+[ChapterURL "https://lichess.org/study/CePHEEse/mdaUQ811"]
+[Annotator "https://lichess.org/@/Jonburnettmusic"]
+[Orientation "white"]
+[ChapterMode "gamebook"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Qf3 Nxc3 6. bxc3
+{ This we know well enough. } 6... Qh4+ 7. g3 Qe4+ 8. Qxe4 dxe4 9. Bg2
+{ So here is our mainline position after the queen trade. We have pressure on the pawn. }
+9... Bf5 { So black defends, but this move allows the move } ( 9... Nd7 10.
+Bxe4 Nxe5 11. Nf3 Ng4 12. O-O Nf6 13. Re1 Nxe4 14. Rxe4+ Be6 15. Ng5 O-O-O 16.
+Nxe6 ) 10. d4 $1 { d4! Exploiting the pin on the h1-a8 diagonal. } 10... Nd7
+11. Nh3 $1 { Nh3! The only move that holds a sizable advantage for white. }
+11... f6 12. exf6 Nxf6 13. O-O
+{ 13. 0-0 either wins us a tempo or black has to give up the bishop pair on an open board. }
+13... Bg6 14. Bg5 { Developing, pressuring the Knight. } 14... O-O-O ( 14...
+Be7 ) 15. Nf4 ( 15. Bxf6
+{ This is not very good because it gives back our lead in development and brings blacks bishops to life. We also don't have the bishop pair any more. }
+15... gxf6 16. Rxf6 Bg7 ) 15... Be7 16. Rae1
+{ No rush to take the bishop, our advantages here are not going anywhere. } (
+16. Nxg6 hxg6 17. Rae1 ) 16... Bf7 $4
+{ However our opponent blunders the pawn. } ( 16... Rde8 17. Nxg6 hxg6 18. Re2
+c5 19. Rfe1 Kd7 20. Bd2 Bd6 21. Bxe4 Rxe4 22. Rxe4 Nxe4 23. Rxe4 ) 17. Bxe4
+Rde8 { Look at all these light squares, If only we can abuse them with tempo. }
+( 17... Nxe4 { Nxe4 fails to } 18. Bxe7 Rde8 19. Rxe4 Kd7 20. Rfe1
+{ Where White is up a piece. } ) ( 17... Nd5 18. Bf5+ Kb8 19. Bxe7 ) 18. Bf5+ (
+18. Bd5 Nxd5 19. Bxe7 Nxe7 ) 18... Kb8 ( 18... Kd8 19. Nd3 Rhf8 20. Ne5 c6 21.
+c4 Bg8 22. Bd2 Kc7 23. Bf4 Bb4 24. Nf7+ Kb6 25. Rb1 ) 19. Be6
+{ Offering a trade of bishops. } 19... Bxe6 20. Nxe6 Nd5 ( 20... Ba3 21. Bxf6
+gxf6 22. Rxf6 Re7 23. c4 Rhe8 24. Re2 Bb4 25. Kf2 Bc3 26. Rh6 c6 27. Kf3 ) 21.
+Nxg7 Reg8 ( 21... Bxg5 22. Rxe8+ Rxe8 23. Nxe8 Nxc3 24. Rf7 Be3+ 25. Kg2 a5 26.
+d5 Nxd5 27. Rd7 Nc3 28. Rd3 ) 22. Bxe7 Rxg7 23. Rf8+ Rxf8 24. Bxf8 1-0

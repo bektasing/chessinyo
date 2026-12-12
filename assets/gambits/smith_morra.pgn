@@ -1,5 +1,5 @@
 [Event "Chessinyo Gambit Book: Smith-Morra Gambit"]
-[Site "Lichess Opening Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
+[Site "Study + Lichess Explorer (Elo 0,1000,1200,1400, bullet,blitz,rapid)"]
 [Date "2026.12.12"]
 [Round "-"]
 [White "Smith-Morra Gambit"]
@@ -8,48 +8,700 @@
 [ECO "B21"]
 [Opening "Smith-Morra Gambit"]
 
-1. e4 { Main line } 1... c5 2. d4 { Main line } 2... cxd4 3. c3 { Main line }
-3... dxc3 ( 3... Nc6 4. cxd4 { Win 52% (2.9M games) } 4... e6 ( 4... d5 5. exd5
-{ Win 54% (182.6k games) } 5... Qxd5 6. Nf3 { Win 58% (206.6k games) } 6... Bg4
-( 6... Nf6 7. Be2 { Win 58% (4.4k games) } ) ( 6... e6 7. Bd3
-{ Win 57% (1.5k games) } ) 7. Be2 { Win 65% (64.3k games) } ) ( 4... d6 5. Nc3
-{ Win 53% (84.3k games) } 5... Nf6 ( 5... g6 6. h3 { Win 51% (556 games) } 6...
-Bg7 7. Bb5 { Win 68% (25 games) } ) ( 5... e6 6. f4 { Win 56% (2.5k games) }
-6... Nf6 ( 6... Be7 7. d5 { Win 59% (32 games) } ) ( 6... a6 7. Be3
-{ Win 57% (49 games) } ) 7. Nf3 { Win 56% (3.2k games) } ) 6. h3
-{ Win 53% (3.6k games) } 6... g6 ( 6... e6 7. Be3 { Win 62% (74 games) } ) (
-6... e5 7. dxe5 { Win 58% (193 games) } ) 7. Bd3 { Win 56% (25 games) } ) (
-4... g6 5. d5 { Win 56% (109.5k games) } 5... Ne5 ( 5... Nb8 6. Qd4
-{ Win 59% (2.3k games) } 6... Nf6 ( 6... f6 7. Bc4 { Win 69% (29 games) } ) (
-6... Bg7 7. Qxg7 { Win 97% (224 games) } ) 7. e5 { Win 54% (879 games) } ) 6.
-f4 { Win 72% (30.4k games) } 6... Qa5+ ( 6... Bg7 7. fxe5
-{ Win 68% (8.9k games) } ) ( 6... Ng4 7. Qxg4 { Win 64% (2.5k games) } ) 7. Nc3
-{ Win 75% (3.6k games) } ) 5. d5 { Win 56% (245.4k games) } 5... exd5 ( 5...
-Ne5 6. f4 { Win 54% (8.8k games) } 6... Ng6 7. d6 { Win 59% (1.8k games) } ) 6.
-exd5 { Win 57% (189.3k games) } 6... Ne5 ( 6... Nce7 7. d6
-{ Win 63% (19.5k games) } ) ( 6... Nb4 7. Nc3 { Win 60% (6.3k games) } ) 7. Qe2
-{ Win 63% (16k games) } ) 4. Nxc3 { Win 52% (2.4M games) } 4... Nc6 ( 4... e6
-5. Bd3 { Win 52% (4.9k games) } 5... Nc6 ( 5... Bb4 6. f4
-{ Win 60% (127 games) } 6... Bxc3+ ( 6... Nc6 7. Nf3 { Win 70% (159 games) } )
-( 6... Ne7 7. Nf3 { Win 58% (24 games) } ) 7. bxc3 { Win 68% (66 games) } ) (
-5... a6 6. a3 { Win 58% (26 games) } 6... Nc6 7. Nf3 { Win 48% (44 games) } )
-6. Bc2 { Win 60% (60 games) } 6... Nf6 7. Nf3 { Win 65% (20 games) } ) ( 4...
-d6 5. Nf3 { Win 54% (143.7k games) } 5... Nf6 ( 5... Nc6 ) ( 5... a6 6. h3
-{ Win 56% (313 games) } 6... Nc6 ( 6... Nf6 7. a3 { Win 71% (28 games) } ) (
-6... e6 7. Bd3 { Win 67% (30 games) } ) 7. Bc4 { Win 55% (249 games) } ) 6. e5
-{ Win 61% (11.3k games) } 6... dxe5 ( 6... Ng4 7. Bc4 { Win 57% (275 games) } )
-( 6... Nfd7 7. Bb5 { Win 60% (126 games) } ) 7. Qxd8+ { Win 66% (7.2k games) }
-) ( 4... e5 5. f4 { Win 58% (4.1k games) } 5... exf4 ( 5... Nc6 6. fxe5
-{ Win 61% (510 games) } 6... Nxe5 7. Nf3 { Win 64% (329 games) } ) ( 5... d6 6.
-Nf3 { Win 57% (262 games) } 6... Nc6 ( 6... exf4 7. Bc4 { Win 61% (23 games) }
-) ( 6... Bg4 7. Bc4 { Win 71% (21 games) } ) 7. Be2 { Win 67% (18 games) } ) 6.
-Nf3 { Win 64% (416 games) } 6... Bb4 ( 6... Nc6 7. Bc4 { Win 63% (162 games) }
-) ( 6... Nf6 7. Bc4 { Win 78% (27 games) } ) 7. Bc4 { Win 69% (51 games) } ) 5.
-Nf3 { Win 53% (734.2k games) } 5... e6 ( 5... d6 6. Bc4
-{ Win 53% (270.2k games) } 6... Nf6 ( 6... e6 7. Qe2 { Win 56% (8.7k games) } )
-( 6... Bg4 7. Bxf7+ { Win 68% (13.3k games) } ) 7. e5 { Win 60% (43.5k games) }
-) ( 5... e5 6. Bc4 { Win 56% (259.7k games) } 6... Nf6 ( 6... h6 7. Qb3
-{ Win 66% (10.2k games) } ) ( 6... Bb4 7. Qb3 { Win 60% (6.5k games) } ) 7. Ng5
-{ Win 64% (38.6k games) } ) 6. Bc4 { Win 52% (240.7k games) } 6... Bb4 ( 6...
-Nf6 7. Qe2 { Win 58% (13.2k games) } ) ( 6... a6 7. Qe2
-{ Win 53% (8.9k games) } ) 7. Qe2 { Win 55% (4.4k games) } *
+1. e4 { Main line } 1... c5 2. d4
+{ d4 is the move often identified as the Smith-Morra gambit. } 2... cxd4 ( 2...
+e6 3. d5
+{ This looks nothing like a Smith-Morra, and hardly even anything like a Sicillian… }
+3... exd5 ( 3... d6 4. c4 { Win 51% (200.7k games) } ) ( 3... Nf6 4. Nc3
+{ Win 54% (93.9k games) } ) ( 3... e5 4. d6 { Win 55% (17k games) } ) ( 3... a6
+4. c4 { Win 54% (15.4k games) } ) ( 3... Qb6 4. c4 { Win 56% (13.6k games) } )
+4. exd5 { Study line } 4... d6 5. Nf3 { Study line } 5... Nf6 ( 5... a6 6. a4
+{ Study line } ) 6. c4 { Study line } 6... Be7 7. Nc3 { Study line } 7... O-O
+8. h3 { Study line } ) ( 2... d6 3. dxc5 { Study line } 3... Qa5+ ( 3... dxc5
+4. Qxd8+ { Study line } 4... Kxd8 5. Nf3 { Study line } 5... Nc6 6. Be3
+{ Study line } 6... e6 7. Nc3 { Study line } 7... Nf6 8. O-O-O+ { Study line }
+) ( 3... Nc6 4. Nc3 { Win 53% (6.3k games) } ) ( 3... Nf6 4. Nc3
+{ Win 56% (8.6k games) } ) 4. Nc3 { Study line } 4... Qxc5 5. Be3
+{ Study line } 5... Qa5 ( 5... Qb4 6. a3 { Study line } 6... Qxb2 7. Nb5
+{ This move threatens a fork on c7, and also to trap the queen with Be4. } 7...
+Na6 8. Bd4 { Study line } ) 6. Qd5 { Study line } 6... Qd8 ( 6... Qxd5 7. Nxd5
+{ Study line } 7... Kd8 8. O-O-O { Study line } 8... e6 9. Nc3 { Study line }
+9... Nf6 10. e5 { Study line } 10... Ng4 11. exd6 { Study line } 11... Nxe3 12.
+fxe3 { Study line } 12... Kd7 13. Bb5+ { Study line } ) 7. O-O-O
+{ Look at this development advantage! And you're not even down a pawn. } ) (
+2... d5 3. dxc5 { Study line } 3... Nf6 ( 3... dxe4 4. Qxd8+
+{ Win 57% (38.1k games) } ) ( 3... e6 4. Be3 { Win 50% (2.4k games) } ) ( 3...
+d4 4. Nf3 { Win 49% (23.5k games) } ) ( 3... Qa5+ 4. Nc3
+{ Win 59% (15k games) } ) ( 3... Nc6 4. exd5 { Win 61% (15.9k games) } ) ( 3...
+e5 4. Nf3 { Win 57% (496 games) } ) 4. exd5 { Study line } 4... Qxd5 5. Qxd5
+{ Study line } 5... Nxd5 6. Bc4 { Study line } 6... e6 7. Bxd5 { Study line }
+7... exd5 8. Be3
+{ Even if you can't keep the pawn, you have an advantage in the better pawn… }
+8... Na6 9. Nc3 { Study line } 9... Be6 10. O-O-O { Study line } 10... O-O-O
+11. Nb5 { Study line } 11... Kb8 12. Bf4+ { Study line } 12... Ka8 13. b4
+{ Study line } 13... Nxb4 ( 13... b6 14. cxb6 { Study line } 14... Bxb4 15.
+bxa7 { Study line } ) 14. Nc7+ { Study line } 14... Kb8 15. Nxe6+
+{ Study line } ) ( 2... g6 3. d5 { Study line } 3... Bg7 ( 3... d6 4. Bd2
+{ Win 49% (2.7k games) } ) ( 3... e6 4. c4 { Win 54% (4.2k games) } ) ( 3...
+Nf6 4. e5 { Win 59% (685 games) } ) 4. f4 { Win 50% (2.4k games) } ) ( 2... Nf6
+3. e5 { Study line } 3... Nd5 ( 3... Ne4 4. f3 { Win 63% (9k games) } ) ( 3...
+Ng8 4. Be3 { Win 59% (154 games) } ) ( 3... Ng4 4. f4 { Win 65% (20 games) } )
+4. c4 { Study line } 4... Nb4 5. d5 { Study line } 5... e6 6. a3 { Study line }
+6... N4a6 7. d6 { Study line } ) ( 2... Nc6 3. d5 { Study line } 3... Ne5 (
+3... Nb8 4. f4 { Win 54% (8.9k games) } ) ( 3... Nd4 4. c3
+{ Win 67% (68.3k games) } ) ( 3... Nb4 4. f4 { Win 60% (500 games) } ) ( 3...
+e6 4. dxc6 { Win 59% (43.4k games) } ) 4. f4 { Study line } 4... Ng6 5. Nf3
+{ Study line } 5... d6 6. Nc3 { Study line } ) 3. c3
+{ The move that truly defines the Smith-Morra Gambit. } 3... dxc3 ( 3... Nf6 4.
+e5 { Study line } 4... Ne4 5. Qxd4 { Study line } 5... d5 ( 5... f5 6. f3
+{ Study line } 6... Nc6 7. Qe3 { Study line } 7... d5 8. fxe4 { Study line } )
+6. f3 { Study line } 6... Nc6 7. Bb5 { Study line } ) ( 3... d3 4. Bxd3
+{ This gives us a Maroczy bind formation and a 1 move lead in development. }
+4... Nc6 5. c4
+{ This move may look like a waste, but it is the start of the Maroczy bind formation. }
+5... g6 6. Nc3 { Nc3 helps control the d5 square even better. } 6... Bg7 7.
+Nge2
+{ This knight goes to e2 since in the Maroczy bind setup, you often want to play… }
+7... Nf6 8. f3 { f3 prepares Be3 without allowing the annoying response Ng4. }
+8... O-O 9. Be3 { Study line } 9... d6 10. Qd2 { Study line } 10... Be6 11. O-O
+{ Study line } 11... Rc8 12. b3 { Study line } ) ( 3... d5 4. exd5
+{ Study line } 4... Nf6 5. Bb5+ { Study line } 5... Bd7 6. Bc4 { Study line }
+6... b5 7. Bb3 { Study line } 7... dxc3 8. Nxc3 { Study line } 8... b4 9. Nce2
+{ Study line } ) ( 3... e5 4. cxd4 { Study line } 4... exd4 5. Nf3
+{ Study line } 5... Nc6 6. Nxd4 { Study line } 6... Nf6 7. Nc3 { Study line }
+7... Bb4 8. Bc4 { Study line } 8... Nxe4 9. O-O { Study line } 9... Nxc3 10.
+bxc3 { Study line } 10... Bxc3 11. Qf3 { Study line } ) ( 3... Qa5 4. Nf3
+{ Study line } 4... Nc6 ( 4... dxc3 5. Nxc3 { Study line } ) 5. b4
+{ Study line } 5... Qc7 6. b5 { Study line } 6... Ne5 7. Nxe5 { Study line }
+7... Qxe5 8. Qxd4 { Study line } ) ( 3... g6 4. cxd4 { Study line } 4... d5 5.
+e5 { Study line } 5... Bg7 6. Nc3 { Study line } 6... Nc6 7. Bb5 { Study line }
+) ( 3... Nc6 4. cxd4 { Win 52% (2.9M games) } ) 4. Nxc3
+{ Now looking at this position, an aggressive player should already be able to see… }
+4... Nc6 ( 4... e6 5. Nf3 { Study line } 5... a6 6. Bc4 { Study line } 6... b5
+7. Bb3 { Study line } 7... Bb7 8. O-O { Study line } 8... d6 ( 8... b4 9. Nd5
+{ Study line } ) 9. Ng5 { Study line } 9... Nf6 ( 9... h6 10. Qh5
+{ Study line } 10... g6 11. Qh3 { Study line } 11... Qe7 12. Nxe6
+{ Study line } 12... fxe6 13. Bxe6 { Study line } 13... Nf6 14. Nd5
+{ Study line } 14... Bxd5 15. exd5
+{ Black's king is hopelessly stuck in the center. } 15... Bg7 16. Re1
+{ Study line } 16... Kf8 17. Qg3 { Study line } 17... g5 18. Bd2 { Study line }
+18... Nbd7 19. Bb4 { Study line } 19... Ne8 20. Qf3+ { Study line } 20... Qf6
+21. Qh5 { Study line } 21... Qe7 22. Qf3+ { Study line } ) 10. e5
+{ Study line } 10... Nfd7 ( 10... h6 11. Nxe6 { Study line } 11... fxe6 12.
+exf6 { Study line } 12... Qxf6 13. Bxe6 { Study line } 13... Be7 14. Nd5
+{ Study line } 14... Bxd5 15. Qxd5 { Study line } 15... Ra7 16. Be3
+{ Study line } ) 11. exd6 { Study line } 11... Nc5 12. Nxf7 { Study line }
+12... Kxf7 13. Qh5+ { Study line } 13... g6 14. Qxc5 { Study line } 14... Bxd6
+15. Qe3 { Study line } 15... Qf6 16. Re1 { Study line } 16... Re8 17. Qb6
+{ Study line } 17... Bc6 18. Ne4 { Study line } 18... Bxe4 19. Rxe4
+{ Study line } ) ( 4... d6 5. Nf3 { Study line } 5... e6 ( 5... Bg4 6. Qb3
+{ Study line } 6... Bxf3 7. Qxb7 { Study line } 7... Nd7 8. gxf3 { Study line }
+8... Ngf6 9. Nb5 { Study line } 9... Rc8 10. Bd2 { Study line } 10... e6 11.
+Qxa7 { Study line } ) 6. Bc4 { Study line } 6... Be7 7. O-O { Study line } 7...
+Nf6 ( 7... Nc6 ) 8. Qe2 { Study line } 8... a6 9. Rd1 { Study line } 9... b5
+10. Bb3 { Study line } 10... b4 11. e5 { Study line } 11... bxc3 12. exd6
+{ Study line } 12... Bxd6 13. Bf4 { Study line } 13... cxb2 14. Qxb2
+{ Study line } 14... O-O 15. Bxd6 { Study line } 15... Re8 16. Bxb8
+{ Study line } ) ( 4... a6 5. Nf3 { It may be better to start with Bc4 here? }
+) ( 4... e5 5. Bc4 { Study line } 5... Nf6 6. Nf3 { Study line } 6... Nc6 (
+6... d6 7. Ng5 { Study line } 7... d5 8. Nxd5 { Study line } 8... Nxd5 9. Bxd5
+{ Study line } 9... Bb4+ 10. Bd2 { Study line } 10... Bxd2+ 11. Qxd2
+{ Study line } 11... O-O 12. Bxf7+ { Study line } 12... Kh8 ( 12... Rxf7 13.
+Qxd8+ { Study line } ) 13. Qxd8 { Study line } 13... Rxd8 14. Bd5
+{ Study line } ) 7. Ng5
+{ Anyone familiar with the Fried Liver Attack will recognize the idea, but here it's… }
+7... d5 8. exd5 { Study line } 8... Na5 ( 8... Nd4 9. d6 { Study line } 9...
+Be6 10. Nxe6 { Study line } 10... fxe6 11. Be3 { Study line } 11... Qxd6 12.
+O-O { Study line } ) 9. Bb5+ { Study line } 9... Bd7 10. O-O { Study line } ) (
+4... Nf6 5. e5
+{ The knight is forced to undevelop. White already has a clear edge. } 5... Ng8
+6. Nf3 { Study line } 6... Nc6 ( 6... d6 7. Bc4 { Study line } 7... e6 ( 7...
+dxe5 8. Bxf7+ { Study line } 8... Kxf7 9. Qxd8 { Study line } ) 8. O-O
+{ Study line } 8... d5 9. Nxd5 { Study line } 9... exd5 10. Bxd5 { Study line }
+10... Nc6 11. Qb3 { Study line } 11... Qc7 12. Ng5 { Study line } 12... Nh6 13.
+Be3 { Study line } ) 7. Bc4 { Study line } 7... e6 8. O-O { Study line } ) (
+4... b6 5. Nf3 { Study line } 5... Bb7 6. Bc4 { Study line } 6... e6 7. O-O
+{ Study line } ) ( 4... d5 5. Nf3
+{ You can also choose to simply take on d5 with the queen, if you would rather but… }
+5... dxe4 6. Qxd8+ { Study line } 6... Kxd8 7. Ne5 { Study line } 7... Be6 8.
+Be3 { Study line } 8... Nd7 9. O-O-O { Study line } 9... Nf6 10. Bb5
+{ Study line } ) 5. Nf3 { Study line } 5... d6 ( 5... e6 6. Bc4 { Study line }
+6... a6 ( 6... Qc7 7. O-O { Study line } 7... Nf6 ( 7... a6 ) 8. Nb5
+{ Study line } 8... Qb8 ( 8... Qd8 9. Bf4 { Study line } 9... d6 10. Re1
+{ Study line } 10... e5 11. Ng5 { Study line } 11... exf4 12. Nxf7
+{ Study line } 12... Bg4 13. Qb3 { Study line } 13... Qb6 14. Nxh8
+{ Study line } ) ( 8... Qb6 9. Bf4 { Study line } 9... d6 10. Bxd6
+{ Study line } 10... Bxd6 11. Qxd6 { Study line } 11... Nxe4 12. Nc7+
+{ Study line } 12... Qxc7 13. Qxc7 { Study line } ) 9. e5 { Study line } 9...
+Ng4 ( 9... a6 10. exf6 { Study line } 10... axb5 11. fxg7 { Study line } 11...
+Bxg7 12. Bxb5 { Study line } 12... O-O 13. Be3 { Study line } 13... d5 ( 13...
+Bxb2 14. Rb1 { Study line } 14... Bg7 ( 14... Rxa2 15. Qb3 { Study line } ) (
+14... Bf6 15. Rb3 { Study line } 15... Rxa2 16. Ng5 { Study line } 16... Qe5
+17. Qh5 { Study line } ) 15. Bxc6 { Study line } 15... dxc6 16. Bc5
+{ Study line } 16... Re8 17. Bd6 { Study line } 17... Qa7 18. Ne5
+{ Study line } 18... Rd8 19. Qh5 { Study line } 19... b5 20. Nxc6
+{ Study line } 20... Qd7 21. Nxd8 { Study line } 21... Qxd8 22. Rfd1
+{ Study line } 22... Bb7 23. Be5 { Study line } 23... Bd5 24. Bxg7
+{ Study line } ) 14. Re1 { Study line } 14... Bd7 15. Qd2 { Study line } 15...
+Qc7 16. Bh6 { Study line } 16... f6 17. Bxg7 { Study line } 17... Kxg7 18. Re3
+{ Study line } ) ( 9... Nxe5 10. Nxe5 { Study line } 10... Qxe5 ( 10... a6 11.
+Bf4 { Study line } 11... axb5 12. Bxb5
+{ Threatening Nd7, with the idea Nd6+ winning the rook if the queen is saved. }
+12... Qa7 13. Rc1 { Study line } 13... Be7 ( 13... b6 14. Nc4 { Study line }
+14... Ba6 ( 14... Be7 15. Nd6+ { Study line } 15... Bxd6 16. Bxd6
+{ Study line } ) 15. Bxa6 { Study line } 15... Qxa6 16. Nd6+ { Study line }
+16... Bxd6 17. Bxd6 { Study line } ) ( 13... Bc5 14. b4 { Study line } 14...
+Bxb4 15. Bg5 { Study line } 15... O-O 16. Bxf6 { Study line } 16... gxf6 17.
+Qg4+ { Study line } 17... Kh8 18. Qh4 { Study line } 18... fxe5 19. Qf6+
+{ Study line } 19... Kg8 20. Rc4 { Study line } 20... Qd4 21. Rxd4
+{ Study line } 21... exd4 22. Rd1 { Study line } 22... e5 23. Rd3
+{ Study line } 23... Ra3 24. Rxa3 { Study line } 24... Bxa3 25. Qg5+
+{ Study line } 25... Kh8 26. Qxe5+ { Study line } 26... f6 27. Qxd4
+{ Study line } ) 14. Rxc8+ { Study line } 14... Rxc8 15. Bxd7+ { Study line }
+15... Kf8 16. Bxc8 { Study line } ) 11. Re1 { Study line } 11... Qb8 ( 11...
+Qc5 12. Bf1
+{ Bf1 gets completely out of the way of our file control while still defending the… }
+12... a6 ( 12... Nd5 13. Bg5
+{ Sets up Qxd5, where Qxd5 for black leads to Nc7#! } 13... f6 ( 13... a6 14.
+Rc1 { Study line } 14... Qb6 15. Qxd5 { Study line } 15... axb5 16. Bxb5
+{ Black's c8 bishop remains the only thing preventing Qxd7 from being checkmate, and… }
+) 14. Rc1 { Study line } 14... Qe7 15. Bf4 { Study line } 15... Nxf4 16. Nc7+
+{ Study line } 16... Kf7 17. Nxa8 { Study line } 17... Qd8 18. Qd4
+{ Study line } 18... Nd5 19. Bc4 { Study line } 19... Bb4 20. Red1
+{ Study line } ) 13. Be3 { Study line } 13... Qc6 14. Na7 { Study line } 14...
+Qc7 ( 14... Rxa7 15. Bxa7 { Study line } 15... b6 ( 15... b5 16. a4
+{ Study line } 16... Qa8 17. Qd4 { Study line } ) 16. Rc1 { Study line } 16...
+Qb7 17. Qc2 { Study line } 17... Bc5 18. Bxb6 { Study line } 18... Qxb6 19.
+Qxc5 { Study line } 19... Qxc5 20. Rxc5 { Study line } ) 15. Rc1 { Study line }
+15... Qd8 16. Qc2 { Study line } 16... Bb4 17. Nxc8 { Study line } 17... Bxe1
+18. Bb6 { Study line } ) 12. Qd4 { Study line } 12... a6 13. Bf4 { Study line }
+13... d6 14. Nxd6+ { Study line } 14... Bxd6 15. Bxd6 { Study line } 15... Qa7
+16. Bc5 { Study line } 16... Qb8 17. Rad1 { Study line } 17... Bd7 18. f4
+{ Study line } 18... Qc7 19. f5 { Study line } 19... O-O-O ( 19... b5 20. Bd5
+{ Study line } 20... Rc8 21. fxe6 { Study line } 21... fxe6 22. Bxe6
+{ Study line } 22... Qxc5 23. Bxd7+ { Study line } 23... Kf7 24. Bxc8
+{ Study line } 24... Rxc8 25. Qxc5 { Study line } 25... Rxc5 26. Rc1
+{ Study line } ) 20. Bb6 { Study line } 20... Qc6 21. Bxd8 { Study line } ) 10.
+Bf4 { Study line } 10... a6 ( 10... Ngxe5 11. Nxe5 { Study line } 11... Nxe5
+12. Bxe6 { Study line } 12... dxe6 ( 12... fxe6 13. Qh5+ { Study line } 13...
+g6 14. Qxe5 { Study line } 14... Qxe5 15. Bxe5 { Study line } ) 13. Rc1
+{ Study line } 13... f6 14. Nc7+ { Study line } 14... Kf7 15. Bxe5
+{ Study line } 15... fxe5 16. Qh5+ { Study line } 16... g6 17. Qf3+
+{ Study line } 17... Kg8 ( 17... Ke7 18. Nxa8 { Study line } 18... Bg7 19. Rc7+
+{ Study line } 19... Kd6 ( 19... Bd7 20. Rxd7+ { Study line } 20... Kxd7 21.
+Qf7+ { Study line } 21... Kc6 22. Qxg7 { Study line } 22... Qxa8 23. Rc1+
+{ Study line } 23... Kd6 24. Qc7+ { Study line } 24... Kd5 25. Rc5+
+{ Study line } 25... Kd4 26. Qxe5+ { Study line } 26... Kd3 27. Rc3+
+{ Study line } 27... Kd2 28. Qe3+ { Study line } 28... Kd1 29. Rc1#
+{ Study line } ) 20. Rd1# { Study line } ) 18. Nxa8 { Study line } 18... Bd6
+19. Qf6 { Study line } ) ( 10... f6 11. Nd6+ { Study line } 11... Bxd6 12. exd6
+{ Study line } 12... O-O 13. Rc1 { Study line } 13... b5 ( 13... Nge5 14. Nxe5
+{ Study line } 14... fxe5 15. Bg3 { Study line } ) 14. Bxe6+ { Study line }
+14... dxe6 15. Rxc6 { Study line } ) 11. Nd6+ { Study line } 11... Bxd6 12.
+exd6 { Study line } 12... O-O ( 12... b5 13. Bd5 { Study line } 13... exd5 (
+13... Bb7 14. Bxc6 { Study line } 14... Bxc6 ( 14... dxc6 15. d7+
+{ Study line } ) 15. Nd4 { Study line } 15... e5 ( 15... Nf6 16. Nxc6
+{ Study line } 16... dxc6 17. d7+ { Study line } ) 16. Nxc6 { Study line }
+16... dxc6 17. Qxg4 { Study line } 17... exf4 18. Qxg7 { Study line } 18... Kd7
+19. Qxf7+ { Study line } 19... Kxd6 20. Rac1 { Study line } 20... Qa7 21. Rfd1+
+{ Study line } 21... Ke5 22. Re1+ { Study line } 22... Kd6 23. Re6+
+{ Study line } 23... Kd5 24. Qf5+ { Study line } 24... Kd4 25. Qe4#
+{ Study line } ) ( 13... Qb6 14. Rc1 { Study line } 14... Bb7 15. Bxc6
+{ Study line } 15... Bxc6 ( 15... dxc6 16. d7+ { Study line } 16... Kf8 17.
+Qd6+ { Study line } 17... Kg8 18. Qc7 { Study line } 18... Qxc7 19. Bxc7
+{ Study line } ) 16. Nd4 { Study line } 16... Nf6 ( 16... Bb7 17. Nxe6
+{ Study line } 17... fxe6 18. Qxg4 { Study line } 18... O-O 19. Be5
+{ Study line } 19... Rf7 20. Rc3 { Study line } 20... Rc8 21. Rc7
+{ Study line } 21... g6 22. Bd4 { Study line } 22... Qxd6 23. Rxb7
+{ Study line } ) 17. Nxc6 { Study line } 17... dxc6 18. Be5 { Study line }
+18... Nd7 ( 18... c5 19. Bxf6 { Study line } 19... gxf6 20. Qf3 { Study line }
+20... O-O-O 21. Rfd1 { Study line } 21... f5 22. Rxc5+ { Study line } 22... Kb8
+( 22... Qxc5 23. Qa8+ { Study line } 23... Kd7 24. Qb7+ { Study line } 24...
+Ke8 25. Qe7# { Study line } ) 23. Rc6 { Study line } ) 19. Bxg7 { Study line }
+19... Rg8 20. Bd4 { Study line } 20... c5 21. Be3 { Study line } ) 14. Re1+
+{ Study line } 14... Kf8 ( 14... Kd8 15. Qxd5 { Study line } 15... Qb6 16. Qxf7
+{ Study line } 16... Qxf2+ 17. Kh1 { Study line } 17... Bb7 18. Qxg7
+{ Study line } 18... Re8 19. Rxe8+ { Study line } 19... Kxe8 20. Qg8#
+{ Study line } ) 15. Ng5 { Study line } 15... Nh6 ( 15... Nf6 16. Re7
+{ Study line } 16... Nd8 ( 16... Qb6 17. Rxf7+ { Study line } 17... Kg8 18. Qe2
+{ Study line } 18... h6 19. Rxf6 { Study line } 19... gxf6 20. Qe8+
+{ Study line } 20... Kg7 21. Qf7# { Study line } ) 17. Qe1 { Study line } 17...
+Ne6 18. Rxf7+ { Study line } 18... Kg8 19. Nxe6 { Study line } 19... dxe6 20.
+Re7 { Study line } 20... Bd7 21. Rxd7 { Study line } 21... Nxd7 22. Qxe6+
+{ Study line } 22... Kf8 23. Qe7+ { Study line } 23... Kg8 24. Qe6+
+{ Study line } ) 16. Re7 { Study line } 16... Qb6 17. Qxd5 { Study line } 17...
+Nxe7 ( 17... f6 18. Rf7+ { Study line } 18... Ke8 19. Rxg7 { Study line } ) 18.
+dxe7+ { Study line } 18... Kxe7 ( 18... Ke8 19. Ne4 { Study line } 19... Bb7
+20. Nd6+ { Study line } 20... Kxe7 21. Qe5+ { Study line } 21... Kd8 22. Qxg7
+{ Study line } 22... Re8 23. Qg5+ { Study line } 23... Re7 24. Qxh6
+{ Study line } ) 19. Ne4 { Study line } 19... Bb7 ( 19... f6 20. Nd6
+{ Study line } 20... Qc6 21. Re1+ { Study line } 21... Kd8 22. Qd2
+{ Study line } 22... a5 23. Qe3 { Study line } 23... Bb7 ( 23... Kc7 24. Nxb5+
+{ Study line } 24... Kb7 25. Nd6+ { Study line } 25... Kc7 26. Ne8+
+{ Study line } 26... Kb7 27. Qb3+ { Study line } 27... Qb6 28. Nd6+
+{ Study line } 28... Ka6 29. Qc4+ { Study line } 29... Ka7 30. Be3
+{ Study line } ) 24. Qe7+ { Study line } 24... Kc7 25. Nc8+ { Study line }
+25... Kxc8 26. Qe8+ { Study line } 26... Rxe8 27. Rxe8# { Study line } ) 20.
+Qg5+ { Study line } 20... f6 ( 20... Kf8 21. Bd6+ { Study line } 21... Kg8 22.
+Nf6# { Study line } ) 21. Qxg7+ { Study line } 21... Nf7 22. Bd6+
+{ Study line } 22... Qxd6 23. Nxd6 { Study line } 23... Kxd6 24. Qxf6+
+{ Study line } 24... Kc7 25. Qxf7 { Study line } 25... Raf8 26. Rc1+
+{ Study line } 26... Bc6 27. Qh5 { Study line } 27... Rhg8 28. g3
+{ Study line } ) ( 12... Nf6 13. Rc1 { Study line } 13... O-O 14. Bb3
+{ Study line } 14... Na5 15. Bc2 { Study line } ) 13. h3 { Study line } 13...
+Nf6 ( 13... b5 14. Bd5 { Study line } 14... exd5 ( 14... Nxf2 15. Rxf2
+{ Study line } 15... exd5 16. Nh4 { Study line } ) ( 14... Nf6 15. Bxc6
+{ Study line } 15... dxc6 16. d7 { Study line } ) ( 14... Nge5 15. Nxe5
+{ Study line } 15... Nxe5 ( 15... exd5 16. Nxc6 { Study line } 16... dxc6 17.
+Qf3 { Study line } 17... Be6 18. Rfe1 { Study line } ) 16. Bxa8 { Study line }
+) 15. hxg4 { Study line } 15... Nd8 ( 15... Bb7 16. Qd3 { Study line } 16...
+Nb4 17. Qf5 { Study line } 17... d4 18. Rfe1 { Study line } 18... Bxf3 19. gxf3
+{ Study line } 19... Qb7 20. Kg2 { Study line } 20... Rac8 21. Re7
+{ Study line } 21... Qd5 22. Qxd7 { Study line } ) 16. Nh4 { Study line } 16...
+Ne6 17. Qd2 { Study line } 17... Bb7 18. Nf5 { Study line } 18... Kh8 19. Rac1
+{ Study line } 19... Qd8 20. Rfe1 { Study line } 20... Rc8 21. Rc7
+{ Study line } 21... Nxc7 22. dxc7 { Study line } 22... Qf6 23. Be5
+{ Study line } ) 14. Ne5
+{ A simple move which poses black serious issues with the task of finished their… }
+14... Nxe5 ( 14... Nb4 15. Bb3 { Study line } 15... Nbd5 16. Bg3 { Study line }
+16... b5 17. Re1 { Study line } 17... Bb7 18. Bxd5 { Study line } 18... Bxd5 (
+18... Nxd5 19. Nxd7 { Study line } ) 19. Bh4 { Study line } 19... Qxd6 20. Bxf6
+{ Study line } 20... gxf6 21. Qg4+ { Study line } 21... Kh8 22. Qh4
+{ Study line } 22... Qe7 ( 22... fxe5 23. Qf6+ { Study line } 23... Kg8 24.
+Rxe5 { Study line } 24... h6 25. Rd1 { Study line } ) 23. Rad1 { Study line }
+23... Bc6 24. Ng4 { Study line } 24... Rg8 25. Re5 { Study line } 25... Rg7 26.
+Nxf6 { Study line } 26... Bxg2 ( 26... Rxg2+ 27. Kf1 { Study line } 27... Rg7
+28. Rh5 { Study line } 28... Be4 29. Qxe4 { Study line } 29... Qxf6 30. Qxa8+
+{ Study line } ) 27. Kh2 { Study line } 27... Bc6 28. Rg1 { Study line } 28...
+Qd6 29. Rxg7 { Study line } 29... Kxg7 ( 29... Qxe5+ 30. Rg3 { Study line }
+30... Qf5 31. f3 { Study line } 31... Rc8 32. Qh6 { Study line } 32... Qc2+ 33.
+Rg2 { Study line } ) 30. Qg5+ { Study line } 30... Kf8 ( 30... Kh8 31. Nh5
+{ Study line } 31... Rg8 32. Qf6+ { Study line } 32... Rg7 33. Qxg7#
+{ Study line } ) 31. Nxh7+ { Study line } 31... Ke8 32. Nf6+ { Study line } ) (
+14... b5 15. Nxc6 { Study line } 15... dxc6 16. d7 { Study line } 16... Qxf4
+17. d8=Q { 2 queens in the middle game! } 17... Rxd8 18. Qxd8+ { Study line }
+18... Ne8 19. Qxe8# { Study line } ) ( 14... Na5 15. Bd3 { Study line } 15...
+Nd5 16. Bh2 { Study line } 16... f5 17. g4 { Study line } 17... Qxd6 ( 17...
+fxg4 18. Qxg4 { Study line } 18... Nf6 19. Qh4 { Study line } ) 18. Ng6
+{ Study line } 18... f4 19. Nxf8 { Study line } 19... Qxf8 20. Qc2
+{ Study line } 20... g6 21. Be4 { Study line } ) 15. Bxe5 { Study line } 15...
+Ne8 16. a4 { Study line } 16... b6 17. Qd4 { Black struggles to even move. }
+17... a5 18. Rfc1 { Study line } 18... Ba6 19. Bxa6 { Study line } ) ( 6... Nf6
+7. Qe2 { Study line } 7... Qc7 ( 7... Be7 8. e5 { Study line } 8... Nd5 ( 8...
+Ng4 9. h3 { Study line } 9... Nh6 10. Bxh6 { Study line } 10... gxh6 11. Rd1
+{ Study line } ) 9. Bxd5
+{ You take with the bishop here, because if you take with the knight, you do not win… }
+9... exd5 10. Nxd5 { Study line } ) ( 7... Nxe4 8. Qxe4 { Study line } 8... d5
+9. Bxd5 { Study line } 9... Qxd5 10. Nxd5 { Study line } ) 8. e5 { Study line }
+8... Ng4 ( 8... d5 9. exf6 { Study line } 9... dxc4 10. Bg5
+{ We would like to win the c pawn soon to restore material equality, while still… }
+10... h6 ( 10... Nb4 11. O-O { Study line } 11... Nd3 12. Rfd1 { Study line }
+12... Bd7 13. b3 { Study line } 13... h6 ( 13... Bc6 14. bxc4 { Study line } )
+14. Be3 { Study line } 14... Qa5 ( 14... gxf6 15. Nd5 { Study line } 15... Qd8
+16. bxc4 { Study line } 16... Nc5 17. Ne5 { Study line } 17... fxe5 18. Bxc5
+{ Study line } 18... Bxc5 19. Qxe5 { Study line } 19... Rg8 20. Nf6+
+{ Study line } 20... Ke7 21. Rxd7+ { Study line } 21... Qxd7 22. Nxd7
+{ Study line } 22... Kxd7 23. Qxc5 { Study line } ) 15. bxc4 { Study line }
+15... Qxc3 16. Bd4 { Study line } 16... Qa5 ( 16... Nf4 17. Qe4 { Study line }
+17... Qxc4 18. Qxf4 { Study line } 18... O-O-O 19. Rdc1 { Study line } ) 17.
+Rxd3 { Study line } ) ( 10... e5 11. O-O-O { Study line } 11... Bg4 ( 11... Be6
+12. Rhe1 { Study line } ) 12. Rhe1 { Study line } ) 11. Bh4 { Study line }
+11... g5 12. Bg3 { Study line } 12... Bd6 13. Rd1 { Study line } 13... Bxg3 14.
+hxg3 { Study line } 14... g4 15. Nd2 { Study line } ) 9. Bf4
+{ The two main theoretical options here, f6 and d5, lead to drastically different… }
+9... f6 ( 9... d5 10. Bb3 { Study line } 10... Bc5 ( 10... Na5 11. O-O
+{ Study line } 11... Nxb3 12. axb3 { Study line } 12... Bc5 13. b4
+{ Study line } 13... Be7 ( 13... Bxb4 14. Qb5+ { Study line } ) 14. Rfc1
+{ Study line } 14... Qb6 15. h3 { Study line } 15... Nh6 16. Nb5 { Study line }
+16... O-O 17. Be3 { Study line } 17... Qd8 18. Nc7 { Study line } 18... Rb8 19.
+Bxa7 { Study line } ) ( 10... f6 11. Nxd5 { Study line } 11... exd5 ( 11...
+Qa5+ 12. Bd2 { Study line } 12... Qd8 13. exf6 { Study line } 13... Nxf6 14.
+Nf4 { Study line } ) 12. exf6+ { Study line } ) ( 10... Be7 11. O-O
+{ Study line } 11... O-O ( 11... f6 12. Nb5 { Study line } 12... Qb8 13. exf6
+{ Study line } 13... Qxf4 14. fxe7 { Study line } 14... Nce5 15. Nbd4
+{ Study line } 15... Kxe7 16. Rfe1 { Study line } 16... Nxf3+ 17. Nxf3
+{ Study line } 17... Nf6 18. Rad1 { Study line } ) 12. Rac1 { Study line }
+12... Qb6 ( 12... f6 13. exf6 { Study line } 13... Qxf4 14. Nxd5 { Study line }
+14... exd5 ( 14... Nd4 15. Nxf4 { Study line } 15... Nxe2+ 16. Nxe2
+{ Study line } 16... Bxf6 17. Rxc8 { Study line } 17... Raxc8 18. Bxe6+
+{ Study line } 18... Kh8 19. Bxg4 { Study line } ) 15. Bxd5+ { Study line }
+15... Kh8 16. fxe7 { Study line } 16... Re8 17. Rxc6 { Study line } 17... bxc6
+18. Bxc6 { Study line } 18... Bf5 19. Bxa8 { Study line } ) 13. h3
+{ Study line } 13... Nh6 14. Bxh6 { Study line } 14... gxh6 15. Na4
+{ Study line } 15... Qa5 16. Qe3 { Study line } 16... Kg7 17. Bc2
+{ Study line } ) 11. O-O { Study line } 11... O-O 12. h3 { Study line } 12...
+Nf6 ( 12... Nh6 13. Bxh6 { Study line } 13... gxh6 14. Bxd5 { Study line }
+14... exd5 15. Nxd5 { Study line } 15... Qd8 16. Nf6+ { Study line } 16... Kg7
+17. Qe4 { Study line } 17... Rh8 18. Nh5+ { Study line } 18... Kf8 19. Qf4
+{ Study line } 19... Qe7 20. Qxh6+ { Study line } 20... Ke8 21. Rad1
+{ Study line } ) ( 12... Nxf2 13. Rxf2 { Study line } 13... f6 14. Nxd5
+{ Study line } 14... Bxf2+ 15. Qxf2 { Study line } 15... exd5 16. Bxd5+
+{ Study line } 16... Kh8 17. Nh4 { Study line } 17... Bf5 ( 17... g5 18. Bxg5
+{ Study line } 18... Qxe5 19. Ng6+ { Study line } 19... hxg6 20. Qh4+
+{ Study line } 20... Kg7 21. Qh6# { Study line } ) 18. exf6 { Study line }
+18... Qd7 19. fxg7+ { Study line } 19... Qxg7 20. Bxc6 { Study line } 20...
+bxc6 21. Qc5 { Study line } 21... Qd7 22. Re1 { Study line } 22... Rf7 23. Re5
+{ Study line } 23... Bg6 24. Rg5 { Study line } ) 13. Rac1 { Study line } 13...
+Nd7 ( 13... Bb6 14. Nb5 { Study line } ) 14. Rfd1 { Study line } 14... Qd8 (
+14... f6 15. Rxd5 { Study line } 15... exd5 ( 15... fxe5 16. Ng5 { Study line }
+16... Rxf4 17. Nxe6 { Study line } 17... Qb8 18. Nxf4 { Study line } ) 16. Nxd5
+{ Study line } 16... Qa5 ( 16... Qd8 17. exf6 { Study line } 17... Kh8 18.
+fxg7+ { Study line } 18... Kxg7 19. Ng5 { Study line } 19... Qe8 20. Qxe8
+{ Study line } 20... Rxe8 21. Nc7 { Study line } 21... Re2 22. Nge6+
+{ Study line } 22... Kh8 23. Nxc5 { Study line } 23... Nxc5 24. Rxc5
+{ Study line } 24... Rb8 25. Nd5 { Study line } ) 17. exf6 { Study line } 17...
+Nxf6 18. Bd2 { Study line } 18... Qd8 19. Nxf6+ { Study line } 19... Kh8 20.
+Nxh7 { Study line } 20... Kxh7 21. Rxc5 { Study line } ) 15. Bc2 { Study line }
+15... h6 16. Qd3 { Study line } 16... f5 17. Nxd5 { Study line } 17... exd5 18.
+Qxd5+ { Study line } 18... Kh8 19. e6 { Study line } 19... Bxf2+ 20. Kxf2
+{ Study line } 20... Nf6 21. Qxd8 { Study line } 21... Rxd8 22. Bxf5
+{ Study line } ) 10. Nd5 { Study line } 10... Qa5+ ( 10... exd5 11. exf6+
+{ Study line } 11... Nce5 12. Nxe5 { Study line } 12... Nxe5 13. Qh5+
+{ Study line } 13... g6 14. f7+ { Study line } 14... Nxf7 ( 14... Kxf7 15.
+Bxd5+ { Study line } 15... Ke8 16. Qxe5+ { Study line } 16... Qxe5+ 17. Bxe5
+{ Study line } 17... Bb4+ 18. Ke2 { Study line } 18... Rf8 19. Rad1
+{ Study line } ) ( 14... Ke7 15. Qg5+ { Study line } 15... Ke6 16. O-O
+{ There are ridiculous complications here, but they all work in white's favor. }
+16... Bg7 17. Bxe5 { Study line } 17... Bxe5 18. f4 { Study line } 18... Qc5+
+19. Kh1 { Study line } 19... Bxb2 20. Rae1+ { Study line } 20... Kd6 21. Re8
+{ Study line } 21... Qxc4 22. Rd1 { Study line } 22... Kc6 23. Rxh8
+{ Study line } 23... Bxh8 24. f8=Q { Study line } ) 15. Qe2+ { Study line }
+15... Kd8 ( 15... Ne5 16. Bxe5 { Study line } 16... Bb4+ 17. Kf1 { Study line }
+17... Qxc4 18. Bxh8+ { Study line } 18... Kf7 19. h4 { Study line } ) 16. Bxc7+
+{ Study line } ) 11. Bd2 { Study line } 11... Qd8 ( 11... Nb4 12. exf6
+{ Study line } 12... Nxf6 13. Nxf6+ { Study line } 13... gxf6 14. a3
+{ Study line } 14... Nc2+ ( 14... d5 15. Bb5+ { Study line } 15... Kf7 16. O-O
+{ Study line } ) 15. Kd1 { Study line } 15... Qa4 16. b3 { Study line } ) 12.
+exf6 { Study line } 12... Nxf6 13. Nxf6+ { Study line } 13... Qxf6 ( 13... gxf6
+14. Ng5 { Study line } 14... h5 ( 14... fxg5 15. Qh5+ { Study line } 15... Ke7
+16. Bxg5+ { Study line } ) 15. Bd3 { Study line } 15... Qb6 ( 15... fxg5 16.
+Bg6+ { Study line } 16... Ke7 17. Bxg5+ { Study line } ) 16. Bg6+
+{ Study line } 16... Ke7 17. Nf7 { Study line } 17... Nd4 18. Qd3
+{ Study line } 18... Rg8 19. O-O { Study line } ) 14. O-O { Study line } 14...
+Be7 ( 14... Qxb2 15. Rab1 { Study line } 15... Qf6 16. Bd5 { Study line } 16...
+Bc5 ( 16... Be7 17. Bxc6 { Study line } 17... bxc6 ( 17... dxc6 18. Bg5
+{ Study line } 18... Qf8 19. Ne5 { Study line } 19... Bxg5 20. Qh5+
+{ Study line } 20... g6 21. Qxg5
+{ Black's imperfect pawn structure and entirely inactive pieces ensure that we have… }
+) 18. Bg5 { Study line } 18... Qf8 19. Ne5
+{ This remains a potentially chaotic position, but we have clear compensation for… }
+) 17. Bg5 { Study line } 17... Qg6 18. Qc4 { Study line } 18... exd5 ( 18...
+Bb6 19. Be4 { Study line } 19... Qh5 20. Rb5 { Study line } 20... O-O 21. Be7
+{ Study line } 21... d5 22. Bxf8 { Study line } 22... Kxf8 23. Qb3
+{ Study line } ) 19. Qxc5 { Study line } ) 15. Bc3 { Study line } ) ( 6... Bb4
+7. O-O { Study line } 7... Nge7 ( 7... Bxc3 8. bxc3 { Study line } 8... Nge7 9.
+Qd6 { The idea of this move is to prevent d5. } ) 8. Nb5
+{ This move comes with the immediate threat of Nd6+ leaving Black with only two… }
+8... d5 ( 8... O-O 9. a3 { It is always useful to flick this move in. } 9...
+Ba5 ( 9... Bc5 10. b4 { Study line } 10... Bb6 11. Nd6
+{ again we bind the queenside. } 11... Ng6 12. Bb2 { Study line } 12... Bc7 13.
+Qd2 { The plan is Rad1 then taking on c8 then taking on d7 } 13... Qe7 14. Rad1
+{ Study line } 14... a6 15. a4 { Study line } 15... b5 16. axb5 { Study line }
+16... axb5 17. Bxb5 { Study line } 17... Rb8 18. Bxc6 { Study line } 18... dxc6
+19. e5 { Study line } 19... Ba6 20. Rfe1 { Study line } 20... Nf4 21. Qxf4
+{ Study line } 21... c5 22. Bc3 { Study line } 22... cxb4 23. Bxb4
+{ Study line } 23... Rfd8 24. Bc5 { Study line } 24... Qf8 25. Ng5
+{ GM masmos97 - GM AnishGiri, 1-0, -, https://lichess.org/rpewH4GN } ) 10. Nd6
+{ Naturally we bind the Black pieces. } 10... Bc7 11. Bf4
+{ This is so often a key move in this variation. } 11... Ng6 12. Bg3
+{ Study line } 12... e5 13. Qd2
+{ Qd5 allows us to immediately regain our pawn but this move connects our rooks and… }
+) 9. a3 { This is our novelty! well sort off.. } 9... Ba5 ( 9... Bc5 10. exd5
+{ Study line } 10... exd5 11. Bxd5 { Study line } 11... O-O ( 11... Nxd5 12.
+Qxd5 { Study line } 12... Qxd5 13. Nc7+ { Study line } ) 12. Be4
+{ a position similar to this was reached by GM Furman vs GM Zaitsev where a draw was… }
+) ( 9... dxc4 10. Qxd8+ { Study line } 10... Kxd8 11. axb4
+{ White is winning and the key idea will be Rd1+ at the right time. } ) 10.
+exd5 { Study line } 10... exd5 ( 10... Nxd5 11. b4 { Study line } ) 11. Ba2
+{ Study line } 11... O-O ( 11... a6 12. Nbd4 { Study line } 12... O-O ( 12...
+Nxd4 13. Nxd4 { Study line } 13... O-O 14. Bg5
+{ The exchanges does not help Black as much as he may hope. The d-pawn is still weak. }
+) 13. Bg5 { Now if Black trades then d5 will come under fire. } ) ( 11... Be6
+12. Bf4 { Study line } 12... O-O 13. Qd3
+{ I can do no better than insert this perfectly played game. } 13... Ng6 14.
+Bg3 { Study line } 14... Bb6 15. Nd6 { Study line } 15... Qd7 16. Bxd5
+{ Study line } 16... Bxd5 17. Qxd5 { Study line } 17... Rad8 18. Rfd1
+{ Study line } 18... Bc7 19. Rd2 { Study line } 19... Nce7 20. Qxb7
+{ Study line } 20... Bxd6 21. Qxd7 { Study line } 21... Rxd7 22. Rxd6
+{ Study line } 22... Rfd8 23. Rad1 { Study line } 23... Rxd6 24. Rxd6
+{ Study line } 24... Rxd6 25. Bxd6 { Study line } 25... Nf5 26. Bc5
+{ Study line } 26... a6 27. b4 { Study line } 27... f6 28. a4 { Study line }
+28... Nfe7 29. b5 { Study line } 29... axb5 30. axb5 { Study line } 30... Kf7
+31. b6 { Study line } 31... Nc6 32. b7 { Study line } 32... Nge5 33. Nxe5+
+{ Study line } 33... fxe5 34. Ba7
+{ siemprepasteldequeso - Jimonios, 1-0, -, https://lichess.org/ubeB6StE } ) 12.
+Bf4 { This is the home for our dark squared bishop. } 12... a6 13. Nd6
+{ Study line } 13... Bc7 14. Bxd5 { The Knight is tactically protected. } 14...
+Nxd5 ( 14... Bxd6 15. Bxd6 { Study line } 15... Qxd6 16. Bxf7+ { Study line } )
+15. Qxd5
+{ This position is basically even but it was White who had to find a few difficult… }
+) 7. O-O { Study line } 7... Nge7 ( 7... b5 8. Bb3 { Study line } 8... Bb7 9.
+a4 { Study line } 9... b4 10. Nd5 { Study line } 10... exd5 11. exd5
+{ Study line } ) ( 7... Qc7 8. Qe2 { Study line } 8... Bd6 9. Rd1
+{ Study line } 9... Nge7 10. Be3 { Study line } 10... O-O ( 10... Ne5 11. Bb3
+{ Study line } 11... b5 12. Rac1 { Study line } ) 11. Qd2 { Study line } 11...
+Bb4 12. a3 { Study line } 12... Bxc3 13. Qxc3 { Study line } ) 8. Bg5
+{ Study line } 8... f6 ( 8... b5 9. Bxb5 { Study line } 9... axb5 10. Nxb5
+{ Study line } 10... d5 11. Bf4 { Study line } 11... Ng6 12. Nc7+
+{ Study line } 12... Ke7 13. Bg3 { Study line } 13... Ra7 14. exd5
+{ Study line } 14... e5 15. Nb5 { Study line } 15... Rd7 16. Qc2 { Study line }
+16... Rxd5 ( 16... Nb4 17. Qe4 { Study line } ) 17. Qxc6 { Study line } ) (
+8... h6 9. Be3 { Study line } ) ( 8... d6 9. Qe2 { Study line } ) ( 8... Qc7 9.
+Nd5 { Study line } 9... exd5 ( 9... Nxd5 10. exd5 { Study line } 10... Ne5 11.
+Bb3 { Study line } 11... Nxf3+ 12. Qxf3 { Study line } 12... Bd6 13. dxe6
+{ Study line } 13... dxe6 ( 13... fxe6 14. Rac1 { Study line } 14... Qa5 15. h4
+{ Study line } ) 14. Ba4+ { Study line } ) 10. exd5 { Study line } 10... Ne5
+11. d6
+{ The bishop is largely unimportant considering what black is about to be put through. }
+11... Nxf3+ 12. Qxf3 { Study line } 12... Qxc4 ( 12... Qxd6 13. Bxf7+
+{ Study line } 13... Kd8 14. Rac1 { Study line } ) 13. Rfe1 { Study line }
+13... f6 14. Rac1 { Study line } 14... Qxa2 15. Bxf6 { Study line } 15... Qf7 (
+15... gxf6 16. Qxf6 { Study line } 16... Qf7 ( 16... Rg8 17. Rxe7+
+{ Study line } 17... Kd8 18. Re6+ { Study line } 18... Be7 19. Qxe7#
+{ Study line } ) 17. Qxh8 { Study line } ) 16. dxe7 { Study line } 16... Qxf6
+17. exf8=Q+ { Study line } 17... Kxf8 18. Qh5 { Study line } 18... g6 19. Qh6+
+{ Study line } 19... Kf7 20. Rc3 { Study line } 20... Qg7 21. Rf3+
+{ Study line } 21... Qf6 22. Rxf6+ { Study line } 22... Kxf6 23. Qf4+
+{ Study line } 23... Kg7 24. Re7+ { Study line } 24... Kg8 25. Qf7#
+{ Study line } ) 9. Be3 { Study line } 9... b5 10. Bb3 { Study line } 10... Ng6
+( 10... Na5 11. Nd4 { Study line } 11... Nxb3 12. Qxb3 { Study line } 12... Bb7
+13. Rfd1 { Study line } 13... Qb8 14. Rac1 { Study line } 14... Nc6 15. Ncxb5
+{ Study line } 15... axb5 16. Nxc6 { Study line } 16... Bxc6 17. Rxc6
+{ Study line } 17... dxc6 18. Qxe6+ { Study line } 18... Be7 19. Rd7
+{ Study line } ) 11. Nd5 { Threatens Bb6. } 11... Rb8 ( 11... exd5 12. exd5
+{ Study line } 12... Nce5 ( 12... Na5 13. Re1 { Study line } 13... Be7 14. d6
+{ Study line } 14... Nxb3 15. axb3 { Study line } 15... Bb7 16. dxe7
+{ Study line } 16... Qc7 17. Rc1 { Study line } 17... Bc6 18. Nd4
+{ Study line } ) 13. d6
+{ This move is necessary because if black is allowed to play Bd6, with out pawn on… }
+13... Bb7 ( 13... Nxf3+ 14. Qxf3 { Study line } 14... Rb8 15. Rfe1
+{ Study line } ) 14. Nxe5 { Study line } 14... fxe5 ( 14... Nxe5 15. Re1
+{ Study line } 15... Qb8 16. Bc5 { Study line } 16... Kd8 17. Qd4
+{ Study line } 17... a5 18. f4 { Study line } 18... Ng6 ( 18... Ra6 19. Bb6+
+{ Study line } 19... Kc8 20. Rac1+ { Study line } 20... Bc6 21. Rxc6+
+{ Study line } 21... Nxc6 22. Re8+ { Study line } 22... Kb7 23. Rxb8+
+{ Study line } 23... Kxb8 24. Bc7+ { Study line } 24... Kc8 25. Qc5
+{ Study line } 25... b4 26. Bc4 { Study line } ) 19. Bb6+ { Study line } 19...
+Kc8 20. Re8# { Study line } ) 15. f4 { Study line } 15... exf4 16. Re1
+{ Study line } 16... fxe3 ( 16... Ne5 17. Qh5+ { Study line } 17... Ng6 18.
+Bb6+ { Study line } ) 17. Rxe3+ { Study line } 17... Be7 18. Qd4 { Study line }
+18... Qc8 ( 18... Qb8 19. dxe7 { Study line } 19... Qa7 20. Bf7+ { Study line }
+20... Kxf7 21. e8=Q+ { Study line } 21... Rhxe8 22. Rf1+ { Study line } 22...
+Kg8 23. Rxe8+ { Study line } 23... Rxe8 24. Qxa7 { Study line } ) 19. Rf1
+{ Study line } 19... Qc6 20. Re2 { Study line } 20... Kd8 21. dxe7+
+{ Study line } 21... Nxe7 22. Qe3 { Study line } 22... Re8 23. Bf7
+{ Study line } 23... Rf8 24. Qxe7+ { Study line } ) ( 11... Bb7 12. Bb6
+{ Study line } 12... Qc8 13. Nc7+ { Study line } 13... Kf7 14. Nxa8
+{ Study line } 14... Bxa8 15. Rc1 { Study line } 15... Be7 16. Nd4
+{ Study line } 16... Re8 17. Nf5 { Study line } ) 12. Rc1
+{ Black finds it very difficult to move anything here. } 12... a5 13. h4
+{ Study line } 13... a4 ( 13... h5 14. Nf4 { Study line } 14... Nce5 15. Nxg6
+{ Study line } 15... Nxg6 16. Qe2 { Study line } 16... a4 17. Bc2
+{ Study line } 17... Be7 18. Rfd1 { Study line } 18... O-O 19. e5
+{ Study line } 19... f5 20. Ng5 { Study line } 20... Bxg5 21. Bxg5
+{ Study line } 21... Qb6 22. Qxh5 { Study line } 22... Nxe5 23. Be3
+{ Study line } ) 14. Bc2 { Study line } 14... Kf7 ( 14... exd5 15. exd5
+{ Study line } 15... Nce5 16. Nxe5 { Study line } 16... Nxe5 17. f4
+{ Study line } 17... Nf7 18. Re1 { Study line } 18... Be7 19. d6 { Study line }
+19... Nxd6 20. Bc5 { Study line } 20... O-O 21. Rxe7 { Study line } 21... Qxe7
+22. Qd3 { disallowing Qe3+ after Bxd6 and threatening h7 } 22... f5 ( 22... g6
+23. Bxd6 { Study line } 23... Qe6 24. f5 { Study line } 24... gxf5 ( 24... Qxf5
+25. Qxf5 { Study line } 25... gxf5 26. Bxb8 { Study line } ) 25. Qg3+
+{ Study line } 25... Kf7 26. Bxb8 { Study line } 26... Qb6+ 27. Kh2
+{ Study line } ) 23. Bxd6 { Study line } 23... Qe6 24. Bxf8 { Study line }
+24... Kxf8 25. Qxf5+ { Study line } 25... Qxf5 26. Bxf5 { Study line } ) (
+14... Nge5 15. Nxe5 { Study line } 15... Nxe5 16. Ba7
+{ Forcing Rb7 to stop Bb7 } 16... Rb7 ( 16... Ba6 17. Bxb8 { Study line } ) 17.
+Bd4 { Study line } ) 15. Nf4 { Study line } 15... Bb7 16. h5 { Study line }
+16... Nge5 ( 16... Nxf4 17. Bxf4 { Study line } ) 17. Nd3
+{ Threatens to take twice on e5 and play f5, opening up towards black's king }
+17... Nc4 18. Bf4 { Study line } 18... e5 19. Bg3 { Study line } 19... d5 20.
+Re1 { Study line } 20... dxe4 21. Rxe4 { Study line } 21... Bd6 22. b3
+{ Study line } ) ( 5... g6 6. Bc4 { Study line } 6... Bg7 7. e5
+{ Controlling the f6 square that the knight would prefer to go to. } 7... Nxe5
+8. Nxe5 { Study line } 8... Bxe5 9. Bxf7+ { Study line } 9... Kxf7 10. Qd5+
+{ Study line } 10... Kg7 ( 10... e6 11. Qxe5 { Study line } 11... Qf6 ( 11...
+Nf6 12. Nb5 { Study line } 12... Qa5+ ( 12... Rf8 13. Nd6+ { Study line } 13...
+Kg8 14. Bh6 { Study line } 14... Ng4 15. Qg7# { Study line } ) 13. Bd2
+{ Study line } ) 12. Qg3 { Study line } 12... Ne7 13. Bg5 { Study line } 13...
+Qf5 14. O-O { Study line } ) ( 10... Kf6 11. Bg5+ { Study line } 11... Kg7 (
+11... Kxg5 12. Qxe5+ { Study line } 12... Kh6 13. Qxh8 { Study line } ) ( 11...
+Kf5 12. f4 { Study line } 12... d6 13. g4+ { Study line } 13... Kxg4 14. Qg2+
+{ Study line } 14... Kh5 ( 14... Kf5 15. Qh3# { Study line } ) 15. Qg3
+{ Study line } 15... Bxc3+ 16. bxc3 { Study line } 16... d5 17. Qh4#
+{ Study line } ) 12. Qxe5+ { Study line } 12... Nf6 13. O-O { Study line } )
+11. Qxe5+ { Study line } 11... Nf6 12. O-O { Study line } ) 6. Bc4
+{ Study line } 6... e6 ( 6... Nf6 7. e5 { Study line } 7... dxe5 ( 7... Ng4 8.
+exd6 { Study line } 8... exd6 ( 8... Qxd6 9. O-O { Study line } 9... Qxd1 10.
+Rxd1 { Study line } 10... e6 ( 10... Bf5 11. h3 { Study line } 11... Nge5 12.
+Nxe5 { Study line } 12... Nxe5 13. Nb5 { Study line } 13... Rc8 14. Bd5
+{ Study line } ) ( 10... Nge5 11. Nxe5 { Study line } 11... Nxe5 12. Nb5
+{ Study line } 12... Bd7 13. Nc7+ { Study line } 13... Kd8 14. Nxa8
+{ Study line } 14... Nxc4 15. b3 { Study line } 15... Nd6 16. Be3
+{ Study line } 16... b6 17. Rac1 { Study line } ) 11. Nb5 { Study line } 11...
+Rb8 12. Nc7+ { Study line } 12... Ke7 13. h3 { Study line } 13... Nge5 14. Nxe5
+{ Study line } 14... Nxe5 15. Bb3 { Study line } ) 9. O-O
+{ Qb3 is a threat, with devastating effect. } 9... Be7 10. h3 { Study line }
+10... Nge5 ( 10... Nf6 11. Bf4 { Study line } 11... O-O 12. Re1 { Study line }
+) 11. Nxe5 { Study line } 11... Nxe5 12. Bd5 { Study line } 12... O-O ( 12...
+Bf5 13. Bxb7 { Study line } 13... Rb8 14. Bd5 { Study line } 14... O-O 15. Be3
+{ Study line } 15... Rxb2 16. Bb3 { Study line } 16... Bg5 17. Na4
+{ Study line } 17... Bxe3 18. Nxb2 { Study line } ) 13. Be3 { Study line } ) (
+7... Nxe5 8. Nxe5 { Study line } 8... dxe5 ( 8... e6 9. Nf3 { Study line } 9...
+d5 10. Bb5+ { Study line } ) 9. Bxf7+ { Study line } 9... Kxf7 10. Qxd8
+{ Study line } ) 8. Qxd8+ { Study line } 8... Nxd8 ( 8... Kxd8 9. Ng5
+{ Study line } 9... Na5 ( 9... Nd4 10. Nxf7+ { Study line } 10... Ke8 11. Nxh8
+{ Study line } 11... Nc2+ 12. Ke2 { Study line } 12... Nxa1 13. Nb5
+{ Study line } 13... Rb8 14. Be3 { Study line } 14... Nc2 15. Bxa7
+{ Study line } 15... Nd4+ 16. Nxd4 { Study line } 16... exd4 17. Bxb8
+{ Study line } ) ( 9... e6 10. Nxf7+ { Study line } ) ( 9... Ke8 10. Bxf7+
+{ Study line } 10... Kd8 11. Bc4 { Study line } 11... Ke8 12. Nb5
+{ Study line } 12... Rb8 13. Be3 { Study line } ) ( 9... Be6 10. Bxe6
+{ Study line } 10... fxe6 11. Nf7+ { Study line } ) 10. Bb5 { Study line }
+10... Be6 ( 10... a6 11. Nxf7+ { Study line } 11... Kc7 12. Bd3 { Study line }
+) 11. Nxe6+ { Study line } 11... fxe6 12. O-O { Study line } ) 9. Nb5
+{ Study line } 9... Rb8 ( 9... Be6 10. Nc7+ { Study line } 10... Kd7 11. Nxa8
+{ Study line } 11... Bxc4 12. Nxe5+ { Study line } 12... Kc8 13. Nxc4
+{ Study line } ) ( 9... Bg4 10. Nxe5 { Study line } 10... Rc8 11. Nxa7
+{ Study line } 11... Rc5 12. Bb5+ { Study line } 12... Nc6 13. Nxg4
+{ Study line } 13... Nxg4 14. h3 { Study line } 14... Ne5 15. Be3
+{ Study line } 15... Rd5 16. f4 { Study line } 16... Nd7 17. Bxc6
+{ Study line } 17... bxc6 18. Nxc6 { Study line } ) 10. Nxe5
+{ This move threatens checkmate, as the e5 knight covers d7 } 10... e6 11. Bf4
+{ Study line } 11... Bb4+ ( 11... Nh5 12. Be3 { Study line } 12... Bb4+ ( 12...
+a6 13. Nc7+ { Study line } 13... Ke7 14. Ba7 { Study line } 14... b5 15. Bxb8
+{ Study line } 15... bxc4 16. O-O-O { Study line } ) 13. Kf1 { Study line } )
+12. Kf1 { Study line } 12... Nh5 ( 12... O-O 13. Nd3 { Study line } 13... a6
+14. Nd4 { Study line } 14... Ra8 ( 14... b5 15. Bxb8 { Study line } 15... bxc4
+16. Nxb4 { Study line } ) 15. Nxb4 { Study line } ) 13. Be3 { Study line }
+13... O-O 14. Be2
+{ The next few moves make threats, keeping the initiative going. } 14... Nf6 (
+14... g6 15. Bxh5 { Study line } 15... gxh5 16. Nxa7 { Study line } 16... f5
+17. Ke2 { Study line } ) ( 14... a6 15. Na7 { Study line } 15... Nf6 ( 15... g6
+16. Nxc8 { Study line } 16... Rxc8 17. Nd7 { Study line } 17... Re8 18. Bxh5
+{ Study line } 18... gxh5 19. Nf6+ { Study line } ) 16. Rc1 { Study line }
+16... Bd7 ( 16... Nc6 17. Nexc6 { Study line } 17... bxc6 18. Nxc6
+{ Study line } 18... Rb7 19. Nxb4 { Study line } 19... Rxb4 20. Bc5
+{ Study line } ) 17. a3 { Study line } 17... Bd6 ( 17... Be7 18. Nxd7
+{ Study line } 18... Nxd7 19. Rc7 { Study line } ) 18. Nxd7 { Study line }
+18... Nxd7 19. Rd1 { Study line } 19... Bc5 20. Rxd7 { Study line } 20... Bxe3
+21. fxe3 { Study line } 21... Ra8 22. Bxa6 { Study line } 22... Rxa7 23. Bb5
+{ Black regains the piece, but struggles to move literally anything besides some… }
+) 15. Nd3 { Study line } 15... Be7 16. Bf4 { Study line } 16... Ra8 17. Nc7
+{ Study line } 17... Rb8 18. Nxe6
+{ Finally, you cash in by gaining a material advantage. } 18... Bxe6 19. Bxb8
+{ Study line } 19... Nc6 20. Bg3 { Study line } ) 7. O-O
+{ From here, if the queen is on the d file then a common idea is to play Qe2 and Rd1. }
+7... Be7 ( 7... Nf6 8. Qe2 { Study line } ) ( 7... a6 8. Qe2 { Study line }
+8... Nf6 9. Rd1 { Study line } 9... Qc7 10. Bf4 { Study line } 10... Be7 (
+10... e5 11. Nd5 { Study line } 11... Qd8 ( 11... Nxd5 12. exd5 { Study line }
+12... Na5 13. Rac1 { Study line } ) 12. Be3 { Study line } ) 11. Rac1
+{ Study line } 11... O-O 12. Bb3 { Study line } ) 8. Qe2 { Study line } 8...
+Nf6 9. Rd1
+{ We reach this critical theoretical position where e5 is threatened because of the… }
+9... e5 ( 9... Qc7 10. Nb5 { Study line } 10... Qb8 ( 10... Qd8 11. e5
+{ Study line } 11... Nd5 12. exd6 { Study line } 12... Bxd6 13. Bxd5
+{ Study line } ) ( 10... Qb6 11. Be3 { Study line } 11... Qa5 12. b4
+{ Study line } 12... Nxb4 ( 12... Qd8 13. e5 { Study line } ) ( 12... Qxb4 13.
+Bd2 { Study line } 13... Qc5 14. Nc7+ { Study line } ) 13. Bd2 { Study line }
+13... d5 ( 13... a6 14. Bxb4 { Study line } 14... Qxb4 15. Nc7+ { Study line }
+) 14. exd5 { Study line } 14... exd5 15. a3 { Study line } 15... dxc4 16. Bxb4
+{ Study line } ) 11. Bf4 { Study line } 11... Ne5 ( 11... e5 12. Bg5
+{ Study line } 12... a6 ( 12... O-O 13. Bxf6 { Study line } 13... Bxf6 14. Nxd6
+{ Study line } 14... Bg4 15. Nxf7 { Study line } 15... Rxf7 16. Bxf7+
+{ Study line } 16... Kxf7 17. Ng5+ { Study line } 17... Bxg5 18. Qxg4
+{ Study line } ) 13. Bxf6 { Study line } 13... axb5 ( 13... gxf6 14. Nc3
+{ Study line } 14... Bg4 15. h3 { Study line } 15... Nd4 16. Rxd4
+{ Study line } 16... exd4 17. Nd5 { Study line } 17... Bh5 ( 17... Bxf3 18.
+Qxf3 { Study line } 18... Qd8 19. Rd1 { Study line } 19... Rc8 20. Rxd4
+{ Study line } 20... b5 21. Bb3 { Study line } 21... Rc1+ 22. Kh2
+{ Study line } 22... O-O 23. Ne3
+{ White's attack rages, at the cost of only an exchange. } ) ( 17... Be6 18.
+Nxd4 { Study line } 18... Bxd5 19. Bxd5 { Study line } ) 18. Nb6 { Study line }
+18... Ra7 19. Bb5+ { Study line } 19... axb5 ( 19... Kd8 20. Rc1 { Study line }
+) ( 19... Kf8 20. Nd7+ { Study line } ) 20. Qxb5+ { Study line } 20... Kf8 21.
+Nd7+ { Study line } ) 14. Bxe7 { Study line } 14... Kxe7 15. Bxb5
+{ Study line } ) 12. Nxd6+ { Study line } 12... Bxd6 13. Rxd6
+{ For the cost of an exchange, the usually solid Scheveningen pawn structure is… }
+13... Qxd6 ( 13... Nxf3+ 14. Qxf3 { Study line } 14... O-O 15. Rxe6
+{ Study line } 15... Bxe6 16. Bxb8 { Study line } ) 14. Nxe5 { Study line }
+14... O-O ( 14... Qe7 15. Bb5+ { Study line } 15... Kf8 16. Rd1 { Study line }
+16... a6 17. Ba4 { Study line } 17... Kg8 18. Qc2 { Study line } 18... h6 19.
+Bb3 { Study line } 19... Kh7 20. Nxf7 { Study line } 20... Qxf7 21. e5+
+{ Study line } 21... Qg6 22. exf6 { Study line } 22... Qxc2 23. Bxc2+
+{ Study line } 23... g6 24. Be5 { Study line } 24... Rf8 25. Rd3 { Study line }
+25... b5 26. Rg3 { Study line } 26... Rg8 27. f7 { Study line } 27... Bb7 28.
+fxg8=Q+ { Study line } ) ( 14... Qb6 15. Bb5+ { Study line } 15... Bd7 ( 15...
+Kf8 16. Rd1 { Study line } ) 16. Nxd7 { Study line } 16... Nxd7 17. Rd1
+{ Study line } 17... Rd8 18. Qd3 { Study line } 18... O-O 19. Bxd7
+{ Study line } 19... Qxb2 20. Bc7 { Study line } 20... Ra8 21. a4
+{ Study line } ) 15. Ng6 { Study line } 15... Qc6 ( 15... e5 16. Bxe5
+{ Study line } 16... Qc5 17. Rc1 { Study line } 17... Be6 18. Nxf8
+{ Study line } 18... Qxe5 19. Nxe6 { Study line } ) ( 15... Qd8 16. Nxf8
+{ Study line } ) 16. Ne7+ { Study line } 16... Kh8 17. Nxc6 { Study line }
+17... bxc6 18. Rd1 { Study line } 18... a5 19. a4 { Study line } 19... Re8 20.
+Rd6 { Study line } 20... c5 21. Bb5 { Study line } 21... Rf8 22. Be5
+{ Study line } 22... Ng8 23. Qd3 { Study line } 23... f6 24. Bf4 { Study line }
+24... e5 25. Be3 { Study line } 25... Bg4 26. h3 { Study line } 26... Bh5 27.
+Bxc5 { Study line } 27... Rac8 28. Rc6 { Study line } 28... Rxc6 29. Bxf8
+{ Study line } 29... Rc7 30. Qd8 { Study line } 30... Rb7 31. Bc4
+{ Study line } 31... Bf7 32. Qc8 { Study line } 32... Ra7 33. Bc5
+{ Study line } 33... Bxc4 34. Bxa7 { Study line } 34... Bf7 35. Bb6
+{ Milman, Lev - Obregon, Carlos Andres, 1-0, Pan American-ch U16, 2002… } ) (
+9... Bd7 10. Nb5 { Study line } 10... Qb8 11. Bf4
+{ targeting the weak d6 pawn, trying to provoke e5. } 11... Ne5 12. Rac1
+{ Study line } 12... a6 13. Na3
+{ In playing this move, I realized I must have done something wrong. } 13... b5
+14. Bb3
+{ Now for the life of me, I can't tell why opponent didn't just castle. } 14...
+Bc6 15. Bxe5 { Bxe5 simply removes the defender of the c6 bishop. } 15... Bxe4
+16. Ng5
+{ Ng5 avoids any further tactical complications and ensures that I win material. }
+16... Bb7 17. Bxf6 { Study line } 17... Bxf6 18. Nxe6 { Study line } 18... Kd7
+19. Rc7+
+{ Not the most accurate move as Nc5+ was a cleaner win, but in such crushing… }
+19... Qxc7 20. Nxc7 { Study line } 20... Kxc7 21. Bxf7 { Study line } 21...
+Rad8 22. Rc1+ { Study line } 22... Kb8 23. Nxb5 { Study line } 23... axb5 24.
+Qxb5 { Study line } 24... Rhf8 25. Bd5 { 1-0 Black resigns. } ) ( 9... O-O 10.
+e5 { Study line } 10... Ne8 11. exd6
+{ The name of the game here is to chase the black queen! } 11... Bxd6 ( 11...
+Nxd6 12. Bf4 { Study line } 12... Qc7 ( 12... e5 13. Nxe5 { Study line } 13...
+Qb6 14. Nxc6 { Study line } 14... Qxc6 15. Qxe7 { Study line } ) 13. Nb5
+{ Study line } 13... Qb6 14. Nxd6 { Study line } 14... Bxd6 15. Bxd6
+{ Study line } ) ( 11... Bf6 12. Ne4 { Study line } 12... Bd7 13. Nc5
+{ Study line } ) 12. Nb5 { Study line } 12... Qe7 13. Bg5 { Study line } 13...
+f6 14. Be3 { Study line } 14... Bb8 ( 14... a6 15. Nxd6 { Study line } 15...
+Nxd6 16. Bc5 { Study line } 16... Rd8 17. Bb3
+{ Bb3 prepares Qd3 without allowing black to take the light squared bishop. }
+17... Qc7 18. Nd4 { Study line } 18... Nxd4 19. Bxd4 { Study line } 19... Nf7
+20. Rac1 { Study line } 20... Qe7 21. Qe4 { Study line } ) ( 14... b6 15. Rac1
+{ Study line } 15... Kh8 16. Bb3 { Study line } 16... Bb7 17. Qc4
+{ Study line } 17... Nd8 18. Rc2 { Study line } 18... Bd5 19. Qa4
+{ Study line } 19... Bxb3 20. axb3 { Study line } ) 15. Rac1 { Study line }
+15... b6 16. Bb3 { Study line } 16... Bb7 ( 16... Bd7 17. Bc5 { Study line }
+17... bxc5 18. Rxd7 { Study line } 18... Qxd7 19. Bxe6+ { Study line } ) 17.
+Bc5 { Study line } 17... bxc5 18. Bxe6+ { Study line } 18... Kh8 19. Rd7
+{ Study line } 19... Qxd7 20. Bxd7 { Study line } ) 10. Be3 { Study line }
+10... O-O 11. Rac1 { Study line } 11... Be6 ( 11... Bg4 12. h3 { Study line }
+12... Bh5 ( 12... Bxf3 13. Qxf3 { Study line } 13... Rc8 14. Bb3 { Study line }
+14... Na5 15. Nd5 { Study line } 15... Rxc1 16. Rxc1 { Study line } 16... Nxb3
+17. Rc8 { Study line } 17... Qd7 18. Rc7 { Study line } 18... Qd8 19. Nxe7+
+{ Study line } 19... Kh8 20. Rxb7 { Study line } ) 13. g4 { Study line } 13...
+Bg6 ( 13... Nxg4 14. hxg4 { Study line } 14... Bxg4 15. Kg2 { Study line }
+15... Kh8 16. Rh1 { Study line } 16... f5 17. Be6 { Study line } 17... g6 18.
+Nd5 { Study line } ) 14. Nh4 { Study line } 14... Rc8 ( 14... Bxe4 15. g5
+{ Study line } 15... d5 16. gxf6 { Study line } 16... Bxf6 17. Nxe4
+{ Study line } 17... Bxh4 18. Bxd5 { Study line } 18... Nd4 19. Bxd4
+{ Study line } 19... exd4 20. Rxd4 { Study line } ) ( 14... a6 15. Nxg6
+{ Study line } 15... hxg6 16. g5 { Study line } 16... Nh5 17. h4 { Study line }
+) ( 14... Nxe4 15. Nxg6 { Study line } 15... Nxc3 16. Nxe7+ { Study line }
+16... Qxe7 17. Rxc3 { Study line } ) 15. a3 { Study line } 15... Nd7 16. Nxg6
+{ Study line } 16... hxg6 17. Nb5 { Study line } 17... a6 18. Nxd6
+{ Study line } 18... Bxd6 19. Rxd6 { Study line } 19... Qe7 20. Rd2
+{ Study line } ) ( 11... Ng4 12. Bc5 { Study line } 12... b6 13. Ba3
+{ Study line } 13... Na5 14. Bd5 { Study line } 14... Rb8 15. h3 { Study line }
+15... Nf6 16. b4 { Study line } ) 12. b4 { Study line } 12... Bxc4 ( 12... Nxb4
+13. Bxe6 { Study line } 13... fxe6 14. Nxe5 { Study line } 14... Qa5 15. Nc4
+{ Study line } 15... Qa6 16. Nxd6 { Study line } 16... Qxe2 17. Nxe2
+{ Study line } 17... Nxa2 18. Rb1 { Study line } ) 13. Qxc4 { Study line }
+13... Rc8 14. Qb3 { Study line } *

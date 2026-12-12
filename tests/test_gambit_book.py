@@ -130,7 +130,7 @@ class TestGambitBookAPI(unittest.TestCase):
             self.assertEqual(res["uci"], expected_uci)
             self.assertEqual(res["gambit_id"], "alien_gambit")
 
-        # After 6. Nxf7 Kxf7, White must have a Lichess-expanded sharp continuation.
+        # After 6. Nxf7 Kxf7, White must have a sharp Study or Lichess continuation.
         after_kxf7 = _board_from_sans(
             "e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Nf6", "Ng5", "h6", "Nxf7", "Kxf7"
         )
@@ -138,7 +138,7 @@ class TestGambitBookAPI(unittest.TestCase):
         self.assertIsNotNone(follow_up)
         assert follow_up is not None
         self.assertIn(chess.Move.from_uci(follow_up["uci"]), after_kxf7.legal_moves)
-        self.assertIn("Win", follow_up["note"])
+        self.assertTrue(follow_up["note"])
 
         # Side branches 5... Bf5, 5... e6, 5... Qd5 must all have continuations.
         for fifth_reply in ("Bf5", "e6", "Qd5"):
