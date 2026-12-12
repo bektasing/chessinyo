@@ -40,12 +40,14 @@ from .engine import (
     STOCKFISH_DOWNLOAD_URL,
     MoveSuggestion,
     StockfishEngine,
+    gambit_book_suggestion,
     is_sane_chess_position,
     normalize_play_style,
     normalize_speed_profile,
     try_find_stockfish_path,
     validate_stockfish_binary,
 )
+from .gambit_book import get_gambit_move, get_gambit_statuses
 from .hotkeys import GlobalHotkeyManager, has_accessibility_permission
 from .i18n import DEFAULT_LANGUAGE, normalize_language, tr
 from .move_watcher import DEFAULT_POLL_INTERVAL, MoveWatcher, WatcherEvent
@@ -337,11 +339,14 @@ class AppController(QObject):
         self.board_visible: bool = False
         self.last_suggestions: List[MoveSuggestion] = []
         self._last_suggestions_fen: Optional[str] = None
+        self.locked_gambit_id: Optional[str] = None
+        self._locked_gambit_in_book: bool = True
+        self._locked_gambit_note: str = ""
 
         self._state_lock = threading.Lock()
         self._analysis_cond = threading.Condition(self._state_lock)
         self._analysis_seq: int = 0
-        self._pending_analysis: Optional[tuple[int, chess.Board]] = None
+        self._pending_analysis: Optional[tuple[int, chess.Board, Optional[str]]] = None
         self._detecting: bool = False
         self._shutting_down: bool = False
         self._stop_event = threading.Event()
@@ -385,6 +390,10 @@ class AppController(QObject):
     def _color_for_perspective(perspective: str) -> chess.Color:
         return chess.WHITE if perspective == "w" else chess.BLACK
 
+    @staticmethod
+    def _side_name_for_perspective(perspective: str) -> str:
+        return "white" if perspective == "w" else "black"
+
     def _connect_signals(self) -> None:
         self.panel.auto_detect_requested.connect(lambda: self.trigger_auto_detect(user_triggered=True))
         self.panel.manual_select_requested.connect(self.start_manual_calibration)
@@ -395,6 +404,7 @@ class AppController(QObject):
         self.panel.speed_profile_changed.connect(self.on_speed_profile_changed)
         self.panel.language_changed.connect(self.on_language_changed)
         self.panel.new_game_requested.connect(self.on_new_game)
+        self.panel.gambit_lock_changed.connect(self.on_gambit_lock_changed)
         self.panel.panel_closed.connect(self.shutdown)
 
         self.calibration.region_selected.connect(self.on_calibration_selected)
@@ -620,12 +630,16 @@ class AppController(QObject):
                     and not event.force_analyze
                     and self.board.ply() == 0
                     and self.perspective == new_persp
+                    and self.locked_gambit_id is None
                 ):
                     return
                 self.board = chess.Board()
                 self.perspective = new_persp
                 self.last_suggestions = []
                 self._last_suggestions_fen = None
+                self.locked_gambit_id = None
+                self._locked_gambit_in_book = True
+                self._locked_gambit_note = ""
                 region = self.region
 
             self.panel.set_board_status(True)
@@ -652,9 +666,18 @@ class AppController(QObject):
                     and event.board.turn == self.board.turn
                 ):
                     return
+                returning_to_start = (
+                    self.board.board_fen() != chess.STARTING_BOARD_FEN
+                    and event.board.board_fen() == chess.STARTING_BOARD_FEN
+                    and event.board.turn == chess.WHITE
+                )
                 self.board = event.board.copy(stack=False)
                 self.last_suggestions = []
                 self._last_suggestions_fen = None
+                if returning_to_start:
+                    self.locked_gambit_id = None
+                    self._locked_gambit_in_book = True
+                    self._locked_gambit_note = ""
                 new_persp = self.perspective
                 region = self.region
             self.panel.set_board_status(True)
@@ -905,10 +928,26 @@ class AppController(QObject):
             self.board.reset()
             self.last_suggestions = []
             self._last_suggestions_fen = None
+            self.locked_gambit_id = None
+            self._locked_gambit_in_book = True
+            self._locked_gambit_note = ""
             board_snap = self.board.copy(stack=False)
 
         self.watcher.sync_board(board_snap, reset_reference=True)
         self._update_game_info()
+        self.schedule_analysis()
+
+    @pyqtSlot(object)
+    def on_gambit_lock_changed(self, gambit_id: object) -> None:
+        cleaned = str(gambit_id) if gambit_id else None
+        with self._state_lock:
+            self.locked_gambit_id = cleaned
+            self._locked_gambit_in_book = True
+            self._locked_gambit_note = ""
+            self.last_suggestions = []
+            self._last_suggestions_fen = None
+
+        self._refresh_gambit_ui()
         self.schedule_analysis()
 
     @pyqtSlot()
@@ -948,11 +987,14 @@ class AppController(QObject):
         self._update_game_info()
         self.schedule_analysis()
 
-    # --- Background Stockfish analysis (Latest-Only Stale-Drop Worker) ---
+    # --- Background Stockfish analysis (Hybrid Gambit Book + Latest-Only Worker) ---
 
     def schedule_analysis(self) -> None:
         if self._shutting_down:
             return
+
+        instant_book_payload = None
+        out_of_book_gambit: Optional[str] = None
 
         with self._analysis_cond:
             self._analysis_seq += 1
@@ -960,7 +1002,10 @@ class AppController(QObject):
             board_snapshot = self.board.copy(stack=False)
             has_region = self.region is not None
             visible = self.board_visible
-            user_color = self._color_for_perspective(self.perspective)
+            region = self.region
+            perspective = self.perspective
+            user_color = self._color_for_perspective(perspective)
+            locked_id = self.locked_gambit_id
 
             if not is_sane_chess_position(board_snapshot):
                 self._pending_analysis = None
@@ -981,9 +1026,37 @@ class AppController(QObject):
                 self.overlay.clear_arrows()
                 return
 
-            # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
-            self._pending_analysis = (request_id, board_snapshot)
-            self._analysis_cond.notify()
+            # Hybrid Locked Gambit Flow: instant golden book arrow without waiting for Stockfish
+            if locked_id is not None:
+                book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
+                if book_sugg is not None:
+                    self._pending_analysis = None
+                    self.last_suggestions = [book_sugg]
+                    self._last_suggestions_fen = board_snapshot.board_fen()
+                    self._locked_gambit_in_book = True
+                    self._locked_gambit_note = book_sugg.tag
+                    instant_book_payload = (locked_id, book_sugg, region, perspective)
+                else:
+                    self._locked_gambit_in_book = False
+                    self._locked_gambit_note = ""
+                    out_of_book_gambit = locked_id
+                    self._pending_analysis = (request_id, board_snapshot, locked_id)
+                    self._analysis_cond.notify()
+            else:
+                # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
+                self._pending_analysis = (request_id, board_snapshot, None)
+                self._analysis_cond.notify()
+
+        if instant_book_payload is not None:
+            g_id, book_sugg, reg, persp = instant_book_payload
+            self.panel.set_locked_gambit_state(g_id, in_book=True, note=book_sugg.tag)
+            if reg is not None:
+                arrows = suggestions_to_arrows([book_sugg], reg, perspective=persp)
+                self.overlay.set_arrows(arrows)
+            return
+
+        if out_of_book_gambit is not None:
+            self.panel.set_locked_gambit_state(out_of_book_gambit, in_book=False, note="")
 
     def _analysis_worker_loop(self) -> None:
         while True:
@@ -996,13 +1069,18 @@ class AppController(QObject):
                 self._pending_analysis = None
                 if item is None:
                     continue
-                request_id, board_snapshot = item
+                request_id, board_snapshot, locked_id = item
                 if request_id != self._analysis_seq:
                     continue
 
-            self._run_analysis_job(request_id, board_snapshot)
+            self._run_analysis_job(request_id, board_snapshot, locked_id)
 
-    def _run_analysis_job(self, request_id: int, board_snapshot: chess.Board) -> None:
+    def _run_analysis_job(
+        self,
+        request_id: int,
+        board_snapshot: chess.Board,
+        locked_gambit_id: Optional[str] = None,
+    ) -> None:
         with self._state_lock:
             if request_id != self._analysis_seq or self._stop_event.is_set():
                 return
@@ -1010,6 +1088,8 @@ class AppController(QObject):
             suggestions = self.engine.analyze(
                 board_snapshot,
                 multipv=DEFAULT_MULTIPV,
+                play_style="aggressive" if locked_gambit_id else None,
+                locked_gambit_id=locked_gambit_id,
             )
         except Exception as exc:
             with self._state_lock:
@@ -1053,6 +1133,54 @@ class AppController(QObject):
         else:
             self.overlay.clear_arrows()
 
+    def _refresh_gambit_ui(self) -> None:
+        """Sync the ControlPanel Gambits tab (lit/dimmed + locked live status) with current board."""
+        with self._state_lock:
+            board_snap = self.board.copy(stack=False)
+            perspective = self.perspective
+            has_region = self.region is not None
+            visible = self.board_visible
+            locked_id = self.locked_gambit_id
+
+        if not has_region or not visible:
+            statuses = get_gambit_statuses(chess.Board(), player_side=None)
+            self.panel.set_gambit_statuses(statuses)
+            if locked_id is not None:
+                self.panel.set_locked_gambit_state(locked_id, in_book=True, note="")
+            else:
+                self.panel.set_locked_gambit_state(None, in_book=True, note="")
+            return
+
+        player_side = self._side_name_for_perspective(perspective)
+        statuses = get_gambit_statuses(board_snap, player_side=player_side)
+        self.panel.set_gambit_statuses(statuses)
+
+        if locked_id is None:
+            self.panel.set_locked_gambit_state(None, in_book=True, note="")
+            return
+
+        status_map = {item["id"]: item for item in statuses}
+        locked_info = status_map.get(locked_id)
+        users_turn = board_snap.turn == self._color_for_perspective(perspective)
+
+        in_book = False
+        note = ""
+        if locked_info is not None and locked_info.get("side") == player_side:
+            if users_turn:
+                book_move = get_gambit_move(locked_id, board_snap)
+                if book_move is not None:
+                    in_book = True
+                    note = book_move.get("note", "")
+            else:
+                in_book = bool(locked_info.get("available", False))
+
+        with self._state_lock:
+            if self.locked_gambit_id == locked_id:
+                self._locked_gambit_in_book = in_book
+                self._locked_gambit_note = note
+
+        self.panel.set_locked_gambit_state(locked_id, in_book=in_book, note=note)
+
     def _update_game_info(self) -> None:
         with self._state_lock:
             turn_white = self.board.turn == chess.WHITE
@@ -1068,6 +1196,8 @@ class AppController(QObject):
             self.panel.set_status_key("status_your_turn", is_error=False, side_white=turn_white)
         else:
             self.panel.set_status_key("status_opponent_turn", is_error=False, side_white=turn_white)
+
+        self._refresh_gambit_ui()
 
     # --- Clean shutdown ---
 

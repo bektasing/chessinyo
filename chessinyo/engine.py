@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import chess
 import chess.engine
 
-from .gambit_book import lookup_gambit
+from .gambit_book import get_gambit_move, lookup_gambit
 
 
 STOCKFISH_DOWNLOAD_URL: str = "https://stockfishchess.org/download/"
@@ -104,8 +104,9 @@ class MoveSuggestion:
     to_square: str
     score_cp: Optional[int] = None
     mate: Optional[int] = None
-    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit"
+    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit" | "gambit_book"
     tag: str = ""
+    is_gambit_book: bool = False
 
     def format_score(self) -> str:
         """Human-readable score string for terminal diagnostics (never shown on overlay)."""
@@ -115,6 +116,31 @@ class MoveSuggestion:
         if self.score_cp is not None:
             return f"{self.score_cp / 100.0:+.2f}"
         return "—"
+
+
+def gambit_book_suggestion(gambit_id: str, board: chess.Board) -> Optional[MoveSuggestion]:
+    """Return an instant locked-gambit book MoveSuggestion if ``board`` is in book."""
+    if not gambit_id:
+        return None
+    entry = get_gambit_move(gambit_id, board)
+    if entry is None:
+        return None
+    move = chess.Move.from_uci(entry["uci"])
+    if move not in board.legal_moves:
+        return None
+    return MoveSuggestion(
+        rank=1,
+        move=move,
+        uci=move.uci(),
+        san=entry.get("san") or board.san(move),
+        from_square=chess.square_name(move.from_square),
+        to_square=chess.square_name(move.to_square),
+        score_cp=None,
+        mate=None,
+        kind="gambit_book",
+        tag=entry.get("note", ""),
+        is_gambit_book=True,
+    )
 
 
 def _engine_popen_kwargs() -> Dict[str, Any]:
@@ -484,8 +510,9 @@ class StockfishEngine:
         time_limit: Optional[float] = None,
         multipv: Optional[int] = None,
         play_style: Optional[str] = None,
+        locked_gambit_id: Optional[str] = None,
     ) -> List[MoveSuggestion]:
-        """Return ranked move suggestions with position validation and automatic crash recovery."""
+        """Return ranked move suggestions with locked-gambit book priority and crash recovery."""
         position = board.copy(stack=False)
 
         # Strict guard: never send invalid or impossible-piece-count positions to Stockfish
@@ -498,8 +525,18 @@ class StockfishEngine:
         if legal_count == 0:
             return []
 
+        # Hybrid Locked Gambit Flow: instant book reply without waiting for Stockfish
+        if locked_gambit_id:
+            book_hit = gambit_book_suggestion(locked_gambit_id, position)
+            if book_hit is not None:
+                return [book_hit]
+
         with self._lock:
-            active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
+            if locked_gambit_id:
+                # Opponent left the locked gambit book -> keep attacking spirit via Aggressive Engine
+                active_style = "aggressive"
+            else:
+                active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
             eff_time = time_limit if time_limit is not None else self.time_limit
             display_count = min(multipv or self.multipv, legal_count)
             is_fast = (self.speed_profile == "fast" and time_limit is None) or (eff_time <= 0.18)
@@ -519,6 +556,7 @@ class StockfishEngine:
                         eff_time=eff_time,
                         display_count=display_count,
                         search_multipv=search_multipv,
+                        allow_legacy_gambit=(locked_gambit_id is None),
                     )
                 except Exception as exc:
                     if attempt == 0 and _is_recoverable_engine_error(exc):
@@ -538,6 +576,7 @@ class StockfishEngine:
         eff_time: float,
         display_count: int,
         search_multipv: int,
+        allow_legacy_gambit: bool = True,
     ) -> List[MoveSuggestion]:
         assert self._engine is not None
 
@@ -569,7 +608,7 @@ class StockfishEngine:
                 return result
 
             # 3. Aggressive Mode: Gambit book move (when it does not allow immediate forced mate)
-            gambit_entry = lookup_gambit(position)
+            gambit_entry = lookup_gambit(position) if allow_legacy_gambit else None
             if gambit_entry is not None:
                 gambit_move = chess.Move.from_uci(gambit_entry.uci)
                 if not _allows_mate_in_one(position, gambit_move):

@@ -147,7 +147,8 @@ class ArrowSpec:
     end_y: float
     square_size: float
     uci: str = ""
-    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit"
+    kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit" | "gambit_book"
+    is_gambit_book: bool = False
 
 
 # Semi-transparent fill and subtle outline colors (NO text / eval elements on overlay).
@@ -182,6 +183,12 @@ SPECIAL_KIND_STYLES: Dict[str, Tuple[QColor, QColor, float, float]] = {
         0.195,
         0.45,
     ),
+    "gambit_book": (
+        QColor(245, 158, 11, 224),   # #F59E0B Golden Amber (locked gambit book)
+        QColor(146, 64, 14, 215),
+        0.205,
+        0.47,
+    ),
 }
 
 RANK_SHAFT_FACTORS: Dict[int, float] = {
@@ -208,6 +215,7 @@ def suggestions_to_arrows(
     for suggestion in suggestions[:3]:
         sx, sy = square_to_screen(suggestion.from_square, board_region, perspective=perspective)
         ex, ey = square_to_screen(suggestion.to_square, board_region, perspective=perspective)
+        arrow_kind = "gambit_book" if suggestion.is_gambit_book else suggestion.kind
         arrows.append(
             ArrowSpec(
                 rank=suggestion.rank,
@@ -217,7 +225,8 @@ def suggestions_to_arrows(
                 end_y=ey,
                 square_size=sq_size,
                 uci=suggestion.uci,
-                kind=suggestion.kind,
+                kind=arrow_kind,
+                is_gambit_book=bool(suggestion.is_gambit_book or arrow_kind == "gambit_book"),
             )
         )
     return arrows
@@ -337,7 +346,12 @@ class ArrowOverlay(QWidget):
             self._arrows = list(arrows)
             visible = self._arrows_visible
 
-        kind_badges = {"mate": "[MATE]", "brilliant": "[!!]", "gambit": "[GAMBIT]"}
+        kind_badges = {
+            "mate": "[MATE]",
+            "brilliant": "[!!]",
+            "gambit": "[GAMBIT]",
+            "gambit_book": "[BOOK]",
+        }
         sig = tuple(f"{a.uci or f'r{a.rank}'}{kind_badges.get(a.kind, '')}" for a in self._arrows)
         if visible and self._arrows:
             if not self.isVisible():

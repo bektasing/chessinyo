@@ -68,6 +68,21 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "lang_en_tip": "Switch interface language to English",
         "lang_tr_tip": "Arayüz dilini Türkçe yap",
 
+        # Drawer tabs & Gambits panel
+        "tab_settings": "Settings",
+        "tab_gambits": "Gambits",
+        "gambit_group_white": "WHITE",
+        "gambit_group_black": "BLACK",
+        "gambit_clear": "Clear",
+        "gambit_clear_tip": "Unlock active gambit",
+        "gambit_status_none": "Select a gambit to lock trap lines",
+        "gambit_status_in_book": "{name} • In Book",
+        "gambit_status_in_book_note": "{name} • In Book · {note}",
+        "gambit_status_out_of_book": "{name} • Out of Book (Aggressive Engine)",
+        "gambit_tip_available": "{desc} ({eco})",
+        "gambit_tip_unavailable": "{desc} ({eco}) — Unavailable from current position",
+        "gambit_tip_locked": "{desc} ({eco}) — Locked (click to unlock)",
+
         # Settings drawer: 2x2 actions
         "btn_auto_detect": "Auto Detect",
         "btn_detecting": "Scanning...",
@@ -150,6 +165,21 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         # Settings drawer: Language
         "lang_en_tip": "Switch interface language to English",
         "lang_tr_tip": "Arayüz dilini Türkçe yap",
+
+        # Drawer tabs & Gambits panel
+        "tab_settings": "Ayarlar",
+        "tab_gambits": "Gambitler",
+        "gambit_group_white": "BEYAZ",
+        "gambit_group_black": "SİYAH",
+        "gambit_clear": "Temizle",
+        "gambit_clear_tip": "Kilitli gambiti kaldır",
+        "gambit_status_none": "Tuzak hattı kilitlemek için bir gambit seçin",
+        "gambit_status_in_book": "{name} • Kitap",
+        "gambit_status_in_book_note": "{name} • Kitap · {note}",
+        "gambit_status_out_of_book": "{name} • Kitap bitti (Agresif Motor)",
+        "gambit_tip_available": "{desc} ({eco})",
+        "gambit_tip_unavailable": "{desc} ({eco}) — Mevcut konumdan uygulanamaz",
+        "gambit_tip_locked": "{desc} ({eco}) — Kilitli (kaldırmak için tıklayın)",
 
         # Settings drawer: 2x2 actions
         "btn_auto_detect": "Otomatik Bul",
