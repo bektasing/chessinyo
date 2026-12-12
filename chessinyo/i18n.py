@@ -64,6 +64,12 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "speed_balanced_tip": "Balanced (5 min Blitz) — 0.25s",
         "speed_deep_tip": "Deep Analysis — 0.50s",
 
+        # Settings drawer: Human Mode
+        "human_mode": "Human Mode",
+        "human_mode_desc": "Natural move selection & human-like arrow delay",
+        "human_mode_on": "ON",
+        "human_mode_off": "OFF",
+
         # Settings drawer: Language
         "lang_en_tip": "Switch interface language to English",
         "lang_tr_tip": "Arayüz dilini Türkçe yap",
@@ -166,6 +172,12 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "speed_fast_tip": "Hızlı (3 dk Blitz) — 0.15s",
         "speed_balanced_tip": "Dengeli (5 dk Blitz) — 0.25s",
         "speed_deep_tip": "Derin Analiz — 0.50s",
+
+        # Settings drawer: Human Mode
+        "human_mode": "Doğal Mod",
+        "human_mode_desc": "Doğal hamle seçimi ve insansı ok gecikmesi",
+        "human_mode_on": "AÇIK",
+        "human_mode_off": "KAPALI",
 
         # Settings drawer: Language
         "lang_en_tip": "Switch interface language to English",

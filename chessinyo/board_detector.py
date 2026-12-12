@@ -223,6 +223,7 @@ class AppConfig:
     play_style: str = "normal"
     language: str = DEFAULT_LANGUAGE
     stockfish_path: Optional[str] = None
+    human_mode: bool = False
 
 
 def save_app_config(
@@ -233,6 +234,7 @@ def save_app_config(
     config_path: Optional[Path] = None,
     language: Optional[str] = None,
     stockfish_path: Optional[str] = None,
+    human_mode: Optional[bool] = None,
     preserve_unspecified: bool = True,
 ) -> None:
     """Persist board coordinates and user preferences to config.json in app data dir."""
@@ -241,6 +243,7 @@ def save_app_config(
 
     eff_lang = normalize_language(language if language is not None else existing.language)
     eff_sf = stockfish_path if stockfish_path is not None else existing.stockfish_path
+    eff_human_mode = bool(human_mode) if human_mode is not None else existing.human_mode
 
     valid_speed = speed_profile if speed_profile in ("fast", "balanced", "deep") else "balanced"
     valid_style = play_style if play_style in ("normal", "aggressive") else "normal"
@@ -249,6 +252,7 @@ def save_app_config(
         "speed_profile": valid_speed,
         "play_style": valid_style,
         "language": eff_lang,
+        "human_mode": eff_human_mode,
     }
     if eff_sf:
         payload["stockfish_path"] = str(eff_sf)
@@ -270,6 +274,7 @@ def save_board_config(
     play_style: Optional[str] = None,
     language: Optional[str] = None,
     stockfish_path: Optional[str] = None,
+    human_mode: Optional[bool] = None,
 ) -> None:
     """Persist board coordinates and perspective to config.json (preserving other settings if omitted)."""
     target = Path(config_path) if config_path is not None else get_config_path()
@@ -281,6 +286,7 @@ def save_board_config(
         play_style=play_style if play_style is not None else existing.play_style,
         language=language if language is not None else existing.language,
         stockfish_path=stockfish_path if stockfish_path is not None else existing.stockfish_path,
+        human_mode=human_mode if human_mode is not None else existing.human_mode,
         config_path=target,
         preserve_unspecified=False,
     )
@@ -319,6 +325,8 @@ def load_full_config(
     language = normalize_language(raw.get("language", DEFAULT_LANGUAGE))
     raw_sf = raw.get("stockfish_path")
     stockfish_path = str(raw_sf).strip() if isinstance(raw_sf, str) and raw_sf.strip() else None
+    raw_human = raw.get("human_mode", False)
+    human_mode = raw_human if isinstance(raw_human, bool) else False
 
     return AppConfig(
         region=region,
@@ -327,6 +335,7 @@ def load_full_config(
         play_style=play_style,
         language=language,
         stockfish_path=stockfish_path,
+        human_mode=human_mode,
     )
 
 

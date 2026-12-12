@@ -53,6 +53,21 @@ QFrame#segmentTrack {
     border: 1px solid rgba(255, 255, 255, 15);
     border-radius: 8px;
 }
+QFrame#humanModeRowOn {
+    background-color: rgba(34, 197, 94, 14);
+    border: 1px solid rgba(34, 197, 94, 72);
+    border-radius: 8px;
+}
+QLabel#settingTitle {
+    color: #e4e4e7;
+    font-size: 11px;
+    font-weight: 600;
+}
+QLabel#settingDesc {
+    color: #71717a;
+    font-size: 10px;
+    font-weight: 400;
+}
 QPushButton#pillOn {
     background-color: rgba(34, 197, 94, 30);
     border: 1px solid rgba(34, 197, 94, 90);
@@ -538,6 +553,7 @@ class ControlPanel(QWidget):
     live_watching_toggled = pyqtSignal(bool)     # True = Active, False = Paused
     play_style_changed = pyqtSignal(str)         # 'normal' | 'aggressive'
     speed_profile_changed = pyqtSignal(str)      # 'fast' | 'balanced' | 'deep'
+    human_mode_toggled = pyqtSignal(bool)        # True = Natural/Human Mode ON
     language_changed = pyqtSignal(str)           # 'en' | 'tr'
     new_game_requested = pyqtSignal()
     gambit_lock_changed = pyqtSignal(object)     # Optional[str] (gambit_id or None)
@@ -555,6 +571,7 @@ class ControlPanel(QWidget):
     _sig_live_watching = pyqtSignal(bool)
     _sig_play_style = pyqtSignal(str)
     _sig_speed_profile = pyqtSignal(str)
+    _sig_human_mode = pyqtSignal(bool)
     _sig_language = pyqtSignal(str)
     _sig_gambit_statuses = pyqtSignal(object)
     _sig_locked_gambit = pyqtSignal(object, bool, str)
@@ -572,6 +589,7 @@ class ControlPanel(QWidget):
         self._live_watching: bool = True
         self._play_style: str = "normal"
         self._speed_profile: str = "balanced"
+        self._human_mode: bool = False
         self._screen_perm_ok: bool = True
         self._ax_perm_ok: bool = True
         self._drawer_open: bool = False
@@ -630,6 +648,10 @@ class ControlPanel(QWidget):
     @property
     def language(self) -> str:
         return self._lang
+
+    @property
+    def human_mode(self) -> bool:
+        return self._human_mode
 
     def is_gambit_available(self, gambit_id: str) -> bool:
         item = self._gambit_statuses.get(gambit_id)
@@ -788,7 +810,42 @@ class ControlPanel(QWidget):
             self._speed_buttons[key] = btn
         settings_layout.addWidget(speed_track)
 
-        # Row C: Language Switcher (EN | TR)
+        # Row C: Human Mode single toggle (default: OFF)
+        self._human_mode_row = QFrame()
+        self._human_mode_row.setObjectName("segmentTrack")
+        human_row = QHBoxLayout(self._human_mode_row)
+        human_row.setContentsMargins(8, 5, 5, 5)
+        human_row.setSpacing(8)
+
+        human_text_col = QVBoxLayout()
+        human_text_col.setContentsMargins(0, 0, 0, 0)
+        human_text_col.setSpacing(1)
+
+        self._human_mode_label = QLabel("")
+        self._human_mode_label.setObjectName("settingTitle")
+        human_text_col.addWidget(self._human_mode_label)
+
+        self._human_mode_desc = QLabel("")
+        self._human_mode_desc.setObjectName("settingDesc")
+        self._human_mode_desc.setMinimumWidth(0)
+        self._human_mode_desc.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        human_text_col.addWidget(self._human_mode_desc)
+
+        human_row.addLayout(human_text_col, stretch=1)
+
+        self._human_mode_btn = QPushButton()
+        self._human_mode_btn.setObjectName("pillOff")
+        self._human_mode_btn.setCheckable(True)
+        self._human_mode_btn.setChecked(self._human_mode)
+        self._human_mode_btn.setFixedHeight(24)
+        self._human_mode_btn.setMinimumWidth(52)
+        self._human_mode_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._human_mode_btn.clicked.connect(self._on_toggle_human_mode)
+        human_row.addWidget(self._human_mode_btn)
+
+        settings_layout.addWidget(self._human_mode_row)
+
+        # Row D: Language Switcher (EN | TR)
         lang_track = QFrame()
         lang_track.setObjectName("segmentTrack")
         lang_row = QHBoxLayout(lang_track)
@@ -927,6 +984,7 @@ class ControlPanel(QWidget):
         self._sig_live_watching.connect(self._apply_live_watching)
         self._sig_play_style.connect(self._apply_play_style)
         self._sig_speed_profile.connect(self._apply_speed_profile)
+        self._sig_human_mode.connect(self._apply_human_mode)
         self._sig_language.connect(self._apply_language)
         self._sig_gambit_statuses.connect(self._apply_gambit_statuses)
         self._sig_locked_gambit.connect(self._apply_locked_gambit)
@@ -1039,6 +1097,19 @@ class ControlPanel(QWidget):
         for key in ("fast", "balanced", "deep"):
             self._speed_buttons[key].setText(tr(f"speed_{key}", self._lang))
             self._speed_buttons[key].setToolTip(tr(f"speed_{key}_tip", self._lang))
+
+        # Human Mode toggle
+        human_title = tr("human_mode", self._lang)
+        human_desc = tr("human_mode_desc", self._lang)
+        self._human_mode_label.setText(human_title)
+        self._human_mode_desc.setText(_elide_single_line(self._human_mode_desc, human_desc, 236))
+        self._human_mode_row.setToolTip(human_desc)
+        self._human_mode_label.setToolTip(human_desc)
+        self._human_mode_desc.setToolTip(human_desc)
+        self._human_mode_btn.setToolTip(human_desc)
+        self._human_mode_btn.setText(
+            tr("human_mode_on" if self._human_mode else "human_mode_off", self._lang)
+        )
 
         # Language segments
         self._lang_buttons["en"].setToolTip(tr("lang_en_tip", self._lang))
@@ -1227,6 +1298,11 @@ class ControlPanel(QWidget):
         self.set_speed_profile(profile_key)
         self.speed_profile_changed.emit(profile_key)
 
+    def _on_toggle_human_mode(self) -> None:
+        next_enabled = not self._human_mode
+        self.set_human_mode(next_enabled)
+        self.human_mode_toggled.emit(next_enabled)
+
     def _on_lang_clicked(self, lang_code: str) -> None:
         norm = normalize_language(lang_code)
         if norm == self._lang:
@@ -1297,6 +1373,9 @@ class ControlPanel(QWidget):
 
     def set_speed_profile(self, profile: str) -> None:
         self._sig_speed_profile.emit(profile)
+
+    def set_human_mode(self, enabled: bool) -> None:
+        self._sig_human_mode.emit(bool(enabled))
 
     def set_language(self, language: str) -> None:
         self._sig_language.emit(normalize_language(language))
@@ -1394,6 +1473,18 @@ class ControlPanel(QWidget):
         for btn_key, btn in self._speed_buttons.items():
             btn.setObjectName("segActive" if btn_key == key else "segBtn")
             self._repolish(btn)
+
+    @pyqtSlot(bool)
+    def _apply_human_mode(self, enabled: bool) -> None:
+        self._human_mode = bool(enabled)
+        self._human_mode_btn.setChecked(self._human_mode)
+        self._human_mode_btn.setObjectName("pillOn" if self._human_mode else "pillOff")
+        self._human_mode_btn.setText(
+            tr("human_mode_on" if self._human_mode else "human_mode_off", self._lang)
+        )
+        self._human_mode_row.setObjectName("humanModeRowOn" if self._human_mode else "segmentTrack")
+        self._repolish(self._human_mode_btn)
+        self._repolish(self._human_mode_row)
 
     @pyqtSlot(bool, str)
     def _apply_board_status(self, ready: bool, detail: str) -> None:

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import math
 import os
+import random
 import shutil
 import subprocess
 import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import chess
 import chess.engine
@@ -21,12 +23,16 @@ STOCKFISH_DOWNLOAD_URL: str = "https://stockfishchess.org/download/"
 
 DEFAULT_TIME_LIMIT: float = 0.25
 DEFAULT_MULTIPV: int = 3
+HUMAN_MODE_MULTIPV: int = 4
 AGGRESSIVE_FAST_MULTIPV: int = 4
 AGGRESSIVE_MULTIPV: int = 5
 DEFAULT_THREADS: int = 2
 DEFAULT_HASH_MB: int = 64
 DEFAULT_SPEED_PROFILE: str = "balanced"
 DEFAULT_PLAY_STYLE: str = "normal"
+DEFAULT_HUMAN_MODE: bool = False
+HUMAN_MAX_WIN_LOSS_PCT: float = 5.0
+WIN_PROB_COEFF: float = 0.00368208
 
 # Blitz analysis speed profiles: key -> (default label, Stockfish time limit in seconds)
 SPEED_PROFILES: dict[str, tuple[str, float]] = {
@@ -107,6 +113,8 @@ class MoveSuggestion:
     kind: str = "normal"  # "normal" | "mate" | "brilliant" | "gambit" | "gambit_book"
     tag: str = ""
     is_gambit_book: bool = False
+    top_win_gap: Optional[float] = None
+    close_candidate_count: int = 1
 
     def format_score(self) -> str:
         """Human-readable score string for terminal diagnostics (never shown on overlay)."""
@@ -350,6 +358,198 @@ class _RawCandidate:
     pov_mate: Optional[int]
 
 
+_CORE_CENTER_SQUARES = frozenset((chess.D4, chess.D5, chess.E4, chess.E5))
+_CORNER_KING_SQUARES = frozenset((chess.A1, chess.H1, chess.A8, chess.H8))
+
+
+def compute_win_percent(pov_cp: Optional[int], pov_mate: Optional[int] = None) -> float:
+    """Compute standard Lichess/Stockfish Win% in [0.0, 100.0] from side-to-move POV."""
+    if pov_mate is not None:
+        return 100.0 if pov_mate > 0 else 0.0
+    if pov_cp is None:
+        return 50.0
+    clamped_cp = max(-10_000.0, min(10_000.0, float(pov_cp)))
+    return 50.0 + 50.0 * (2.0 / (1.0 + math.exp(-WIN_PROB_COEFF * clamped_cp)) - 1.0)
+
+
+def filter_human_candidates(
+    candidates: Sequence[_RawCandidate],
+    max_win_loss_pct: float = HUMAN_MAX_WIN_LOSS_PCT,
+) -> Tuple[List[_RawCandidate], float]:
+    """Filter MultiPV candidates keeping only moves within `max_win_loss_pct` Win% of best.
+
+    Strictly rejects blunders and moves that miss a forced mate or walk into one.
+    Returns ``(valid_candidates, top_win_gap)``.
+    """
+    if not candidates:
+        return ([], 0.0)
+
+    top = candidates[0]
+    best_win = compute_win_percent(top.pov_cp, top.pov_mate)
+    if len(candidates) == 1:
+        top_win_gap = 100.0
+    else:
+        second_win = compute_win_percent(candidates[1].pov_cp, candidates[1].pov_mate)
+        top_win_gap = max(0.0, best_win - second_win)
+
+    top_has_winning_mate = top.pov_mate is not None and top.pov_mate > 0
+    top_getting_mated = top.pov_mate is not None and top.pov_mate < 0
+
+    valid: List[_RawCandidate] = []
+    for cand in candidates:
+        if top_has_winning_mate:
+            if cand.pov_mate is None or cand.pov_mate <= 0:
+                continue
+            if top.pov_mate is not None and cand.pov_mate > top.pov_mate + 2:
+                continue
+        elif not top_getting_mated and cand.pov_mate is not None and cand.pov_mate < 0:
+            continue
+
+        cand_win = compute_win_percent(cand.pov_cp, cand.pov_mate)
+        if (best_win - cand_win) <= max_win_loss_pct:
+            valid.append(cand)
+
+    if not valid:
+        valid = [top]
+    return (valid, top_win_gap)
+
+
+def score_move_naturalness(
+    board: chess.Board,
+    move: chess.Move,
+    last_move_to: Optional[int] = None,
+) -> float:
+    """Score how natural/human-like a legal move looks (positive = natural, negative = robotic)."""
+    piece = board.piece_at(move.from_square)
+    if piece is None:
+        return 0.0
+
+    color = board.turn
+    is_capture = board.is_capture(move)
+    is_castling = board.is_castling(move)
+    gives_check = board.gives_check(move)
+
+    from_file = chess.square_file(move.from_square)
+    from_rank = chess.square_rank(move.from_square)
+    to_file = chess.square_file(move.to_square)
+    to_rank = chess.square_rank(move.to_square)
+    back_rank = 0 if color == chess.WHITE else 7
+
+    no_queens = (
+        len(board.pieces(chess.QUEEN, chess.WHITE)) == 0
+        and len(board.pieces(chess.QUEEN, chess.BLACK)) == 0
+    )
+    non_pawn_pieces = sum(
+        len(board.pieces(pt, c))
+        for c in (chess.WHITE, chess.BLACK)
+        for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)
+    )
+    is_endgame = no_queens and non_pawn_pieces <= 4
+
+    score = 0.0
+
+    # 1. Castling
+    if is_castling:
+        score += 2.6
+
+    # 2. Promotion
+    if move.promotion is not None:
+        score += 2.2 if move.promotion == chess.QUEEN else 1.2
+
+    # 3. Captures / recaptures
+    if is_capture:
+        moved_val = PIECE_VALUES.get(piece.piece_type, 1)
+        if board.is_en_passant(move):
+            cap_val = 1
+        else:
+            cap_piece = board.piece_at(move.to_square)
+            cap_val = PIECE_VALUES.get(cap_piece.piece_type, 1) if cap_piece is not None else 1
+
+        if last_move_to is not None and move.to_square == last_move_to:
+            score += 2.2
+        elif cap_val >= moved_val:
+            score += 1.6
+        else:
+            score += 0.6
+
+    # 4. Piece development
+    if piece.piece_type in (chess.KNIGHT, chess.BISHOP):
+        if from_rank == back_rank and to_rank != back_rank:
+            score += 1.8 if 1 <= to_file <= 6 else 0.5
+    elif piece.piece_type == chess.ROOK and to_file in (2, 3, 4, 5) and from_file != to_file:
+        friendly_pawns_on_file = any(
+            chess.square_file(sq) == to_file for sq in board.pieces(chess.PAWN, color)
+        )
+        score += 0.8 if not friendly_pawns_on_file else 0.3
+
+    # 5. Centralization
+    dist_from = abs(from_file - 3.5) + abs(from_rank - 3.5)
+    dist_to = abs(to_file - 3.5) + abs(to_rank - 3.5)
+    improvement = dist_from - dist_to
+    if piece.piece_type != chess.KING or is_endgame:
+        if improvement > 0:
+            score += min(1.0, 0.35 * improvement)
+        if move.to_square in _CORE_CENTER_SQUARES:
+            score += 0.55
+
+    # 6. Checks
+    if gives_check:
+        score += 1.2
+
+    # 7. Mild penalties for typical computer prophylaxis
+    if not is_capture and not gives_check and move.promotion is None:
+        if piece.piece_type == chess.PAWN and from_file in (0, 7):
+            is_classic_edge_prophylaxis = abs(to_rank - from_rank) == 1 and (
+                (color == chess.WHITE and to_rank == 2) or (color == chess.BLACK and to_rank == 5)
+            )
+            is_advanced_passed = (color == chess.WHITE and to_rank >= 5) or (
+                color == chess.BLACK and to_rank <= 2
+            )
+            if is_classic_edge_prophylaxis:
+                score -= 1.8
+            elif not is_advanced_passed:
+                score -= 0.9
+
+        if piece.piece_type == chess.KING and not is_castling and not is_endgame and not board.is_check():
+            if move.to_square in _CORNER_KING_SQUARES or to_rank == back_rank:
+                score -= 2.2
+            else:
+                score -= 1.4
+
+    return score
+
+
+def select_human_candidate(
+    board: chess.Board,
+    candidates: Sequence[_RawCandidate],
+    max_win_loss_pct: float = HUMAN_MAX_WIN_LOSS_PCT,
+    last_move_to: Optional[int] = None,
+    rng: Optional[random.Random] = None,
+) -> Tuple[_RawCandidate, float, int]:
+    """Choose a natural human-like move from MultiPV candidates without blundering.
+
+    Returns ``(chosen_candidate, top_win_gap, close_candidate_count)``.
+    """
+    valid, top_win_gap = filter_human_candidates(candidates, max_win_loss_pct=max_win_loss_pct)
+    if len(valid) == 1:
+        return (valid[0], top_win_gap, 1)
+
+    best_win = compute_win_percent(valid[0].pov_cp, valid[0].pov_mate)
+    utilities: List[float] = []
+    for cand in valid:
+        cand_win = compute_win_percent(cand.pov_cp, cand.pov_mate)
+        win_loss = max(0.0, best_win - cand_win)
+        nat_score = score_move_naturalness(board, cand.move, last_move_to=last_move_to)
+        utilities.append(nat_score - 0.4 * win_loss)
+
+    max_u = max(utilities)
+    temperature = 1.2
+    weights = [math.exp((u - max_u) / temperature) for u in utilities]
+    chooser = rng if rng is not None else random
+    chosen = chooser.choices(valid, weights=weights, k=1)[0]
+    return (chosen, top_win_gap, len(valid))
+
+
 def is_sane_chess_position(board: chess.Board) -> bool:
     """Validate both python-chess legality AND realistic piece counts so Stockfish never crashes."""
     if not board.is_valid():
@@ -411,6 +611,7 @@ class StockfishEngine:
         time_limit: float = DEFAULT_TIME_LIMIT,
         multipv: int = DEFAULT_MULTIPV,
         play_style: str = DEFAULT_PLAY_STYLE,
+        human_mode: bool = DEFAULT_HUMAN_MODE,
         threads: Optional[int] = None,
         hash_mb: int = DEFAULT_HASH_MB,
     ) -> None:
@@ -419,6 +620,7 @@ class StockfishEngine:
         self.multipv: int = multipv
         self.speed_profile: str = DEFAULT_SPEED_PROFILE
         self.play_style: str = normalize_play_style(play_style)
+        self.human_mode: bool = bool(human_mode)
         cpu_count = os.cpu_count() or DEFAULT_THREADS
         self._threads = max(1, int(threads)) if threads is not None else min(DEFAULT_THREADS, max(1, cpu_count))
         self._hash_mb = max(16, int(hash_mb))
@@ -478,6 +680,13 @@ class StockfishEngine:
             self.play_style = norm
         return norm
 
+    def set_human_mode(self, enabled: bool) -> bool:
+        """Thread-safely toggle Human Mode natural move selection."""
+        flag = bool(enabled)
+        with self._lock:
+            self.human_mode = flag
+        return flag
+
     def start(self) -> None:
         """Start the underlying Stockfish UCI process if not already running."""
         with self._lock:
@@ -511,8 +720,10 @@ class StockfishEngine:
         multipv: Optional[int] = None,
         play_style: Optional[str] = None,
         locked_gambit_id: Optional[str] = None,
+        human_mode: Optional[bool] = None,
     ) -> List[MoveSuggestion]:
         """Return ranked move suggestions with locked-gambit book priority and crash recovery."""
+        last_move_to = board.peek().to_square if board.move_stack else None
         position = board.copy(stack=False)
 
         # Strict guard: never send invalid or impossible-piece-count positions to Stockfish
@@ -537,10 +748,13 @@ class StockfishEngine:
                 active_style = "aggressive"
             else:
                 active_style = normalize_play_style(play_style if play_style is not None else self.play_style)
+            eff_human_mode = bool(human_mode) if human_mode is not None else self.human_mode
             eff_time = time_limit if time_limit is not None else self.time_limit
             display_count = min(multipv or self.multipv, legal_count)
             is_fast = (self.speed_profile == "fast" and time_limit is None) or (eff_time <= 0.18)
-            if active_style == "aggressive":
+            if eff_human_mode:
+                search_multipv = min(HUMAN_MODE_MULTIPV, legal_count)
+            elif active_style == "aggressive":
                 agg_multipv = AGGRESSIVE_FAST_MULTIPV if is_fast else AGGRESSIVE_MULTIPV
                 search_multipv = min(agg_multipv, legal_count)
             else:
@@ -557,6 +771,8 @@ class StockfishEngine:
                         display_count=display_count,
                         search_multipv=search_multipv,
                         allow_legacy_gambit=(locked_gambit_id is None),
+                        human_mode=eff_human_mode,
+                        last_move_to=last_move_to,
                     )
                 except Exception as exc:
                     if attempt == 0 and _is_recoverable_engine_error(exc):
@@ -577,6 +793,8 @@ class StockfishEngine:
         display_count: int,
         search_multipv: int,
         allow_legacy_gambit: bool = True,
+        human_mode: bool = False,
+        last_move_to: Optional[int] = None,
     ) -> List[MoveSuggestion]:
         assert self._engine is not None
 
@@ -595,7 +813,38 @@ class StockfishEngine:
         if mate_candidates:
             mate_candidates.sort(key=lambda c: c.pov_mate or 999)
             best_mate = mate_candidates[0]
-            return [self._to_suggestion(best_mate, rank=1, kind="mate", tag=f"M{best_mate.pov_mate}")]
+            top_win_gap: Optional[float] = None
+            close_count = 1
+            if human_mode:
+                valid, top_win_gap = filter_human_candidates(candidates)
+                close_count = len(valid)
+            return [
+                self._to_suggestion(
+                    best_mate,
+                    rank=1,
+                    kind="mate",
+                    tag=f"M{best_mate.pov_mate}",
+                    top_win_gap=top_win_gap,
+                    close_candidate_count=close_count,
+                )
+            ]
+
+        # 1b. Human Mode: MultiPV=4 natural move selection within <= 5% Win% loss
+        if human_mode:
+            chosen, top_win_gap, close_count = select_human_candidate(
+                position,
+                candidates,
+                last_move_to=last_move_to,
+            )
+            return [
+                self._to_suggestion(
+                    chosen,
+                    rank=1,
+                    kind="normal",
+                    top_win_gap=top_win_gap,
+                    close_candidate_count=close_count,
+                )
+            ]
 
         # 2. Aggressive Mode: Brilliant sacrifice (within 50 cp of best, non-losing)
         if active_style == "aggressive":
@@ -745,7 +994,14 @@ class StockfishEngine:
         return best_choice[1] if best_choice is not None else None
 
     @staticmethod
-    def _to_suggestion(cand: _RawCandidate, rank: int, kind: str = "normal", tag: str = "") -> MoveSuggestion:
+    def _to_suggestion(
+        cand: _RawCandidate,
+        rank: int,
+        kind: str = "normal",
+        tag: str = "",
+        top_win_gap: Optional[float] = None,
+        close_candidate_count: int = 1,
+    ) -> MoveSuggestion:
         return MoveSuggestion(
             rank=rank,
             move=cand.move,
@@ -757,6 +1013,8 @@ class StockfishEngine:
             mate=cand.white_mate,
             kind=kind,
             tag=tag,
+            top_win_gap=top_win_gap,
+            close_candidate_count=close_candidate_count,
         )
 
     def _start_unlocked(self) -> None:

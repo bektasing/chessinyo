@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import random
 import signal
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Callable, List, Optional, Sequence
+from typing import Callable, List, Optional, Sequence, Tuple
 
 import chess
 from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtSignal, pyqtSlot
@@ -33,10 +34,12 @@ from .board_detector import (
 )
 from .control_panel import BoardCalibrationOverlay, ControlPanel
 from .engine import (
+    DEFAULT_HUMAN_MODE,
     DEFAULT_MULTIPV,
     DEFAULT_PLAY_STYLE,
     DEFAULT_SPEED_PROFILE,
     DEFAULT_TIME_LIMIT,
+    PIECE_VALUES,
     STOCKFISH_DOWNLOAD_URL,
     MoveSuggestion,
     StockfishEngine,
@@ -251,6 +254,7 @@ def resolve_stockfish_engine(
             play_style=cfg.play_style,
             language=cfg.language,
             stockfish_path=chosen_path,
+            human_mode=cfg.human_mode,
             config_path=cfg_path,
             preserve_unspecified=False,
         )
@@ -294,6 +298,86 @@ def _match_screen(x: float, y: float, width: float, height: float, screens: Sequ
     return screens[0]
 
 
+# Complexity-based human arrow delay ranges in seconds
+HUMAN_DELAY_BOOK: Tuple[float, float] = (0.3, 0.8)
+HUMAN_DELAY_SIMPLE: Tuple[float, float] = (0.4, 0.9)
+HUMAN_DELAY_NORMAL: Tuple[float, float] = (1.0, 2.2)
+HUMAN_DELAY_COMPLEX: Tuple[float, float] = (2.0, 4.2)
+
+
+def classify_position_complexity(
+    board: chess.Board,
+    suggestions: Sequence[MoveSuggestion],
+    last_move_to: Optional[int] = None,
+) -> str:
+    """Classify a position into 'book', 'simple', 'normal', or 'complex' for natural delay timing."""
+    primary = suggestions[0] if suggestions else None
+    if primary is not None and primary.is_gambit_book:
+        return "book"
+
+    legal_count = board.legal_moves.count()
+    if legal_count <= 1:
+        return "simple"
+
+    eff_last_to = last_move_to
+    if eff_last_to is None and board.move_stack:
+        eff_last_to = board.peek().to_square
+
+    top_win_gap = primary.top_win_gap if primary is not None else None
+    close_count = primary.close_candidate_count if primary is not None else 1
+
+    # Obvious / simple: forced M1-M2, large Win% gap between 1st and 2nd move, or clear recapture
+    if primary is not None and primary.kind == "mate" and primary.mate is not None and abs(primary.mate) <= 2:
+        return "simple"
+    if top_win_gap is not None and top_win_gap >= 12.0:
+        return "simple"
+    if primary is not None and primary.move in board.legal_moves and board.is_capture(primary.move):
+        if eff_last_to is not None and primary.move.to_square == eff_last_to and close_count <= 2:
+            return "simple"
+        moved_piece = board.piece_at(primary.move.from_square)
+        cap_piece = None if board.is_en_passant(primary.move) else board.piece_at(primary.move.to_square)
+        moved_val = PIECE_VALUES.get(moved_piece.piece_type, 1) if moved_piece is not None else 1
+        cap_val = 1 if board.is_en_passant(primary.move) else (
+            PIECE_VALUES.get(cap_piece.piece_type, 1) if cap_piece is not None else 1
+        )
+        if cap_val >= 3 and cap_val >= moved_val and top_win_gap is not None and top_win_gap >= 6.0:
+            return "simple"
+
+    # Complex: many legal moves + multiple close candidates + middlegame piece tension
+    non_pawn_pieces = sum(
+        len(board.pieces(pt, c))
+        for c in (chess.WHITE, chess.BLACK)
+        for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)
+    )
+    capture_count = sum(1 for m in board.legal_moves if board.is_capture(m))
+    if close_count >= 3 and legal_count >= 25:
+        return "complex"
+    if close_count >= 2 and legal_count >= 30 and non_pawn_pieces >= 10:
+        return "complex"
+    if close_count >= 2 and legal_count >= 22 and capture_count >= 4 and non_pawn_pieces >= 10:
+        return "complex"
+
+    return "normal"
+
+
+def compute_human_arrow_delay(
+    board: chess.Board,
+    suggestions: Sequence[MoveSuggestion],
+    last_move_to: Optional[int] = None,
+    rng: Optional[random.Random] = None,
+) -> float:
+    """Return a randomized human-like delay in seconds based on position complexity."""
+    tier = classify_position_complexity(board, suggestions, last_move_to=last_move_to)
+    bounds = {
+        "book": HUMAN_DELAY_BOOK,
+        "simple": HUMAN_DELAY_SIMPLE,
+        "normal": HUMAN_DELAY_NORMAL,
+        "complex": HUMAN_DELAY_COMPLEX,
+    }[tier]
+    chooser = rng if rng is not None else random
+    return chooser.uniform(bounds[0], bounds[1])
+
+
 class AppController(QObject):
     """Coordinates live move watching, smart board visibility, Stockfish analysis, config, overlay, and Mini Bar."""
 
@@ -333,6 +417,7 @@ class AppController(QObject):
         self.perspective: str = "w"
         self.speed_profile: str = DEFAULT_SPEED_PROFILE
         self.play_style: str = DEFAULT_PLAY_STYLE
+        self.human_mode: bool = DEFAULT_HUMAN_MODE
         self.language: str = DEFAULT_LANGUAGE
         self.stockfish_path: Optional[str] = getattr(engine, "path", None)
         self.arrows_visible: bool = True
@@ -348,7 +433,7 @@ class AppController(QObject):
         self._state_lock = threading.Lock()
         self._analysis_cond = threading.Condition(self._state_lock)
         self._analysis_seq: int = 0
-        self._pending_analysis: Optional[tuple[int, chess.Board, Optional[str], tuple]] = None
+        self._pending_analysis: Optional[tuple[int, chess.Board, Optional[str], tuple, bool]] = None
         self._detecting: bool = False
         self._shutting_down: bool = False
         self._stop_event = threading.Event()
@@ -403,6 +488,7 @@ class AppController(QObject):
             self.play_style,
             self.speed_profile,
             self.locked_gambit_id,
+            self.human_mode,
         )
 
     def _clear_locked_gambit_if_side_mismatch_unlocked(self) -> bool:
@@ -428,6 +514,7 @@ class AppController(QObject):
         self.panel.live_watching_toggled.connect(self.on_live_watching_toggled)
         self.panel.play_style_changed.connect(self.on_play_style_changed)
         self.panel.speed_profile_changed.connect(self.on_speed_profile_changed)
+        self.panel.human_mode_toggled.connect(self.on_human_mode_changed)
         self.panel.language_changed.connect(self.on_language_changed)
         self.panel.new_game_requested.connect(self.on_new_game)
         self.panel.gambit_lock_changed.connect(self.on_gambit_lock_changed)
@@ -452,6 +539,7 @@ class AppController(QObject):
             perspective = self.perspective
             speed_profile = self.speed_profile
             play_style = self.play_style
+            human_mode = self.human_mode
             language = self.language
             sf_path = self.stockfish_path
         try:
@@ -462,6 +550,7 @@ class AppController(QObject):
                 play_style=play_style,
                 language=language,
                 stockfish_path=sf_path,
+                human_mode=human_mode,
                 config_path=self.config_path,
                 preserve_unspecified=False,
             )
@@ -502,16 +591,20 @@ class AppController(QObject):
         saved_perspective = cfg.perspective
         saved_speed = normalize_speed_profile(cfg.speed_profile)
         saved_style = normalize_play_style(cfg.play_style)
+        saved_human_mode = bool(cfg.human_mode)
         saved_lang = normalize_language(cfg.language)
         saved_sf = cfg.stockfish_path or self.stockfish_path
 
         self.engine.set_speed_profile(saved_speed)
         self.engine.set_play_style(saved_style)
+        if hasattr(self.engine, "set_human_mode"):
+            self.engine.set_human_mode(saved_human_mode)
 
         with self._state_lock:
             self.perspective = saved_perspective
             self.speed_profile = saved_speed
             self.play_style = saved_style
+            self.human_mode = saved_human_mode
             self.language = saved_lang
             self.stockfish_path = saved_sf
             self.region = saved_region
@@ -522,6 +615,7 @@ class AppController(QObject):
         self.panel.set_perspective(saved_perspective)
         self.panel.set_play_style(saved_style)
         self.panel.set_speed_profile(saved_speed)
+        self.panel.set_human_mode(saved_human_mode)
         self.panel.set_arrows_visible(self.arrows_visible)
         self.panel.set_live_watching(self.live_watching)
         self.overlay.set_arrows_visible(self.arrows_visible)
@@ -622,6 +716,9 @@ class AppController(QObject):
             self.panel.set_board_status(True)
             self._update_game_info()
             if not users_turn:
+                with self._state_lock:
+                    self._analysis_seq += 1
+                    self._pending_analysis = None
                 self.overlay.clear_arrows()
             elif same_pos_cached and not event.force_analyze:
                 self._refresh_overlay_from_cache()
@@ -942,6 +1039,26 @@ class AppController(QObject):
         if has_region and visible and users_turn:
             self.schedule_analysis()
 
+    @pyqtSlot(bool)
+    def on_human_mode_changed(self, enabled: bool) -> None:
+        flag = bool(enabled)
+        with self._analysis_cond:
+            self.human_mode = flag
+            self._analysis_seq += 1
+            self._pending_analysis = None
+            self.last_suggestions = []
+            self._last_suggestions_key = None
+            has_region = self.region is not None
+            visible = self.board_visible
+            users_turn = self.board.turn == self._color_for_perspective(self.perspective)
+        if hasattr(self.engine, "set_human_mode"):
+            self.engine.set_human_mode(flag)
+        self._persist_config()
+        if has_region and visible and users_turn:
+            self.schedule_analysis()
+        else:
+            self.overlay.clear_arrows()
+
     @pyqtSlot(str)
     def on_language_changed(self, language: str) -> None:
         norm = normalize_language(language)
@@ -1044,18 +1161,21 @@ class AppController(QObject):
             return
 
         instant_book_payload = None
+        delayed_book_payload = None
         out_of_book_gambit: Optional[str] = None
+        clear_before_delay = False
 
         with self._analysis_cond:
             self._analysis_seq += 1
             request_id = self._analysis_seq
-            board_snapshot = self.board.copy(stack=False)
+            board_snapshot = self.board.copy(stack=1)
             has_region = self.region is not None
             visible = self.board_visible
             region = self.region
             perspective = self.perspective
             user_color = self._color_for_perspective(perspective)
             locked_id = self.locked_gambit_id
+            human_mode = self.human_mode
 
             if not is_sane_chess_position(board_snapshot):
                 self._pending_analysis = None
@@ -1078,26 +1198,74 @@ class AppController(QObject):
 
             cache_key = self._current_analysis_cache_key_unlocked(board_snapshot)
 
-            # Hybrid Locked Gambit Flow: instant golden book arrow without waiting for Stockfish
-            if locked_id is not None:
-                book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
-                if book_sugg is not None:
-                    self._pending_analysis = None
-                    self.last_suggestions = [book_sugg]
-                    self._last_suggestions_key = cache_key
-                    self._locked_gambit_in_book = True
-                    self._locked_gambit_note = book_sugg.tag
-                    instant_book_payload = (locked_id, book_sugg, region, perspective)
-                else:
-                    self._locked_gambit_in_book = False
-                    self._locked_gambit_note = ""
-                    out_of_book_gambit = locked_id
-                    self._pending_analysis = (request_id, board_snapshot, locked_id, cache_key)
-                    self._analysis_cond.notify()
+            # Reuse already-chosen suggestion for the exact same position in Human Mode
+            # so a single position's arrow never jumps around on repeated triggers.
+            if human_mode and self.last_suggestions and self._last_suggestions_key == cache_key:
+                self._pending_analysis = None
+                cached_suggestions = list(self.last_suggestions)
+                cached_region = region
+                cached_persp = perspective
             else:
-                # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
-                self._pending_analysis = (request_id, board_snapshot, None, cache_key)
-                self._analysis_cond.notify()
+                cached_suggestions = None
+                cached_region = None
+                cached_persp = perspective
+
+            if cached_suggestions is None:
+                # Hybrid Locked Gambit Flow: instant (or short-delay in Human Mode) golden book arrow
+                if locked_id is not None:
+                    book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
+                    if book_sugg is not None:
+                        self._pending_analysis = None
+                        self._locked_gambit_in_book = True
+                        self._locked_gambit_note = book_sugg.tag
+                        if human_mode:
+                            clear_before_delay = True
+                            delayed_book_payload = (
+                                request_id,
+                                cache_key,
+                                locked_id,
+                                book_sugg,
+                                board_snapshot,
+                            )
+                        else:
+                            self.last_suggestions = [book_sugg]
+                            self._last_suggestions_key = cache_key
+                            instant_book_payload = (locked_id, book_sugg, region, perspective)
+                    else:
+                        self._locked_gambit_in_book = False
+                        self._locked_gambit_note = ""
+                        out_of_book_gambit = locked_id
+                        if human_mode:
+                            clear_before_delay = True
+                        self._pending_analysis = (
+                            request_id,
+                            board_snapshot,
+                            locked_id,
+                            cache_key,
+                            human_mode,
+                        )
+                        self._analysis_cond.notify()
+                else:
+                    if human_mode:
+                        clear_before_delay = True
+                    # Latest-only overwrite: drops any older queued request immediately before Stockfish runs it
+                    self._pending_analysis = (
+                        request_id,
+                        board_snapshot,
+                        None,
+                        cache_key,
+                        human_mode,
+                    )
+                    self._analysis_cond.notify()
+
+        if cached_suggestions is not None:
+            if cached_region is not None:
+                arrows = suggestions_to_arrows(cached_suggestions, cached_region, perspective=cached_persp)
+                self.overlay.set_arrows(arrows)
+            return
+
+        if clear_before_delay:
+            self.overlay.clear_arrows()
 
         if instant_book_payload is not None:
             g_id, book_sugg, reg, persp = instant_book_payload
@@ -1105,6 +1273,17 @@ class AppController(QObject):
             if reg is not None:
                 arrows = suggestions_to_arrows([book_sugg], reg, perspective=persp)
                 self.overlay.set_arrows(arrows)
+            return
+
+        if delayed_book_payload is not None:
+            req_id, ck, g_id, book_sugg, board_snap = delayed_book_payload
+            self.panel.set_locked_gambit_state(g_id, in_book=True, note=book_sugg.tag)
+            self._schedule_delayed_arrows(
+                request_id=req_id,
+                cache_key=ck,
+                suggestions=[book_sugg],
+                board_snapshot=board_snap,
+            )
             return
 
         if out_of_book_gambit is not None:
@@ -1121,11 +1300,11 @@ class AppController(QObject):
                 self._pending_analysis = None
                 if item is None:
                     continue
-                request_id, board_snapshot, locked_id, cache_key = item
+                request_id, board_snapshot, locked_id, cache_key, human_mode = item
                 if request_id != self._analysis_seq:
                     continue
 
-            self._run_analysis_job(request_id, board_snapshot, locked_id, cache_key)
+            self._run_analysis_job(request_id, board_snapshot, locked_id, cache_key, human_mode)
 
     def _run_analysis_job(
         self,
@@ -1133,17 +1312,20 @@ class AppController(QObject):
         board_snapshot: chess.Board,
         locked_gambit_id: Optional[str] = None,
         cache_key: Optional[tuple] = None,
+        human_mode: bool = False,
     ) -> None:
         with self._state_lock:
             if request_id != self._analysis_seq or self._stop_event.is_set():
                 return
         try:
-            suggestions = self.engine.analyze(
-                board_snapshot,
-                multipv=DEFAULT_MULTIPV,
-                play_style="aggressive" if locked_gambit_id else None,
-                locked_gambit_id=locked_gambit_id,
-            )
+            analyze_kwargs: dict[str, object] = {
+                "multipv": DEFAULT_MULTIPV,
+                "play_style": "aggressive" if locked_gambit_id else None,
+                "locked_gambit_id": locked_gambit_id,
+            }
+            if human_mode:
+                analyze_kwargs["human_mode"] = True
+            suggestions = self.engine.analyze(board_snapshot, **analyze_kwargs)
         except Exception as exc:
             with self._state_lock:
                 stale = request_id != self._analysis_seq or self._stop_event.is_set()
@@ -1158,6 +1340,62 @@ class AppController(QObject):
         # Deliver strictly via GUI-thread queued signal so generation ID check is serialized
         # with golden book arrows, board_lost, and perspective/move changes (zero race window).
         self._analysis_finished.emit(request_id, cache_key, list(suggestions))
+
+    def _schedule_delayed_arrows(
+        self,
+        request_id: int,
+        cache_key: tuple,
+        suggestions: List[MoveSuggestion],
+        board_snapshot: chess.Board,
+        last_move_to: Optional[int] = None,
+    ) -> None:
+        """Schedule non-blocking GUI-thread arrow display after a complexity-based human delay."""
+        delay_sec = compute_human_arrow_delay(
+            board_snapshot,
+            suggestions,
+            last_move_to=last_move_to,
+        )
+        delay_ms = max(1, int(round(delay_sec * 1000.0)))
+        QTimer.singleShot(
+            delay_ms,
+            lambda rid=request_id, ck=cache_key, suggs=list(suggestions): self._commit_delayed_arrows(
+                rid, ck, suggs
+            ),
+        )
+
+    def _commit_delayed_arrows(
+        self,
+        request_id: int,
+        cache_key: tuple,
+        suggestions: List[MoveSuggestion],
+    ) -> None:
+        """Re-validate generation ID, visibility, turn, and Human Mode before drawing delayed arrows."""
+        if self._shutting_down or self._stop_event.is_set():
+            return
+        with self._state_lock:
+            if request_id != self._analysis_seq:
+                return
+            if not self.human_mode:
+                return
+            if not self.board_visible or self.region is None:
+                self.overlay.clear_arrows()
+                return
+            user_color = self._color_for_perspective(self.perspective)
+            if self.board.turn != user_color:
+                self.overlay.clear_arrows()
+                return
+            if cache_key != self._current_analysis_cache_key_unlocked():
+                return
+            self.last_suggestions = list(suggestions)
+            self._last_suggestions_key = cache_key
+            region = self.region
+            perspective = self.perspective
+
+        if region is not None and suggestions:
+            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+            self.overlay.set_arrows(arrows)
+        else:
+            self.overlay.clear_arrows()
 
     @pyqtSlot(int, object, object)
     def _on_analysis_finished(self, request_id: int, cache_key: object, suggestions_obj: object) -> None:
@@ -1175,12 +1413,30 @@ class AppController(QObject):
             if self.board.turn != user_color:
                 self.overlay.clear_arrows()
                 return
-            if cache_key is not None and cache_key != self._current_analysis_cache_key_unlocked():
+            current_key = self._current_analysis_cache_key_unlocked()
+            if cache_key is not None and cache_key != current_key:
                 return
-            self.last_suggestions = suggestions
-            self._last_suggestions_key = self._current_analysis_cache_key_unlocked()
+            human_mode = self.human_mode
+            board_snap = self.board.copy(stack=1)
+            last_move_to = self.board.peek().to_square if self.board.move_stack else None
             region = self.region
             perspective = self.perspective
+            if not human_mode:
+                self.last_suggestions = suggestions
+                self._last_suggestions_key = current_key
+
+        if human_mode:
+            if suggestions:
+                self._schedule_delayed_arrows(
+                    request_id=request_id,
+                    cache_key=current_key,
+                    suggestions=suggestions,
+                    board_snapshot=board_snap,
+                    last_move_to=last_move_to,
+                )
+            else:
+                self.overlay.clear_arrows()
+            return
 
         if region is not None and suggestions:
             arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
