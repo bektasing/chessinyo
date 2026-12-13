@@ -11,7 +11,7 @@ macOS and Windows chess analysis overlay for Chess.com and Lichess with bundled 
 - **Offline Gambit Book (4,631 moves):** 10 White & Black trap repertoires with dynamic lit/dimmed selection, golden amber (`#F59E0B`) book arrows, and automatic Aggressive Engine fallback when play leaves theory.
 - **Normal & Aggressive modes:** Top 3 moves, solo forced-mate arrow (M1–M5), brilliant sacrifice detection, and opening gambits.
 - **Human Mode (`Doğal Mod`):** Optional one-click natural move selection (`MultiPV=4`, `≤ 9%` Win% loss tolerance with blunder/mate guards) and complexity-based arrow delay.
-- **Ghost-arrow & click-dot guard:** Hides arrows immediately when the board disappears and ignores legal-move dots.
+- **Board-reading & arrow guards:** Motion-gated 3-frame stability debounce during drag/animation, 1–2 ply legal transition validation, and strict turn/piece-ownership arrow locks (hides arrows immediately when the board disappears or turn passes to the opponent).
 - **Compact Mini Bar:** Draggable single-row bar with an expandable `Settings | Gambits` drawer and speed profiles (`Fast`, `Balanced`, `Deep`).
 - **Instant EN / TR switching:** Switch interface language live without restarting.
 
