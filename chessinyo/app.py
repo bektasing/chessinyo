@@ -286,6 +286,32 @@ def parse_user_move(board: chess.Board, raw_text: str) -> chess.Move:
     return uci_move
 
 
+def filter_valid_user_suggestions(
+    board: chess.Board,
+    user_color: chess.Color,
+    suggestions: Sequence[MoveSuggestion],
+) -> List[MoveSuggestion]:
+    """Enforce hard turn, piece-ownership, and legality guards before rendering any arrow.
+
+    Every returned suggestion is guaranteed to satisfy:
+    1. ``board.turn == user_color``
+    2. ``board.piece_at(move.from_square)`` exists and belongs to ``user_color``
+    3. ``move in board.legal_moves``
+    """
+    if board.turn != user_color or not is_sane_chess_position(board) or board.is_game_over():
+        return []
+    valid: List[MoveSuggestion] = []
+    for sugg in suggestions:
+        move = sugg.move
+        piece = board.piece_at(move.from_square)
+        if piece is None or piece.color != user_color:
+            continue
+        if move not in board.legal_moves:
+            continue
+        valid.append(sugg)
+    return valid
+
+
 def _match_screen(x: float, y: float, width: float, height: float, screens: Sequence[ScreenInfo]) -> Optional[ScreenInfo]:
     """Find the Qt screen containing the center of the selected logical rectangle."""
     if not screens:
@@ -1241,9 +1267,14 @@ class AppController(QObject):
 
             # Reuse already-chosen suggestion for the exact same position in Human Mode
             # so a single position's arrow never jumps around or re-waits on cache hits.
-            cached_hit = self._lookup_human_cache_unlocked(cache_key)
+            raw_cached_hit = self._lookup_human_cache_unlocked(cache_key)
+            cached_hit = (
+                filter_valid_user_suggestions(board_snapshot, user_color, raw_cached_hit)
+                if raw_cached_hit is not None
+                else []
+            )
             cached_book_gambit: Optional[Tuple[str, str]] = None
-            if cached_hit is not None:
+            if cached_hit:
                 self._pending_analysis = None
                 self.last_suggestions = list(cached_hit)
                 self._last_suggestions_key = cache_key
@@ -1262,7 +1293,13 @@ class AppController(QObject):
             if cached_suggestions is None:
                 # Hybrid Locked Gambit Flow: instant (or short-delay in Human Mode) golden book arrow
                 if locked_id is not None:
-                    book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
+                    raw_book_sugg = gambit_book_suggestion(locked_id, board_snapshot)
+                    valid_book = (
+                        filter_valid_user_suggestions(board_snapshot, user_color, [raw_book_sugg])
+                        if raw_book_sugg is not None
+                        else []
+                    )
+                    book_sugg = valid_book[0] if valid_book else None
                     if book_sugg is not None:
                         self._pending_analysis = None
                         self._locked_gambit_in_book = True
@@ -1372,6 +1409,9 @@ class AppController(QObject):
         with self._state_lock:
             if request_id != self._analysis_seq or self._stop_event.is_set():
                 return
+            user_color = self._color_for_perspective(self.perspective)
+            if not self.board_visible or self.region is None or board_snapshot.turn != user_color:
+                return
         try:
             analyze_kwargs: dict[str, object] = {
                 "multipv": DEFAULT_MULTIPV,
@@ -1441,14 +1481,18 @@ class AppController(QObject):
                 return
             if cache_key != self._current_analysis_cache_key_unlocked():
                 return
-            self.last_suggestions = list(suggestions)
+            valid_suggestions = filter_valid_user_suggestions(self.board, user_color, suggestions)
+            if not valid_suggestions:
+                self.overlay.clear_arrows()
+                return
+            self.last_suggestions = list(valid_suggestions)
             self._last_suggestions_key = cache_key
-            self._store_human_cache_unlocked(cache_key, suggestions)
+            self._store_human_cache_unlocked(cache_key, valid_suggestions)
             region = self.region
             perspective = self.perspective
 
-        if region is not None and suggestions:
-            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+        if region is not None and valid_suggestions:
+            arrows = suggestions_to_arrows(valid_suggestions, region, perspective=perspective)
             self.overlay.set_arrows(arrows)
         else:
             self.overlay.clear_arrows()
@@ -1472,21 +1516,22 @@ class AppController(QObject):
             current_key = self._current_analysis_cache_key_unlocked()
             if cache_key is not None and cache_key != current_key:
                 return
+            valid_suggestions = filter_valid_user_suggestions(self.board, user_color, suggestions)
             human_mode = self.human_mode
             board_snap = self.board.copy(stack=1)
             last_move_to = self.board.peek().to_square if self.board.move_stack else None
             region = self.region
             perspective = self.perspective
             if not human_mode:
-                self.last_suggestions = suggestions
-                self._last_suggestions_key = current_key
+                self.last_suggestions = list(valid_suggestions)
+                self._last_suggestions_key = current_key if valid_suggestions else None
 
         if human_mode:
-            if suggestions:
+            if valid_suggestions:
                 self._schedule_delayed_arrows(
                     request_id=request_id,
                     cache_key=current_key,
-                    suggestions=suggestions,
+                    suggestions=valid_suggestions,
                     board_snapshot=board_snap,
                     last_move_to=last_move_to,
                 )
@@ -1494,8 +1539,8 @@ class AppController(QObject):
                 self.overlay.clear_arrows()
             return
 
-        if region is not None and suggestions:
-            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+        if region is not None and valid_suggestions:
+            arrows = suggestions_to_arrows(valid_suggestions, region, perspective=perspective)
             self.overlay.set_arrows(arrows)
         else:
             self.overlay.clear_arrows()
@@ -1516,11 +1561,15 @@ class AppController(QObject):
             region = self.region
             visible = self.board_visible
             perspective = self.perspective
-            suggestions = list(self.last_suggestions)
-            users_turn = self.board.turn == self._color_for_perspective(perspective)
+            user_color = self._color_for_perspective(perspective)
+            valid_suggestions = filter_valid_user_suggestions(
+                self.board,
+                user_color,
+                self.last_suggestions,
+            )
 
-        if region is not None and visible and users_turn and suggestions:
-            arrows = suggestions_to_arrows(suggestions, region, perspective=perspective)
+        if region is not None and visible and valid_suggestions:
+            arrows = suggestions_to_arrows(valid_suggestions, region, perspective=perspective)
             self.overlay.set_arrows(arrows)
         else:
             self.overlay.clear_arrows()
