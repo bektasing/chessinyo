@@ -31,7 +31,7 @@ DEFAULT_HASH_MB: int = 64
 DEFAULT_SPEED_PROFILE: str = "balanced"
 DEFAULT_PLAY_STYLE: str = "normal"
 DEFAULT_HUMAN_MODE: bool = False
-HUMAN_MAX_WIN_LOSS_PCT: float = 5.0
+HUMAN_MAX_WIN_LOSS_PCT: float = 9.0
 WIN_PROB_COEFF: float = 0.00368208
 
 # Blitz analysis speed profiles: key -> (default label, Stockfish time limit in seconds)
@@ -540,10 +540,10 @@ def select_human_candidate(
         cand_win = compute_win_percent(cand.pov_cp, cand.pov_mate)
         win_loss = max(0.0, best_win - cand_win)
         nat_score = score_move_naturalness(board, cand.move, last_move_to=last_move_to)
-        utilities.append(nat_score - 0.4 * win_loss)
+        utilities.append(nat_score - 0.22 * win_loss)
 
     max_u = max(utilities)
-    temperature = 1.2
+    temperature = 1.6
     weights = [math.exp((u - max_u) / temperature) for u in utilities]
     chooser = rng if rng is not None else random
     chosen = chooser.choices(valid, weights=weights, k=1)[0]
@@ -834,7 +834,7 @@ class StockfishEngine:
                 )
             ]
 
-        # 1b. Human Mode: MultiPV=4 natural move selection within <= 5% Win% loss
+        # 1b. Human Mode: MultiPV=4 natural move selection within <= 9% Win% loss
         if human_mode:
             chosen, top_win_gap, close_count = select_human_candidate(
                 position,

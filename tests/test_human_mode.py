@@ -176,7 +176,7 @@ class _HumanStubEngine:
 
 
 class TestHumanModeEngine(unittest.TestCase):
-    """Verify Win% calculation, <= 5% filter, forced-move selection, naturalness, and MultiPV=4."""
+    """Verify Win% calculation, <= 9% filter, forced-move selection, naturalness, and MultiPV=4."""
 
     def test_compute_win_percent_formula_and_mates(self) -> None:
         self.assertAlmostEqual(compute_win_percent(0), 50.0, places=6)
@@ -186,16 +186,27 @@ class TestHumanModeEngine(unittest.TestCase):
         self.assertEqual(compute_win_percent(None, pov_mate=3), 100.0)
         self.assertEqual(compute_win_percent(None, pov_mate=-2), 0.0)
 
-    def test_win_loss_filter_keeps_within_5_percent_and_rejects_blunders_and_missed_mates(self) -> None:
+    def test_win_loss_filter_keeps_within_9_percent_and_rejects_blunders_and_missed_mates(self) -> None:
         board = chess.Board()
-        # At cp=0 (50.0% Win), -50 cp is ~45.4% (loss ~4.6% <= 5%), -70 cp is ~43.6% (loss ~6.4% > 5%)
+        # At cp=0 (50.0% Win):
+        #  -45 cp -> ~45.9% Win (loss ~4.1% <= 9%) -> accepted
+        #  -80 cp -> ~42.7% Win (loss ~7.3%, in 5%-9% light human inaccuracy band) -> accepted
+        # -115 cp -> ~39.6% Win (loss ~10.4% > 9%) -> rejected
+        # -250 cp -> ~28.5% Win (loss ~21.5% > 9%, blunder) -> rejected
         c1 = _make_raw_candidate(board, "e4", pov_cp=0)
         c2 = _make_raw_candidate(board, "d4", pov_cp=-45)
-        c3 = _make_raw_candidate(board, "Nf3", pov_cp=-70)
-        c4 = _make_raw_candidate(board, "g4", pov_cp=-250)
+        c3 = _make_raw_candidate(board, "Nf3", pov_cp=-80)
+        c4 = _make_raw_candidate(board, "c4", pov_cp=-115)
+        c5 = _make_raw_candidate(board, "g4", pov_cp=-250)
 
-        valid, top_gap = filter_human_candidates([c1, c2, c3, c4])
-        self.assertEqual([c.uci for c in valid], ["e2e4", "d2d4"])
+        loss_c3 = compute_win_percent(0) - compute_win_percent(-80)
+        loss_c4 = compute_win_percent(0) - compute_win_percent(-115)
+        self.assertGreater(loss_c3, 5.0)
+        self.assertLessEqual(loss_c3, 9.0)
+        self.assertGreater(loss_c4, 9.0)
+
+        valid, top_gap = filter_human_candidates([c1, c2, c3, c4, c5])
+        self.assertEqual([c.uci for c in valid], ["e2e4", "d2d4", "g1f3"])
         self.assertAlmostEqual(top_gap, compute_win_percent(0) - compute_win_percent(-45), places=4)
 
         # Missing forced mate (top is M7, second is +1200 cp which would otherwise be ~98.8% Win)
@@ -210,19 +221,37 @@ class TestHumanModeEngine(unittest.TestCase):
         valid_def, _ = filter_human_candidates([d1, d2])
         self.assertEqual([c.uci for c in valid_def], ["e2e4"])
 
+    def test_softened_weights_allow_reasonable_picks_of_light_inaccuracy_natural_moves(self) -> None:
+        board = _board_from_sans("e4", "e5", "Nf3", "Nc6")
+        # 1st best (Bb5, +20 cp), 2nd (Bc4, -55 cp -> ~6.9% Win% loss), 3rd (Nc3, -65 cp -> ~7.8% Win% loss)
+        c1 = _make_raw_candidate(board, "Bb5", pov_cp=20)
+        c2 = _make_raw_candidate(board, "Bc4", pov_cp=-55)
+        c3 = _make_raw_candidate(board, "Nc3", pov_cp=-65)
+        c4 = _make_raw_candidate(board, "Na3", pov_cp=-180)  # > 9% Win% loss -> filtered out
+
+        rng = random.Random(2026)
+        picks = [select_human_candidate(board, [c1, c2, c3, c4], rng=rng)[0].uci for _ in range(300)]
+        self.assertNotIn(c4.uci, picks)
+        best_count = picks.count(c1.uci)
+        inaccuracy_count = picks.count(c2.uci) + picks.count(c3.uci)
+        # 1st move shouldn't dominate overwhelmingly; natural 5%-9% alternatives get meaningful share
+        self.assertGreater(best_count, 60)
+        self.assertLess(best_count, 240)
+        self.assertGreater(inaccuracy_count, 60)
+
     def test_forced_move_always_selects_best_move_directly(self) -> None:
         board = _board_from_sans("e4", "e5", "Nf3", "Nc6")
-        # 2nd move loses > 5% Win% -> forced best move must always be selected (even if it looks unusual)
-        c1 = _make_raw_candidate(board, "a3", pov_cp=120)
-        c2 = _make_raw_candidate(board, "Bb5", pov_cp=20)
-        c3 = _make_raw_candidate(board, "Bc4", pov_cp=-40)
+        # 2nd move loses > 9% Win% -> forced best move must always be selected (even if it looks unusual)
+        c1 = _make_raw_candidate(board, "a3", pov_cp=130)
+        c2 = _make_raw_candidate(board, "Bb5", pov_cp=0)
+        c3 = _make_raw_candidate(board, "Bc4", pov_cp=-60)
 
         rng = random.Random(42)
         for _ in range(30):
             chosen, top_gap, close_count = select_human_candidate(board, [c1, c2, c3], rng=rng)
             self.assertEqual(chosen.uci, c1.uci)
             self.assertEqual(close_count, 1)
-            self.assertGreater(top_gap, 5.0)
+            self.assertGreater(top_gap, 9.0)
 
     def test_naturalness_prefers_castling_and_development_over_robotic_prophylaxis(self) -> None:
         # Italian position where White can castle (O-O), develop (Nc3), or play prophylactic a3/h3/Kf1

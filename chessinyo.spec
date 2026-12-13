@@ -159,8 +159,8 @@ else:
                 "CFBundleName": "Chessinyo",
                 "CFBundleDisplayName": "Chessinyo",
                 "CFBundleIdentifier": "com.bektasing.chessinyo",
-                "CFBundleVersion": "1.1.0",
-                "CFBundleShortVersionString": "1.1.0",
+                "CFBundleVersion": "1.2.0",
+                "CFBundleShortVersionString": "1.2.0",
                 "NSHighResolutionCapable": True,
                 "LSMinimumSystemVersion": "12.0",
                 "NSScreenCaptureUsageDescription": (

@@ -10,9 +10,18 @@ macOS and Windows chess analysis overlay for Chess.com and Lichess with bundled 
 - **Capture-excluded arrows:** Renders transparent arrows invisible to screen capture (`NSWindowSharingNone` on macOS, `WDA_EXCLUDEFROMCAPTURE` on Windows).
 - **Offline Gambit Book (4,631 moves):** 10 White & Black trap repertoires with dynamic lit/dimmed selection, golden amber (`#F59E0B`) book arrows, and automatic Aggressive Engine fallback when play leaves theory.
 - **Normal & Aggressive modes:** Top 3 moves, solo forced-mate arrow (M1–M5), brilliant sacrifice detection, and opening gambits.
+- **Human Mode (`Doğal Mod`):** Optional one-click natural move selection (`MultiPV=4`, `≤ 9%` Win% loss tolerance with blunder/mate guards) and complexity-based arrow delay.
 - **Ghost-arrow & click-dot guard:** Hides arrows immediately when the board disappears and ignores legal-move dots.
 - **Compact Mini Bar:** Draggable single-row bar with an expandable `Settings | Gambits` drawer and speed profiles (`Fast`, `Balanced`, `Deep`).
 - **Instant EN / TR switching:** Switch interface language live without restarting.
+
+## Human Mode (`Doğal Mod`)
+
+Toggle **Human Mode** (`Doğal Mod`) with one click inside the **Settings** tab (default: **OFF**):
+
+- **Natural move selection:** Runs Stockfish with `MultiPV=4` and keeps candidates within `≤ 9%` `Win%` loss of the best move, allowing light human-like inaccuracies while strictly rejecting blunders and missed forced mates. Natural patterns (castling, development, captures/recaptures, centralization, checks) are favored over robotic prophylaxis (`a3`/`h3`/`Kh1`), while forced single-best moves are always played directly.
+- **Dynamic arrow delay:** Delays arrow rendering on the GUI thread according to position complexity (obvious recaptures / forced moves appear quickly; tense middlegames take longer) with strict generation-ID guards so stale arrows are never drawn if the board changes.
+- **Instant full-strength toggle:** Turning Human Mode **OFF** immediately restores full-strength Stockfish analysis with zero delay. Locked Gambit Book arrows continue to follow book lines in both modes.
 
 ## Gambit Book
 
